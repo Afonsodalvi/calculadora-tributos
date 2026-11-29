@@ -3,7 +3,7 @@
 import { useEffect, useId, useLayoutEffect, useRef, useState } from 'react';
 import { formatarDocumento } from '../lib/documento';
 import { NOMES_REGIME, useEmpresas } from '../lib/empresas';
-import { hrefDe, navegar } from '../lib/rota';
+import { hrefDe, lerRota, navegar, telaDeCalculo } from '../lib/rota';
 import { Botao, Dialogo } from '../ui';
 import { FormularioEmpresa } from './FormularioEmpresa';
 
@@ -82,6 +82,7 @@ export function SeletorEmpresa() {
                     aria-current={e.id === atual.id ? 'true' : undefined}
                     onClick={() => {
                       escolher(e.id);
+                      if (e.id !== atual.id && telaDeCalculo(lerRota().tela)) navegar(hrefDe(e.regime));
                       setAberto(false);
                       botao.current?.focus();
                     }}
@@ -130,8 +131,9 @@ export function SeletorEmpresa() {
           inicial={atual}
           textoEnviar="Salvar"
           aoEnviar={async (d) => {
-            await atualizar(atual.id, d);
+            const atualizada = await atualizar(atual.id, d);
             setDialogo(null);
+            if (atualizada.regime !== atual.regime && telaDeCalculo(lerRota().tela)) navegar(hrefDe(atualizada.regime));
           }}
           acoes={
             <Botao variante="secundario" onClick={() => setDialogo(null)}>

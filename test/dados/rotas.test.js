@@ -368,6 +368,37 @@ test('/api/info para a tela "Sobre": versão do app, regimes, pasta dos dados (s
   }
 });
 
+test('API publicada preserva as empresas autenticadas, mas oculta caminhos e fecha os dados no modo público', async () => {
+  const token = { authorization: `Bearer ${TOKEN}` };
+  await comDados({ ALLOWED_HOSTS: 'calc.exemplo.com.br', API_TOKEN: TOKEN }, async (s, pasta) => {
+    const headers = { host: 'calc.exemplo.com.br', ...token };
+    await criar(s, { nome: 'Empresa fictícia', regime: 'simples' }, headers);
+    const lista = await s.chamar('/api/dados', { headers });
+    assert.equal(lista.status, 200);
+    assert.equal(lista.json.empresas[0].nome, 'Empresa fictícia');
+    assert.equal(lista.json.pasta, null);
+    assert.equal(lista.json.arquivo, null);
+    assert.ok(!lista.texto.includes(pasta));
+    const info = await s.chamar('/api/info', { headers });
+    assert.equal(info.json.modo, 'servidor');
+    assert.equal(info.json.dadosSalvos, true);
+    assert.equal(s.cfg.limitePorMinuto, 120);
+  });
+  await comDados({ PUBLIC_API: '1' }, async (s) => {
+    assert.equal((await s.chamar('/api/dados')).status, 403);
+    const info = await s.chamar('/api/info');
+    assert.equal(info.json.modo, 'servidor');
+    assert.equal(info.json.dadosSalvos, false);
+    assert.equal(info.json.pastaDados, null);
+  });
+  await comDados({ CORS_ORIGINS: 'https://app.exemplo.com.br' }, async (s) => {
+    const remoto = await s.chamar('/api/dados', { headers: { origin: 'https://app.exemplo.com.br' } });
+    assert.equal(remoto.status, 200);
+    assert.deepEqual(remoto.json, { pasta: null, arquivo: null, empresas: [] });
+    assert.equal((await s.chamar('/api/info', { headers: { 'sec-fetch-site': 'cross-site' } })).json.pastaDados, null);
+  });
+});
+
 test('rede de segurança: testes sem DATA_DIR nunca usam a pasta real do usuário', async () => {
   const s = await subir({});
   try {

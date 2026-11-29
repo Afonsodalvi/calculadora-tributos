@@ -1,4 +1,4 @@
-import { act, render, screen, waitFor } from '@testing-library/react';
+import { act, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { api, esquecerToken } from '../lib/api';
@@ -86,7 +86,7 @@ describe('first run', () => {
         <PrimeiraEmpresa />
       </EmpresasProvider>,
     );
-    await screen.findByText('/tmp/dados');
+    await screen.findByRole('heading', { name: 'Vamos começar pela sua empresa' });
     await u.type(screen.getByLabelText('Nome da empresa'), 'Oficina Teste');
     await u.type(screen.getByLabelText(/CNPJ ou CPF/), '11.222.333/0001-81');
     await u.click(screen.getByRole('button', { name: 'Não sei qual é' }));
@@ -130,9 +130,10 @@ describe('company form and header switcher: messages and focus', () => {
   });
 });
 
-describe('whole app: focus after the first company is created', () => {
-  it('lands on the title of the screen that opens (not on the page body)', async () => {
+describe('whole app: company onboarding and navigation', () => {
+  it.each(['', '#/simples', '#/regular', '#/meses'])('opens the same onboarding from %s, then focuses the selected regime', async (hash) => {
     const u = userEvent.setup();
+    vi.spyOn(window, 'scrollTo').mockImplementation(() => {});
     const { Aplicativo } = await import('./Aplicativo');
     const { INFO } = await import('../telas/simples/dadosDeTeste');
     let empresas: unknown[] = [];
@@ -152,12 +153,37 @@ describe('whole app: focus after the first company is created', () => {
         return json({ erro: 'não encontrado' }, 404);
       }),
     );
-    location.hash = '#/simples';
+    location.hash = hash;
     render(<Aplicativo />);
-    await u.type(await screen.findByLabelText('Nome da empresa'), 'Padaria Exemplo Ltda');
+    const nome = await screen.findByLabelText('Nome da empresa');
+    expect(location.hash).toBe('#/inicio');
+    const nav = within(screen.getByRole('navigation', { name: 'Principal' }));
+    expect(nav.getByRole('link', { name: 'Cadastrar empresa' }).getAttribute('aria-current')).toBe('page');
+    expect(nav.getByRole('link', { name: 'Empresas' }).getAttribute('href')).toBe('#/empresas');
+    expect(nav.getByRole('link', { name: 'API' }).getAttribute('href')).toBe('#/api');
+    expect(nav.queryByRole('link', { name: /Simples|regular|Meses|Cálculos/ })).toBeNull();
+    await u.type(nome, 'Padaria Exemplo Ltda');
     await u.click(screen.getByLabelText(/Simples Nacional/));
     await u.click(screen.getByRole('button', { name: 'Criar empresa e começar' }));
     const titulo = await screen.findByRole('heading', { level: 1, name: 'Simples Nacional' }, { timeout: 5000 });
     await waitFor(() => expect(document.activeElement).toBe(titulo));
+    expect(nav.getByRole('link', { name: 'Cálculos' }).getAttribute('href')).toBe('#/simples');
+    expect(nav.getByRole('link', { name: 'Meses' })).toBeTruthy();
+    expect(nav.queryByRole('link', { name: 'Cadastrar empresa' })).toBeNull();
+    expect(screen.getByRole('link', { name: /fora do DAS/ }).getAttribute('href')).toBe('#/regular');
+  });
+
+  it('keeps the public server usable when company data is disabled', async () => {
+    const { Aplicativo } = await import('./Aplicativo');
+    vi.stubGlobal('fetch', vi.fn(async (url: string) => {
+      if (url === '/api/info') return json({ modo: 'servidor', dadosSalvos: false });
+      if (url === '/api/dados') return json({ erro: 'Dados desligados' }, 403);
+      return json([]);
+    }));
+    render(<Aplicativo />);
+    expect(await screen.findByRole('heading', { level: 1, name: 'Consultas' })).toBeTruthy();
+    const nav = within(screen.getByRole('navigation', { name: 'Principal' }));
+    expect(nav.queryByRole('link', { name: 'Cadastrar empresa' })).toBeNull();
+    expect(nav.getByRole('link', { name: 'API' }).getAttribute('href')).toBe('#/api');
   });
 });

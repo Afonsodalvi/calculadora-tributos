@@ -2,8 +2,12 @@
 // route lives after the "#": reloading or sharing a link always opens the same screen.
 import { useSyncExternalStore } from 'react';
 
-export const TELAS = ['simples', 'regular', 'meses', 'empresas', 'consultas', 'danfse', 'ajuda', 'api', 'vitrine'] as const;
+export const TELAS = ['inicio', 'simples', 'regular', 'meses', 'empresas', 'consultas', 'danfse', 'ajuda', 'api', 'vitrine'] as const;
 export type Tela = (typeof TELAS)[number];
+
+export function telaDeCalculo(tela: Tela | null): boolean {
+  return tela === 'simples' || tela === 'regular';
+}
 
 export interface Rota {
   /** screen id, or null for "#/" / an unknown address */

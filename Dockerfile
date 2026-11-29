@@ -12,7 +12,8 @@ FROM node:24-slim AS construcao
 WORKDIR /app
 COPY package.json package-lock.json ./
 RUN npm ci --no-audit --no-fund
-COPY . .
+COPY web/index.html web/tsconfig.json web/vite.config.ts ./web/
+COPY web/src ./web/src
 RUN npm run build
 
 # 2) runtime: production dependencies only, the server, the official base and the built interface

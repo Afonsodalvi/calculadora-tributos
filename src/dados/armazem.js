@@ -5,7 +5,7 @@
 // Two app instances may share the file (WAL + busy_timeout; version checks run inside
 // BEGIN IMMEDIATE, so "another tab saved first" holds across processes too).
 import { DatabaseSync } from 'node:sqlite';
-import { existsSync, mkdirSync, chmodSync } from 'node:fs';
+import { closeSync, existsSync, mkdirSync, openSync } from 'node:fs';
 import { randomUUID } from 'node:crypto';
 import { join } from 'node:path';
 import { ErroHttp } from '../http/roteador.js';
@@ -37,23 +37,45 @@ const MIGRACOES = [
 export const VERSAO_ESQUEMA = MIGRACOES.length;
 
 const ordemNome = new Intl.Collator('pt-BR', { sensitivity: 'base', numeric: true });
+const ESPERA_WAL = new Int32Array(new SharedArrayBuffer(4));
 
 const empresaDe = (l) => ({ id: l.id, nome: l.nome, cnpj: l.cnpj ?? null, regime: l.regime, criadaEm: l.criada_em, atualizadaEm: l.atualizada_em });
+const bancoOcupado = (e) => [5, 6].includes((e?.errcode ?? -1) & 0xff);
+
+function ativarWal(conexao) {
+  // SQLite can return BUSY immediately when two connections change the journal mode together.
+  // Retry that transition briefly, without the regular timeout on each attempt.
+  conexao.exec('PRAGMA busy_timeout = 0');
+  const prazo = Date.now() + 500;
+  try {
+    for (;;) {
+      try {
+        conexao.exec('PRAGMA journal_mode = WAL');
+        return;
+      } catch (e) {
+        if (!bancoOcupado(e) || Date.now() >= prazo) throw e;
+        Atomics.wait(ESPERA_WAL, 0, 0, 10);
+      }
+    }
+  } finally {
+    conexao.exec('PRAGMA busy_timeout = 5000');
+  }
+}
 
 /** SQLite failures → an ErroHttp the screen can show (where the file is and what to do). */
-function traduzir(e, arquivo) {
+function traduzir(e) {
   if (e instanceof ErroHttp) return e;
   const codigo = (e?.errcode ?? -1) & 0xff;
   if (e?.code === 'EACCES' || e?.code === 'EPERM' || codigo === 3 || codigo === 8 || codigo === 14) {
-    return new ErroHttp(500, `Sem permissão para gravar os dados em ${arquivo}. Confira a pasta ou defina outra com DATA_DIR.`);
+    return new ErroHttp(500, 'Sem permissão para gravar os dados. Confira a pasta ou defina outra com DATA_DIR.');
   }
   if (e?.code === 'ENOTDIR' || e?.code === 'EEXIST') {
-    return new ErroHttp(500, `A pasta de dados ${arquivo.slice(0, -NOME_ARQUIVO.length - 1)} não pode ser criada: já existe um arquivo com esse nome. Defina outra pasta com DATA_DIR.`);
+    return new ErroHttp(500, 'A pasta de dados não pode ser criada: já existe um arquivo com esse nome. Defina outra pasta com DATA_DIR.');
   }
   if (e?.code === 'ENOSPC' || codigo === 13) return new ErroHttp(507, 'O disco está cheio: libere espaço para salvar os dados.');
-  if (codigo === 5 || codigo === 6) return new ErroHttp(503, 'O arquivo de dados está ocupado por outra janela da calculadora. Tente de novo em instantes.');
+  if (bancoOcupado(e)) return new ErroHttp(503, 'O arquivo de dados está ocupado por outra janela da calculadora. Tente de novo em instantes.');
   if (codigo === 11 || codigo === 26) {
-    return new ErroHttp(500, `O arquivo de dados ${arquivo} está danificado ou não é da calculadora. Feche a calculadora, renomeie esse arquivo e importe o último backup.`);
+    return new ErroHttp(500, 'O arquivo de dados está danificado ou não é da calculadora. Feche a calculadora, renomeie o arquivo e importe o último backup.');
   }
   return e;
 }
@@ -68,31 +90,31 @@ export function criarArmazem(pasta, { agora = () => new Date() } = {}) {
     if (!existsSync(arquivo)) {
       if (!criar) return false;
       mkdirSync(pasta, { recursive: true, mode: 0o700 });
+      // SQLite inherits the mode for WAL/SHM. Create the database with that mode from the start.
+      try { closeSync(openSync(arquivo, 'wx', 0o600)); }
+      catch (e) { if (e.code !== 'EEXIST') throw e; }
     }
-    const novo = !existsSync(arquivo);
     const conexao = new DatabaseSync(arquivo);
     try {
-      // only the owner reads the business data (SQLite gives -wal/-shm the same mode)
-      if (novo && process.platform !== 'win32') chmodSync(arquivo, 0o600);
       conexao.exec('PRAGMA busy_timeout = 5000');
-      const appId = conexao.prepare('PRAGMA application_id').get().application_id;
-      const versao = conexao.prepare('PRAGMA user_version').get().user_version;
-      const vazio = conexao.prepare("SELECT count(*) n FROM sqlite_schema WHERE name NOT LIKE 'sqlite_%'").get().n === 0;
-      if (appId !== ID_APLICACAO && !(appId === 0 && versao === 0 && vazio)) {
-        throw new ErroHttp(500, `O arquivo ${arquivo} não é um arquivo de dados da calculadora. Mova-o para outro lugar ou defina outra pasta com DATA_DIR.`);
-      }
-      if (versao > MIGRACOES.length) {
-        throw new ErroHttp(500, 'Os dados salvos foram gravados por uma versão mais nova da calculadora: atualize a calculadora para abri-los.');
-      }
-      conexao.exec('PRAGMA journal_mode = WAL; PRAGMA synchronous = NORMAL; PRAGMA foreign_keys = ON; PRAGMA secure_delete = ON;');
-      for (let v = versao; v < MIGRACOES.length; v++) {
-        conexao.exec('BEGIN IMMEDIATE');
-        try {
-          conexao.exec(MIGRACOES[v]);
-          conexao.exec(`PRAGMA application_id = ${ID_APLICACAO}; PRAGMA user_version = ${v + 1};`);
-          conexao.exec('COMMIT');
-        } catch (e) { conexao.exec('ROLLBACK'); throw e; }
-      }
+      // Read the version after taking the lock, in the same transaction as all migrations.
+      conexao.exec('BEGIN IMMEDIATE');
+      try {
+        const appId = conexao.prepare('PRAGMA application_id').get().application_id;
+        const versao = conexao.prepare('PRAGMA user_version').get().user_version;
+        const vazio = conexao.prepare("SELECT count(*) n FROM sqlite_schema WHERE name NOT LIKE 'sqlite_%'").get().n === 0;
+        if (appId !== ID_APLICACAO && !(appId === 0 && versao === 0 && vazio)) {
+          throw new ErroHttp(500, 'O arquivo escolhido não é um arquivo de dados da calculadora. Mova-o para outro lugar ou defina outra pasta com DATA_DIR.');
+        }
+        if (versao > MIGRACOES.length) {
+          throw new ErroHttp(500, 'Os dados salvos foram gravados por uma versão mais nova da calculadora: atualize a calculadora para abri-los.');
+        }
+        for (let v = versao; v < MIGRACOES.length; v++) conexao.exec(MIGRACOES[v]);
+        if (versao < MIGRACOES.length) conexao.exec(`PRAGMA application_id = ${ID_APLICACAO}; PRAGMA user_version = ${VERSAO_ESQUEMA};`);
+        conexao.exec('COMMIT');
+      } catch (e) { conexao.exec('ROLLBACK'); throw e; }
+      ativarWal(conexao);
+      conexao.exec('PRAGMA synchronous = NORMAL; PRAGMA foreign_keys = ON; PRAGMA secure_delete = ON;');
     } catch (e) { conexao.close(); throw e; }
     db = conexao;
     const p = (sql) => db.prepare(sql);
@@ -106,7 +128,9 @@ export function criarArmazem(pasta, { agora = () => new Date() } = {}) {
       alterar: p('UPDATE empresas SET nome = ?, cnpj = ?, regime = ?, atualizada_em = ? WHERE id = ?'),
       apagar: p('DELETE FROM empresas WHERE id = ?'),
       estado: p('SELECT versao, dados, atualizado_em FROM estados WHERE empresa_id = ? AND chave = ?'),
-      estadosDe: p('SELECT chave, versao, dados FROM estados WHERE empresa_id = ? ORDER BY chave'),
+      estadosDe: p('SELECT chave, versao FROM estados WHERE empresa_id = ?'),
+      backup: p(`SELECT e.*, s.chave, s.dados FROM empresas e
+                 LEFT JOIN estados s ON s.empresa_id = e.id ORDER BY e.id, s.chave`),
       gravarEstado: p(`INSERT INTO estados (empresa_id, chave, versao, dados, atualizado_em) VALUES (?, ?, ?, ?, ?)
                        ON CONFLICT (empresa_id, chave) DO UPDATE SET versao = excluded.versao, dados = excluded.dados,
                          atualizado_em = excluded.atualizado_em`),
@@ -133,7 +157,7 @@ export function criarArmazem(pasta, { agora = () => new Date() } = {}) {
     try {
       if (!abrir(criar)) return vazio?.(...a);
       return fn(...a);
-    } catch (e) { throw traduzir(e, arquivo); }
+    } catch (e) { throw traduzir(e); }
   };
 
   const ordenar = (lista) => lista.sort((a, b) => ordemNome.compare(a.nome, b.nome) || (a.id < b.id ? -1 : 1));
@@ -189,16 +213,15 @@ export function criarArmazem(pasta, { agora = () => new Date() } = {}) {
       return { versao: versao + 1, atualizadoEm };
     }), () => null),
 
-    exportar: operacao(false, () => ({
-      formato: FORMATO_BACKUP,
-      versao: VERSAO_BACKUP,
-      exportadoEm: agora().toISOString(),
-      empresas: ordenar(st.listar.all().map(empresaDe)).map((e) => {
-        const estados = {};
-        for (const l of st.estadosDe.all(e.id)) estados[l.chave] = JSON.parse(l.dados);
-        return { ...e, estados };
-      }),
-    }), () => ({ formato: FORMATO_BACKUP, versao: VERSAO_BACKUP, exportadoEm: agora().toISOString(), empresas: [] })),
+    exportar: operacao(false, () => {
+      const empresas = new Map();
+      // A single query keeps company metadata and states in the same SQLite snapshot.
+      for (const linha of st.backup.iterate()) {
+        if (!empresas.has(linha.id)) empresas.set(linha.id, { ...empresaDe(linha), estados: {} });
+        if (linha.chave !== null) empresas.get(linha.id).estados[linha.chave] = JSON.parse(linha.dados);
+      }
+      return { formato: FORMATO_BACKUP, versao: VERSAO_BACKUP, exportadoEm: agora().toISOString(), empresas: ordenar([...empresas.values()]) };
+    }, () => ({ formato: FORMATO_BACKUP, versao: VERSAO_BACKUP, exportadoEm: agora().toISOString(), empresas: [] })),
 
     /**
      * Imports validated companies (validarBackup), replacing each one by id with its states.

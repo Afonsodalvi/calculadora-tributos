@@ -70,7 +70,7 @@ const DADOS_403 = { description: 'Dados desligados: a calculadora foi publicada 
 const DADOS_ERROS = {
   403: DADOS_403,
   413: { description: 'Corpo acima de 16 MB', ...erroApp('Conteúdo grande demais.') },
-  500: { description: 'Sem permissão na pasta de dados, pasta que é um arquivo, ou arquivo danificado (a mensagem diz qual arquivo e o que fazer)', ...erroApp('Sem permissão para gravar os dados em /caminho/dados.db. Confira a pasta ou defina outra com DATA_DIR.') },
+  500: { description: 'Sem permissão na pasta de dados, pasta que é um arquivo, ou arquivo danificado', ...erroApp('Sem permissão para gravar os dados. Confira a pasta ou defina outra com DATA_DIR.') },
   503: { description: 'Arquivo de dados ocupado por outra janela da calculadora: tente de novo', ...erroApp('O arquivo de dados está ocupado por outra janela da calculadora. Tente de novo em instantes.') },
   507: { description: 'Disco cheio', ...erroApp('O disco está cheio: libere espaço para salvar os dados.') },
 };
@@ -91,7 +91,7 @@ const dados = {
       tags: [TAG_DADOS], summary: 'Onde ficam os dados e a lista de empresas',
       description: 'Ler não cria nada: sem dados salvos, `empresas` vem vazia. As rotas /dados/** respondem 403 quando a calculadora é publicada sem token (veja `dadosSalvos` em GET /info).',
       responses: {
-        200: { description: 'Pasta, arquivo e empresas (em ordem de nome)', ...json({ type: 'object', properties: { pasta: { type: 'string' }, arquivo: { type: 'string' }, empresas: { type: 'array', items: { $ref: '#/components/schemas/EmpresaSalva' } } } }, { pasta: '/caminho/da/pasta', arquivo: '/caminho/da/pasta/dados.db', empresas: [] }) },
+        200: { description: 'Empresas em ordem de nome. Pasta e arquivo são informados no uso local sem token.', ...json({ type: 'object', properties: { pasta: { type: ['string', 'null'] }, arquivo: { type: ['string', 'null'] }, empresas: { type: 'array', items: { $ref: '#/components/schemas/EmpresaSalva' } } } }, { pasta: '/caminho/da/pasta', arquivo: '/caminho/da/pasta/dados.db', empresas: [] }) },
         ...DADOS_ERROS,
       },
     },

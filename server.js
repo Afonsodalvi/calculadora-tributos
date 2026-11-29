@@ -4,16 +4,11 @@
 // ABRIR_NAVEGADOR=1 opens the browser, and the data file (DATA_DIR) is printed at startup.
 import { createServer } from 'node:http';
 import { fileURLToPath } from 'node:url';
+import { exigirNodeSuportado } from './src/http/versao-node.js';
 
-// node:sqlite exists without a flag from Node 22.13 (and 23.4 on the 23 line). The app modules
-// import it statically, so check the version before loading them: an older Node would otherwise
-// stop with an obscure "No such built-in module" error.
-const [maior, menor] = process.versions.node.split('.').map(Number);
-if (maior < 22 || (maior === 22 && menor < 13) || (maior === 23 && menor < 4)) {
-  console.error(`Node.js ${process.versions.node} não é suportado: instale o Node.js 22.13 ou mais novo, na linha 23 do 23.4 em diante (LTS em https://nodejs.org).`);
-  process.exit(1);
-}
-const { lerConfig } = await import('./src/http/config.js');
+// Check before loading modules that depend on node:sqlite.
+exigirNodeSuportado();
+const { ehModoLocal, lerConfig } = await import('./src/http/config.js');
 const { criarApp } = await import('./src/app.js');
 const { escolherPorta, ErroPorta } = await import('./src/http/porta.js');
 const { abrirNavegador } = await import('./src/http/navegador.js');
@@ -50,20 +45,22 @@ app.usarPorta(porta); // Host checks follow the port actually used
 const endereco = cfg.local ? `http://localhost:${porta}` : `http://${cfg.host.includes(':') ? `[${cfg.host}]` : cfg.host}:${porta}`;
 console.log(`Calculadora de tributos pronta em ${endereco}`);
 if (porta !== cfg.port) console.log(`(A porta ${cfg.port} estava ocupada; a calculadora abriu na ${porta}.)`);
-if (!app.interfaceGerada()) console.log('Atenção: a interface ainda não foi gerada. Na pasta do projeto, rode "npm install" e depois "npm run build" (a API já funciona).');
+if (!app.interfaceGerada()) console.log('Atenção: a interface ainda não foi gerada. Na pasta do projeto, rode "npm ci" e depois "npm run build" (a API já funciona).');
 console.log(`API: ${endereco}/api  (documentação: ${endereco}/#/api)`);
 console.log(`Base de dados oficial da Receita: ${app.versaoBase?.v} (${app.versaoBase?.d})`);
-if (cfg.local) console.log(`Seus dados ficam em: ${app.arquivoDados}`);
+const modoLocal = ehModoLocal(cfg);
 // local mode without a token: the data is open to whoever reaches this port (a proxy forwarding to it too)
-if (cfg.local && !cfg.token && !cfg.hostsPermitidos.length && !cfg.confiarProxy) {
+if (modoLocal && !cfg.token) {
+  console.log(`Seus dados ficam em: ${app.arquivoDados}`);
   console.log('Dados salvos: ligados, só para quem usa nesta máquina. Para publicar atrás de um proxy, defina API_TOKEN e ALLOWED_HOSTS.');
 }
 // also behind a reverse proxy (HOST=127.0.0.1 with a token): say what is enforced
-if (!cfg.local || cfg.token || cfg.limitePorMinuto) {
-  console.log(`Proteções: token ${cfg.token ? 'exigido' : cfg.local ? 'desligado' : 'DESLIGADO (PUBLIC_API=1)'}, limite ${cfg.limitePorMinuto || 'sem'} req/min por IP${cfg.confiarProxy ? ' (IP do cliente pelo X-Forwarded-For)' : ''}.`);
+if (!modoLocal || cfg.token || cfg.limitePorMinuto) {
+  const protecao = cfg.token ? 'exigido' : cfg.publico ? 'DESLIGADO (PUBLIC_API=1)' : 'desligado';
+  console.log(`Proteções: token ${protecao}, limite ${cfg.limitePorMinuto || 'sem'} req/min por IP${cfg.confiarProxy ? ' (IP do cliente pelo X-Forwarded-For)' : ''}.`);
 }
 // never in server mode: nobody sits in front of that machine's browser
-if (cfg.abrirNavegador && cfg.local) abrirNavegador(`${endereco}/`);
+if (cfg.abrirNavegador && modoLocal) abrirNavegador(`${endereco}/`);
 
 let saindo = false;
 for (const sinal of ['SIGINT', 'SIGTERM', 'SIGHUP']) {

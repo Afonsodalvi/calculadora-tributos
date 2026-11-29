@@ -140,16 +140,15 @@ export function criarSeguranca(cfg) {
 }
 
 /**
- * Logs an unexpected error as one compact, escaped line: messages may carry request data (paths,
- * header values), so no raw newlines, no full stack and a bounded size. The first stack frame
- * (taken after the message) tells where it failed.
+ * Logs the error type and the first source location. The message can contain fiscal data or
+ * credentials, so it is used only to find the start of the stack and never written to the log.
  */
 export function registrarErro(e, rotulo = 'Erro interno') {
   const pilha = String(e?.stack ?? '');
   const msg = String(e?.message ?? e);
   const frames = e?.message && pilha.includes(msg) ? pilha.slice(pilha.indexOf(msg) + msg.length) : pilha;
-  const onde = /\n\s+at (.+)/.exec(frames)?.[1] ?? '';
-  console.error(`${rotulo}: ${JSON.stringify({ tipo: e?.name, codigo: e?.code, mensagem: msg.slice(0, 200), onde: onde.slice(0, 200) })}`);
+  const onde = /\n\s+at [^\n]*?([^/\\\s():]+:\d+:\d+)/.exec(frames)?.[1] ?? '';
+  console.error(`${rotulo}: ${JSON.stringify({ tipo: e?.name, codigo: e?.code, onde })}`);
 }
 
 export const CABECALHOS_SEGURANCA = {

@@ -197,7 +197,7 @@ test('R4: o preparo da interface do npm start nunca impede a calculadora de abri
     (e, stdout, stderr) => resolve({ codigo: e ? (e.code ?? 1) : 0, saida: stdout + stderr })));
   let r = await rodar();
   assert.equal(r.codigo, 0, r.saida);
-  assert.match(r.saida, /interface ainda não foi gerada.*npm install.*A API funciona mesmo assim/s);
+  assert.match(r.saida, /interface ainda não foi gerada.*npm ci.*A API funciona mesmo assim/s);
   // built and up to date: silent no-op
   mkdirSync(join(dir, 'web', 'src'), { recursive: true });
   writeFileSync(join(dir, 'web', 'src', 'main.tsx'), '');
@@ -358,10 +358,10 @@ test('R13: HEALTHCHECK do Dockerfile segue PORT; o passo de clone entra na pasta
 
 // ─── R12: Node version ───────────────────────────────────────────────────────────────────────
 
-test('R12: Node sem node:sqlite recebe mensagem clara; engines = mínimo real (22.13 / 23.4)', async () => {
-  assert.equal(JSON.parse(readFileSync(join(raiz, 'package.json'), 'utf8')).engines.node, '^22.13.0 || >=23.4.0');
-  assert.match(README, /Node\.js 22\.13 ou mais novo/);
-  for (const versao of ['22.12.0', '23.3.0', '20.19.0']) {
+test('R12: versões incompatíveis ou fora de suporte recebem mensagem clara', async () => {
+  assert.equal(JSON.parse(readFileSync(join(raiz, 'package.json'), 'utf8')).engines.node, '^22.22.2 || ^24.15.0 || ^26.0.0');
+  assert.match(README, /Node\.js LTS/);
+  for (const versao of ['22.22.1', '23.11.0', '24.14.0', '25.9.0', '20.19.0']) {
     const porta = await portaLivre();
     const falsa = `data:text/javascript,Object.defineProperty(process,"versions",{value:{...process.versions,node:"${versao}"}})`;
     const filho = spawn(NODE, ['--import', falsa, '--disable-warning=ExperimentalWarning', 'server.js'], { cwd: raiz, env: { PATH, PORT: String(porta) } });
@@ -372,7 +372,7 @@ test('R12: Node sem node:sqlite recebe mensagem clara; engines = mínimo real (2
       filho.on('exit', (c) => { clearTimeout(t); resolve(c); });
     });
     assert.equal(codigo, 1, `Node ${versao}: ${erro}`);
-    assert.match(erro, new RegExp(`Node\\.js ${versao.replaceAll('.', '\\.')} não é suportado.*22\\.13`));
+    assert.match(erro, new RegExp(`Node\\.js ${versao.replaceAll('.', '\\.')} não é suportado.*22\\.22\\.2`));
   }
 });
 
