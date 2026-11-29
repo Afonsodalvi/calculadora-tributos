@@ -3,7 +3,7 @@
  "info": {
   "title": "Calculadora de tributos — API",
   "version": "1.0.0",
-  "description": "API desta calculadora local. Dois grupos de rotas:\n\n* **Contrato oficial** (`/calculadora/...`, `/versao/...`): as mesmas requisições e respostas das APIs Java da Receita Federal\n  [calculadora-rtc-regime-regular](https://github.com/ReceitaFederal/calculadora-rtc-regime-regular) 1.7.2 e\n  [calculadora-rtc-simples-nacional](https://github.com/ReceitaFederal/calculadora-rtc-simples-nacional) 1.0.2, portadas para JavaScript.\n  Um cliente feito para a API oficial funciona trocando só a URL base.\n* **Aplicação** (`/notas`, `/simples/*`, `/regime-regular/*`): leitura de notas fiscais e o fluxo usado pela tela.\n\nQuando o servidor é publicado com `API_TOKEN`, envie `Authorization: Bearer <token>` (ou `X-API-Key`). `GET /saude`, `GET /info`, `GET /openapi.json` e `GET /api-docs` são públicas.\n\nDiferenças conhecidas em relação às APIs Java: as rotas de cálculo oficiais (`/calculadora/regime-geral`, `/calculadora/observabilidade/regime-geral`,\n`/calculadora/observabilidade/simples-nacional` e `.../nao-assistido`) aceitam até 10.000 itens por operação (acima: 413 `{erro}`);\nem `/calculadora/xml/validate`, um texto acima de 64 KB num campo com tamanho máximo é recusado por tamanho (cvc-maxLength-valid) e não por padrão."
+  "description": "API desta calculadora local. Dois grupos de rotas:\n\n* **Contrato oficial** (`/calculadora/...`, `/versao/...`): as mesmas requisições e respostas das APIs Java da Receita Federal\n  [calculadora-rtc-regime-regular](https://github.com/ReceitaFederal/calculadora-rtc-regime-regular) 1.7.3 (base de dados V0074) e\n  [calculadora-rtc-simples-nacional](https://github.com/ReceitaFederal/calculadora-rtc-simples-nacional) 1.0.2, portadas para JavaScript.\n  Um cliente feito para a API oficial funciona trocando só a URL base.\n* **Aplicação** (`/notas`, `/simples/*`, `/regime-regular/*`): leitura de notas fiscais e o fluxo usado pela tela.\n* **Gerador de DANFSe** (`/danfse`): XML da NFS-e → PDF, porte do\n  [calculadora-rtc-gerador-danfse](https://github.com/ReceitaFederal/calculadora-rtc-gerador-danfse) 1.0.0 com o mesmo contrato;\n  `modo=fiel` (padrão) gera o PDF idêntico ao oficial e `modo=corrigido` corrige 9 desvios em relação à NT-008.\n* **Dados salvos** (`/dados/**`): empresas, o trabalho de cada tela e o backup, no arquivo `dados.db` da pasta de dados (DATA_DIR).\n  Elas respondem 403 quando a calculadora é publicada sem token, e só aceitam chamadas de outros sites listados pelo nome em CORS_ORIGINS (o `*` não vale).\n\n`GET /info` diz a versão desta calculadora (`versaoApp`), do Node (`versaoNode`) e das calculadoras oficiais (`calculadorasOficiais`), os regimes (`regimes`),\no modo (`local` ou `servidor`), se os dados salvos estão ligados (`dadosSalvos`), a pasta deles (`pastaDados`, só no modo local sem token) e se a interface já foi gerada (`interfaceGerada`).\n\nQuando o servidor é publicado com `API_TOKEN`, envie `Authorization: Bearer <token>` (ou `X-API-Key`). `GET /saude`, `GET /info`, `GET /openapi.json` e `GET /api-docs` são públicas.\n\nDiferenças conhecidas em relação às APIs Java: as rotas de cálculo oficiais (`/calculadora/regime-geral`, `/calculadora/observabilidade/regime-geral`,\n`/calculadora/observabilidade/simples-nacional` e `.../nao-assistido`) aceitam até 10.000 itens por operação (acima: 413 `{erro}`);\nem `/calculadora/xml/validate`, um texto acima de 64 KB num campo com tamanho máximo é recusado por tamanho (cvc-maxLength-valid) e não por padrão."
  },
  "servers": [
   {
@@ -14,6 +14,12 @@
  "tags": [
   {
    "name": "Aplicação (rotas próprias desta calculadora)"
+  },
+  {
+   "name": "Gerador de DANFSe (calculadora-rtc-gerador-danfse)"
+  },
+  {
+   "name": "Dados salvos (empresas, trabalho das telas e backup)"
   },
   {
    "name": "Base de Cálculo - VERSÃO BETA",
@@ -91,14 +97,163 @@
     "tags": [
      "Aplicação (rotas próprias desta calculadora)"
     ],
-    "summary": "Versão da base oficial, módulos e se o servidor exige token",
+    "summary": "Versões (app, Node, calculadoras oficiais, base), módulos, modo e se os dados salvos estão ligados (pública)",
     "responses": {
      "200": {
       "description": "OK",
       "content": {
        "application/json": {
         "schema": {
-         "type": "object"
+         "type": "object",
+         "properties": {
+          "versaoBase": {
+           "type": [
+            "object",
+            "null"
+           ],
+           "description": "Versão da base de dados oficial (tabela VERSAO_BASE_DADO): `v` = versão, `d` = data, `s` = o que mudou",
+           "properties": {
+            "v": {
+             "type": "string"
+            },
+            "d": {
+             "type": [
+              "string",
+              "null"
+             ]
+            },
+            "s": {
+             "type": [
+              "string",
+              "null"
+             ]
+            }
+           }
+          },
+          "modulos": {
+           "type": "array",
+           "description": "Módulos de cálculo ligados",
+           "items": {
+            "type": "object",
+            "properties": {
+             "id": {
+              "type": "string"
+             },
+             "nome": {
+              "type": "string"
+             }
+            }
+           }
+          },
+          "autenticacao": {
+           "type": "boolean",
+           "description": "true quando o servidor exige token (API_TOKEN)"
+          },
+          "versaoApp": {
+           "type": "string",
+           "description": "Versão desta calculadora (package.json)"
+          },
+          "versaoNode": {
+           "type": "string",
+           "description": "Versão do Node.js que roda o servidor"
+          },
+          "calculadorasOficiais": {
+           "type": "object",
+           "description": "Versões das calculadoras da Receita portadas",
+           "properties": {
+            "regimeRegular": {
+             "type": "string"
+            },
+            "simplesNacional": {
+             "type": "string"
+            },
+            "geradorDanfse": {
+             "type": "string"
+            }
+           }
+          },
+          "regimes": {
+           "type": "array",
+           "description": "Regimes que uma empresa pode ter (campo `regime` de /dados/empresas)",
+           "items": {
+            "type": "object",
+            "properties": {
+             "id": {
+              "type": "string",
+              "enum": [
+               "simples",
+               "regular"
+              ]
+             },
+             "nome": {
+              "type": "string"
+             }
+            }
+           }
+          },
+          "modo": {
+           "type": "string",
+           "enum": [
+            "local",
+            "servidor"
+           ],
+           "description": "`local` = só este computador (HOST de loopback); `servidor` = publicado na rede"
+          },
+          "dadosSalvos": {
+           "type": "boolean",
+           "description": "true quando as rotas /dados/** funcionam; false quando a calculadora foi publicada sem token (elas respondem 403)"
+          },
+          "pastaDados": {
+           "type": [
+            "string",
+            "null"
+           ],
+           "description": "Pasta do arquivo dados.db; só no modo local sem token (o caminho traz o nome do usuário), senão null"
+          },
+          "interfaceGerada": {
+           "type": "boolean",
+           "description": "false enquanto a interface (web/dist) não foi gerada: a API funciona, a página / responde 503 explicando como gerar"
+          }
+         }
+        },
+        "example": {
+         "versaoBase": {
+          "v": "V0074",
+          "d": "2026-11-26 00:00:00",
+          "s": "Ajusta as vigências das tabelas CLASSIF_NBS_INDOP_LC e INDICADOR_OPERACAO_IBS_CBS."
+         },
+         "modulos": [
+          {
+           "id": "simples",
+           "nome": "Simples Nacional"
+          },
+          {
+           "id": "regime-regular",
+           "nome": "Regime Regular"
+          }
+         ],
+         "autenticacao": false,
+         "versaoApp": "1.0.0",
+         "versaoNode": "24.11.1",
+         "calculadorasOficiais": {
+          "regimeRegular": "1.7.3",
+          "simplesNacional": "1.0.2",
+          "geradorDanfse": "1.0.0"
+         },
+         "regimes": [
+          {
+           "id": "simples",
+           "nome": "Simples Nacional"
+          },
+          {
+           "id": "regular",
+           "nome": "Lucro Presumido ou Lucro Real (regime regular)"
+          }
+         ],
+         "modo": "local",
+         "dadosSalvos": true,
+         "pastaDados": "/caminho/da/pasta",
+         "interfaceGerada": true
         }
        }
       }
@@ -227,7 +382,7 @@
       }
      },
      "422": {
-      "description": "Arquivo não lido (formato, PDF pesado/cifrado, evento que não é de cancelamento ou não registrado pela SEFAZ)",
+      "description": "Arquivo não lido (formato, PDF danificado, pesado ou com senha, evento que não é de cancelamento ou não registrado pela SEFAZ). `erro` sempre em português, dizendo o que fazer; quando a causa é técnica (mensagem do leitor de PDF), o texto original vem em `detalheTecnico`",
       "content": {
        "application/json": {
         "schema": {
@@ -283,7 +438,7 @@
      "Aplicação (rotas próprias desta calculadora)"
     ],
     "summary": "DAS do mês (LC 123) + CBS/IBS de cada nota pela calculadora oficial",
-    "description": "Até 2.000 notas e 10.000 itens de NF-e por requisição; `notas` é uma lista.",
+    "description": "Até 2.000 notas e 10.000 itens de NF-e por requisição; `notas` é uma lista. Cada mês da resposta traz `vencimento` = `{data: \"AAAA-MM-DD\", ajustado, motivo}`: dia 20 do mês seguinte ou, sem expediente bancário nesse dia, o dia útil seguinte (Resolução CGSN nº 140/2018, art. 40, § 3º; feriados nacionais, Carnaval, Sexta-feira da Paixão e Corpus Christi; feriados estaduais e municipais não entram).",
     "requestBody": {
      "required": true,
      "content": {
@@ -450,6 +605,1648 @@
         },
         "example": {
          "erro": "…"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/danfse": {
+   "post": {
+    "tags": [
+     "Gerador de DANFSe (calculadora-rtc-gerador-danfse)"
+    ],
+    "summary": "Gera o PDF do DANFSe a partir do XML da NFS-e (padrão nacional)",
+    "description": "Porte do gerador oficial calculadora-rtc-gerador-danfse 1.0.0, com o mesmo contrato HTTP. Corpo = o XML da NFS-e (elemento raiz NFSe), até 5 MiB. Nada é gravado. No modo `fiel` (padrão) o PDF é idêntico, byte a byte, ao do gerador oficial; `corrigido` mantém o leiaute e corrige 9 desvios em relação à NT-008 v1.02 e ao XSD da NFS-e (lista em src/danfse/CORRECOES.md). Os erros têm o formato e as mensagens do gerador oficial: `{\"sucesso\": false, \"mensagem\": \"...\"}`.",
+    "parameters": [
+     {
+      "name": "stc",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string",
+       "enum": [
+        "0",
+        "1",
+        "2"
+       ],
+       "default": "0"
+      },
+      "example": "0",
+      "description": "Situação: 0 = válida, 1 = substituída (marca d'água SUBSTITUÍDA), 2 = cancelada (marca d'água CANCELADA)"
+     },
+     {
+      "name": "canhoto",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string",
+       "enum": [
+        "true",
+        "false"
+       ],
+       "default": "true"
+      },
+      "example": "true",
+      "description": "Imprime o canhoto de recebimento"
+     },
+     {
+      "name": "modo",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string",
+       "enum": [
+        "fiel",
+        "corrigido"
+       ],
+       "default": "fiel"
+      },
+      "example": "fiel",
+      "description": "Extensão desta calculadora: `fiel` (igual ao oficial) ou `corrigido`"
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/xml": {
+       "schema": {
+        "type": "string",
+        "description": "XML da NFS-e (padrão nacional)"
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "PDF do DANFSe (Content-Disposition: attachment; filename=\"danfse.pdf\")",
+      "content": {
+       "application/pdf": {
+        "schema": {
+         "type": "string",
+         "format": "binary"
+        }
+       }
+      }
+     },
+     "400": {
+      "description": "Parâmetro inválido, XML vazio ou que não é uma NFS-e válida (mesmas mensagens do gerador oficial)",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "sucesso": {
+           "type": "boolean",
+           "const": false
+          },
+          "mensagem": {
+           "type": "string"
+          }
+         }
+        },
+        "example": {
+         "sucesso": false,
+         "mensagem": "Xml não informado."
+        }
+       }
+      }
+     },
+     "413": {
+      "description": "Content-Length acima de 5 MiB",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "sucesso": {
+           "type": "boolean",
+           "const": false
+          },
+          "mensagem": {
+           "type": "string"
+          }
+         }
+        },
+        "example": {
+         "sucesso": false,
+         "mensagem": "Request Entity Too Large"
+        }
+       }
+      }
+     },
+     "500": {
+      "description": "Falha interna do gerador oficial reproduzida (ex.: valor NaN ou infinito no XML)",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "sucesso": {
+           "type": "boolean",
+           "const": false
+          },
+          "mensagem": {
+           "type": "string"
+          }
+         }
+        },
+        "example": {
+         "sucesso": false,
+         "mensagem": "Internal Server Error"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/dados": {
+   "get": {
+    "tags": [
+     "Dados salvos (empresas, trabalho das telas e backup)"
+    ],
+    "summary": "Onde ficam os dados e a lista de empresas",
+    "description": "Ler não cria nada: sem dados salvos, `empresas` vem vazia. As rotas /dados/** respondem 403 quando a calculadora é publicada sem token (veja `dadosSalvos` em GET /info).",
+    "responses": {
+     "200": {
+      "description": "Pasta, arquivo e empresas (em ordem de nome)",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "pasta": {
+           "type": "string"
+          },
+          "arquivo": {
+           "type": "string"
+          },
+          "empresas": {
+           "type": "array",
+           "items": {
+            "$ref": "#/components/schemas/EmpresaSalva"
+           }
+          }
+         }
+        },
+        "example": {
+         "pasta": "/caminho/da/pasta",
+         "arquivo": "/caminho/da/pasta/dados.db",
+         "empresas": []
+        }
+       }
+      }
+     },
+     "403": {
+      "description": "Dados desligados: a calculadora foi publicada sem token (PUBLIC_API=1, ou ALLOWED_HOSTS ou TRUST_PROXY sem API_TOKEN); ou um site que não está em CORS_ORIGINS pelo nome (o `*` não vale aqui)",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "erro": {
+           "type": "string",
+           "description": "O que aconteceu e o que fazer, em português"
+          }
+         }
+        },
+        "example": {
+         "erro": "Os dados salvos ficam desligados quando a calculadora é publicada sem token (PUBLIC_API=1, ALLOWED_HOSTS ou TRUST_PROXY sem API_TOKEN): defina API_TOKEN para usá-los."
+        }
+       }
+      }
+     },
+     "413": {
+      "description": "Corpo acima de 16 MB",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "erro": {
+           "type": "string",
+           "description": "O que aconteceu e o que fazer, em português"
+          }
+         }
+        },
+        "example": {
+         "erro": "Conteúdo grande demais."
+        }
+       }
+      }
+     },
+     "500": {
+      "description": "Sem permissão na pasta de dados, pasta que é um arquivo, ou arquivo danificado (a mensagem diz qual arquivo e o que fazer)",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "erro": {
+           "type": "string",
+           "description": "O que aconteceu e o que fazer, em português"
+          }
+         }
+        },
+        "example": {
+         "erro": "Sem permissão para gravar os dados em /caminho/dados.db. Confira a pasta ou defina outra com DATA_DIR."
+        }
+       }
+      }
+     },
+     "503": {
+      "description": "Arquivo de dados ocupado por outra janela da calculadora: tente de novo",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "erro": {
+           "type": "string",
+           "description": "O que aconteceu e o que fazer, em português"
+          }
+         }
+        },
+        "example": {
+         "erro": "O arquivo de dados está ocupado por outra janela da calculadora. Tente de novo em instantes."
+        }
+       }
+      }
+     },
+     "507": {
+      "description": "Disco cheio",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "erro": {
+           "type": "string",
+           "description": "O que aconteceu e o que fazer, em português"
+          }
+         }
+        },
+        "example": {
+         "erro": "O disco está cheio: libere espaço para salvar os dados."
+        }
+       }
+      }
+     }
+    }
+   },
+   "delete": {
+    "tags": [
+     "Dados salvos (empresas, trabalho das telas e backup)"
+    ],
+    "summary": "Apaga todas as empresas e todo o trabalho salvo (sem volta)",
+    "description": "Exige o cabeçalho `x-confirmar: apagar-tudo`. O arquivo é reescrito (VACUUM) para o conteúdo antigo não ficar no disco. Faça um backup antes (GET /dados/backup).",
+    "parameters": [
+     {
+      "name": "x-confirmar",
+      "in": "header",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "enum": [
+        "apagar-tudo"
+       ]
+      },
+      "example": "apagar-tudo",
+      "description": "Confirmação: `apagar-tudo`"
+     }
+    ],
+    "responses": {
+     "204": {
+      "description": "Tudo apagado"
+     },
+     "400": {
+      "description": "Sem a confirmação",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "erro": {
+           "type": "string",
+           "description": "O que aconteceu e o que fazer, em português"
+          }
+         }
+        },
+        "example": {
+         "erro": "Para apagar todos os dados envie o cabeçalho x-confirmar: apagar-tudo."
+        }
+       }
+      }
+     },
+     "403": {
+      "description": "Dados desligados: a calculadora foi publicada sem token (PUBLIC_API=1, ou ALLOWED_HOSTS ou TRUST_PROXY sem API_TOKEN); ou um site que não está em CORS_ORIGINS pelo nome (o `*` não vale aqui)",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "erro": {
+           "type": "string",
+           "description": "O que aconteceu e o que fazer, em português"
+          }
+         }
+        },
+        "example": {
+         "erro": "Os dados salvos ficam desligados quando a calculadora é publicada sem token (PUBLIC_API=1, ALLOWED_HOSTS ou TRUST_PROXY sem API_TOKEN): defina API_TOKEN para usá-los."
+        }
+       }
+      }
+     },
+     "413": {
+      "description": "Corpo acima de 16 MB",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "erro": {
+           "type": "string",
+           "description": "O que aconteceu e o que fazer, em português"
+          }
+         }
+        },
+        "example": {
+         "erro": "Conteúdo grande demais."
+        }
+       }
+      }
+     },
+     "500": {
+      "description": "Sem permissão na pasta de dados, pasta que é um arquivo, ou arquivo danificado (a mensagem diz qual arquivo e o que fazer)",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "erro": {
+           "type": "string",
+           "description": "O que aconteceu e o que fazer, em português"
+          }
+         }
+        },
+        "example": {
+         "erro": "Sem permissão para gravar os dados em /caminho/dados.db. Confira a pasta ou defina outra com DATA_DIR."
+        }
+       }
+      }
+     },
+     "503": {
+      "description": "Arquivo de dados ocupado por outra janela da calculadora: tente de novo",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "erro": {
+           "type": "string",
+           "description": "O que aconteceu e o que fazer, em português"
+          }
+         }
+        },
+        "example": {
+         "erro": "O arquivo de dados está ocupado por outra janela da calculadora. Tente de novo em instantes."
+        }
+       }
+      }
+     },
+     "507": {
+      "description": "Disco cheio",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "erro": {
+           "type": "string",
+           "description": "O que aconteceu e o que fazer, em português"
+          }
+         }
+        },
+        "example": {
+         "erro": "O disco está cheio: libere espaço para salvar os dados."
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/dados/empresas": {
+   "post": {
+    "tags": [
+     "Dados salvos (empresas, trabalho das telas e backup)"
+    ],
+    "summary": "Cadastra uma empresa",
+    "description": "Corpo `{nome, cnpj, regime}` (`cnpj` pode ser null). Campos desconhecidos dão 400; `id`, `criadaEm` e `atualizadaEm` enviados são ignorados.",
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "required": [
+         "nome",
+         "regime"
+        ],
+        "properties": {
+         "nome": {
+          "type": "string",
+          "description": "Nome da empresa (1 a 120 caracteres; espaços repetidos viram um)"
+         },
+         "cnpj": {
+          "type": [
+           "string",
+           "null"
+          ],
+          "description": "CNPJ (14 caracteres, o alfanumérico incluído) ou CPF (11 dígitos), sem pontuação. Pontos, barras, hífens e espaços enviados são retirados; os dígitos verificadores não são conferidos aqui"
+         },
+         "regime": {
+          "type": "string",
+          "enum": [
+           "simples",
+           "regular"
+          ],
+          "description": "`simples` = Simples Nacional; `regular` = Lucro Presumido ou Lucro Real"
+         }
+        }
+       },
+       "example": {
+        "nome": "Empresa Exemplo Ltda",
+        "cnpj": "11.222.333/0001-81",
+        "regime": "simples"
+       }
+      }
+     }
+    },
+    "responses": {
+     "201": {
+      "description": "Empresa criada (CNPJ sem pontuação)",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/EmpresaSalva"
+        },
+        "example": {
+         "id": "6f1c2b0e-8a4d-4c1e-9b7a-2d3e4f5a6b7c",
+         "nome": "Empresa Exemplo Ltda",
+         "cnpj": "11222333000181",
+         "regime": "simples",
+         "criadaEm": "2026-11-28T13:00:00.000Z",
+         "atualizadaEm": "2026-11-28T13:00:00.000Z"
+        }
+       }
+      }
+     },
+     "400": {
+      "description": "Campo inválido ou desconhecido (a mensagem diz qual)",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "erro": {
+           "type": "string",
+           "description": "O que aconteceu e o que fazer, em português"
+          }
+         }
+        },
+        "example": {
+         "erro": "Empresa: regime inválido: use \"simples\" (Simples Nacional) ou \"regular\" (Lucro Presumido ou Real)."
+        }
+       }
+      }
+     },
+     "403": {
+      "description": "Dados desligados: a calculadora foi publicada sem token (PUBLIC_API=1, ou ALLOWED_HOSTS ou TRUST_PROXY sem API_TOKEN); ou um site que não está em CORS_ORIGINS pelo nome (o `*` não vale aqui)",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "erro": {
+           "type": "string",
+           "description": "O que aconteceu e o que fazer, em português"
+          }
+         }
+        },
+        "example": {
+         "erro": "Os dados salvos ficam desligados quando a calculadora é publicada sem token (PUBLIC_API=1, ALLOWED_HOSTS ou TRUST_PROXY sem API_TOKEN): defina API_TOKEN para usá-los."
+        }
+       }
+      }
+     },
+     "413": {
+      "description": "Corpo acima de 16 MB",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "erro": {
+           "type": "string",
+           "description": "O que aconteceu e o que fazer, em português"
+          }
+         }
+        },
+        "example": {
+         "erro": "Conteúdo grande demais."
+        }
+       }
+      }
+     },
+     "500": {
+      "description": "Sem permissão na pasta de dados, pasta que é um arquivo, ou arquivo danificado (a mensagem diz qual arquivo e o que fazer)",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "erro": {
+           "type": "string",
+           "description": "O que aconteceu e o que fazer, em português"
+          }
+         }
+        },
+        "example": {
+         "erro": "Sem permissão para gravar os dados em /caminho/dados.db. Confira a pasta ou defina outra com DATA_DIR."
+        }
+       }
+      }
+     },
+     "503": {
+      "description": "Arquivo de dados ocupado por outra janela da calculadora: tente de novo",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "erro": {
+           "type": "string",
+           "description": "O que aconteceu e o que fazer, em português"
+          }
+         }
+        },
+        "example": {
+         "erro": "O arquivo de dados está ocupado por outra janela da calculadora. Tente de novo em instantes."
+        }
+       }
+      }
+     },
+     "507": {
+      "description": "Disco cheio",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "erro": {
+           "type": "string",
+           "description": "O que aconteceu e o que fazer, em português"
+          }
+         }
+        },
+        "example": {
+         "erro": "O disco está cheio: libere espaço para salvar os dados."
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/dados/empresas/{id}": {
+   "put": {
+    "tags": [
+     "Dados salvos (empresas, trabalho das telas e backup)"
+    ],
+    "summary": "Altera nome, CNPJ ou regime de uma empresa",
+    "description": "Corpo com os campos que mudam: `{nome?, cnpj?, regime?}`. Dá para reenviar o objeto recebido: `id`, `criadaEm` e `atualizadaEm` são ignorados.",
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "format": "uuid"
+      },
+      "description": "id da empresa (resposta de POST /dados/empresas ou GET /dados)"
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "nome": {
+          "type": "string",
+          "description": "Nome da empresa (1 a 120 caracteres; espaços repetidos viram um)"
+         },
+         "cnpj": {
+          "type": [
+           "string",
+           "null"
+          ],
+          "description": "CNPJ (14 caracteres, o alfanumérico incluído) ou CPF (11 dígitos), sem pontuação. Pontos, barras, hífens e espaços enviados são retirados; os dígitos verificadores não são conferidos aqui"
+         },
+         "regime": {
+          "type": "string",
+          "enum": [
+           "simples",
+           "regular"
+          ],
+          "description": "`simples` = Simples Nacional; `regular` = Lucro Presumido ou Lucro Real"
+         }
+        }
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Empresa alterada",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/EmpresaSalva"
+        }
+       }
+      }
+     },
+     "400": {
+      "description": "Campo inválido ou desconhecido",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "erro": {
+           "type": "string",
+           "description": "O que aconteceu e o que fazer, em português"
+          }
+         }
+        },
+        "example": {
+         "erro": "Empresa: informe o nome da empresa."
+        }
+       }
+      }
+     },
+     "403": {
+      "description": "Dados desligados: a calculadora foi publicada sem token (PUBLIC_API=1, ou ALLOWED_HOSTS ou TRUST_PROXY sem API_TOKEN); ou um site que não está em CORS_ORIGINS pelo nome (o `*` não vale aqui)",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "erro": {
+           "type": "string",
+           "description": "O que aconteceu e o que fazer, em português"
+          }
+         }
+        },
+        "example": {
+         "erro": "Os dados salvos ficam desligados quando a calculadora é publicada sem token (PUBLIC_API=1, ALLOWED_HOSTS ou TRUST_PROXY sem API_TOKEN): defina API_TOKEN para usá-los."
+        }
+       }
+      }
+     },
+     "404": {
+      "description": "Empresa não encontrada",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "erro": {
+           "type": "string",
+           "description": "O que aconteceu e o que fazer, em português"
+          }
+         }
+        },
+        "example": {
+         "erro": "Empresa não encontrada."
+        }
+       }
+      }
+     },
+     "413": {
+      "description": "Corpo acima de 16 MB",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "erro": {
+           "type": "string",
+           "description": "O que aconteceu e o que fazer, em português"
+          }
+         }
+        },
+        "example": {
+         "erro": "Conteúdo grande demais."
+        }
+       }
+      }
+     },
+     "500": {
+      "description": "Sem permissão na pasta de dados, pasta que é um arquivo, ou arquivo danificado (a mensagem diz qual arquivo e o que fazer)",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "erro": {
+           "type": "string",
+           "description": "O que aconteceu e o que fazer, em português"
+          }
+         }
+        },
+        "example": {
+         "erro": "Sem permissão para gravar os dados em /caminho/dados.db. Confira a pasta ou defina outra com DATA_DIR."
+        }
+       }
+      }
+     },
+     "503": {
+      "description": "Arquivo de dados ocupado por outra janela da calculadora: tente de novo",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "erro": {
+           "type": "string",
+           "description": "O que aconteceu e o que fazer, em português"
+          }
+         }
+        },
+        "example": {
+         "erro": "O arquivo de dados está ocupado por outra janela da calculadora. Tente de novo em instantes."
+        }
+       }
+      }
+     },
+     "507": {
+      "description": "Disco cheio",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "erro": {
+           "type": "string",
+           "description": "O que aconteceu e o que fazer, em português"
+          }
+         }
+        },
+        "example": {
+         "erro": "O disco está cheio: libere espaço para salvar os dados."
+        }
+       }
+      }
+     }
+    }
+   },
+   "delete": {
+    "tags": [
+     "Dados salvos (empresas, trabalho das telas e backup)"
+    ],
+    "summary": "Apaga uma empresa e todo o trabalho salvo dela",
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "format": "uuid"
+      },
+      "description": "id da empresa (resposta de POST /dados/empresas ou GET /dados)"
+     }
+    ],
+    "responses": {
+     "204": {
+      "description": "Empresa apagada"
+     },
+     "403": {
+      "description": "Dados desligados: a calculadora foi publicada sem token (PUBLIC_API=1, ou ALLOWED_HOSTS ou TRUST_PROXY sem API_TOKEN); ou um site que não está em CORS_ORIGINS pelo nome (o `*` não vale aqui)",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "erro": {
+           "type": "string",
+           "description": "O que aconteceu e o que fazer, em português"
+          }
+         }
+        },
+        "example": {
+         "erro": "Os dados salvos ficam desligados quando a calculadora é publicada sem token (PUBLIC_API=1, ALLOWED_HOSTS ou TRUST_PROXY sem API_TOKEN): defina API_TOKEN para usá-los."
+        }
+       }
+      }
+     },
+     "404": {
+      "description": "Empresa não encontrada",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "erro": {
+           "type": "string",
+           "description": "O que aconteceu e o que fazer, em português"
+          }
+         }
+        },
+        "example": {
+         "erro": "Empresa não encontrada."
+        }
+       }
+      }
+     },
+     "413": {
+      "description": "Corpo acima de 16 MB",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "erro": {
+           "type": "string",
+           "description": "O que aconteceu e o que fazer, em português"
+          }
+         }
+        },
+        "example": {
+         "erro": "Conteúdo grande demais."
+        }
+       }
+      }
+     },
+     "500": {
+      "description": "Sem permissão na pasta de dados, pasta que é um arquivo, ou arquivo danificado (a mensagem diz qual arquivo e o que fazer)",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "erro": {
+           "type": "string",
+           "description": "O que aconteceu e o que fazer, em português"
+          }
+         }
+        },
+        "example": {
+         "erro": "Sem permissão para gravar os dados em /caminho/dados.db. Confira a pasta ou defina outra com DATA_DIR."
+        }
+       }
+      }
+     },
+     "503": {
+      "description": "Arquivo de dados ocupado por outra janela da calculadora: tente de novo",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "erro": {
+           "type": "string",
+           "description": "O que aconteceu e o que fazer, em português"
+          }
+         }
+        },
+        "example": {
+         "erro": "O arquivo de dados está ocupado por outra janela da calculadora. Tente de novo em instantes."
+        }
+       }
+      }
+     },
+     "507": {
+      "description": "Disco cheio",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "erro": {
+           "type": "string",
+           "description": "O que aconteceu e o que fazer, em português"
+          }
+         }
+        },
+        "example": {
+         "erro": "O disco está cheio: libere espaço para salvar os dados."
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/dados/empresas/{id}/estado/{chave}": {
+   "get": {
+    "tags": [
+     "Dados salvos (empresas, trabalho das telas e backup)"
+    ],
+    "summary": "Lê o trabalho salvo de uma tela (notas, RBT12, resultados…)",
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "format": "uuid"
+      },
+      "description": "id da empresa (resposta de POST /dados/empresas ou GET /dados)"
+     },
+     {
+      "name": "chave",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "pattern": "^[a-z0-9-]{1,40}$"
+      },
+      "example": "simples",
+      "description": "Nome do trabalho salvo. A interface usa `simples`, `regular`, `meses` e `preferencias`"
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Trabalho salvo. Nada salvo ainda: `{\"versao\": 0, \"dados\": null, \"atualizadoEm\": null}` (envie `versao: 0` no primeiro PUT)",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "versao": {
+           "type": "integer",
+           "description": "Versão atual (0 = nunca salvo): envie-a no próximo PUT"
+          },
+          "dados": {
+           "description": "O que a tela salvou (qualquer JSON); null quando nada foi salvo"
+          },
+          "atualizadoEm": {
+           "type": [
+            "string",
+            "null"
+           ],
+           "description": "Data e hora ISO 8601; null quando nada foi salvo"
+          }
+         }
+        }
+       }
+      }
+     },
+     "400": {
+      "description": "Chave inválida",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "erro": {
+           "type": "string",
+           "description": "O que aconteceu e o que fazer, em português"
+          }
+         }
+        },
+        "example": {
+         "erro": "Chave de estado inválida (use até 40 letras minúsculas, números e hífen)."
+        }
+       }
+      }
+     },
+     "403": {
+      "description": "Dados desligados: a calculadora foi publicada sem token (PUBLIC_API=1, ou ALLOWED_HOSTS ou TRUST_PROXY sem API_TOKEN); ou um site que não está em CORS_ORIGINS pelo nome (o `*` não vale aqui)",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "erro": {
+           "type": "string",
+           "description": "O que aconteceu e o que fazer, em português"
+          }
+         }
+        },
+        "example": {
+         "erro": "Os dados salvos ficam desligados quando a calculadora é publicada sem token (PUBLIC_API=1, ALLOWED_HOSTS ou TRUST_PROXY sem API_TOKEN): defina API_TOKEN para usá-los."
+        }
+       }
+      }
+     },
+     "404": {
+      "description": "Empresa não encontrada",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "erro": {
+           "type": "string",
+           "description": "O que aconteceu e o que fazer, em português"
+          }
+         }
+        },
+        "example": {
+         "erro": "Empresa não encontrada."
+        }
+       }
+      }
+     },
+     "413": {
+      "description": "Corpo acima de 16 MB",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "erro": {
+           "type": "string",
+           "description": "O que aconteceu e o que fazer, em português"
+          }
+         }
+        },
+        "example": {
+         "erro": "Conteúdo grande demais."
+        }
+       }
+      }
+     },
+     "500": {
+      "description": "Sem permissão na pasta de dados, pasta que é um arquivo, ou arquivo danificado (a mensagem diz qual arquivo e o que fazer)",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "erro": {
+           "type": "string",
+           "description": "O que aconteceu e o que fazer, em português"
+          }
+         }
+        },
+        "example": {
+         "erro": "Sem permissão para gravar os dados em /caminho/dados.db. Confira a pasta ou defina outra com DATA_DIR."
+        }
+       }
+      }
+     },
+     "503": {
+      "description": "Arquivo de dados ocupado por outra janela da calculadora: tente de novo",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "erro": {
+           "type": "string",
+           "description": "O que aconteceu e o que fazer, em português"
+          }
+         }
+        },
+        "example": {
+         "erro": "O arquivo de dados está ocupado por outra janela da calculadora. Tente de novo em instantes."
+        }
+       }
+      }
+     },
+     "507": {
+      "description": "Disco cheio",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "erro": {
+           "type": "string",
+           "description": "O que aconteceu e o que fazer, em português"
+          }
+         }
+        },
+        "example": {
+         "erro": "O disco está cheio: libere espaço para salvar os dados."
+        }
+       }
+      }
+     }
+    }
+   },
+   "put": {
+    "tags": [
+     "Dados salvos (empresas, trabalho das telas e backup)"
+    ],
+    "summary": "Salva o trabalho de uma tela, com controle de versão",
+    "description": "Corpo `{dados, versao}`: `dados` é qualquer JSON (valores em dinheiro como texto, ex.: \"1234.50\", para não perder casas); `versao` é a versão lida (0 quando nunca foi salvo; omitida ou null grava sem conferir). Se outra aba ou janela salvou antes, a resposta é 409 com a versão e a data atuais: leia de novo antes de salvar.",
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "format": "uuid"
+      },
+      "description": "id da empresa (resposta de POST /dados/empresas ou GET /dados)"
+     },
+     {
+      "name": "chave",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "pattern": "^[a-z0-9-]{1,40}$"
+      },
+      "example": "simples",
+      "description": "Nome do trabalho salvo. A interface usa `simples`, `regular`, `meses` e `preferencias`"
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "required": [
+         "dados"
+        ],
+        "properties": {
+         "dados": {
+          "description": "Qualquer JSON"
+         },
+         "versao": {
+          "type": [
+           "integer",
+           "null"
+          ],
+          "minimum": 0
+         }
+        }
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Salvo",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "versao": {
+           "type": "integer"
+          },
+          "atualizadoEm": {
+           "type": "string"
+          }
+         }
+        },
+        "example": {
+         "versao": 1,
+         "atualizadoEm": "2026-11-28T13:00:00.000Z"
+        }
+       }
+      }
+     },
+     "400": {
+      "description": "Corpo ou chave inválidos, ou dados com mais de 256 listas ou objetos um dentro do outro",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "erro": {
+           "type": "string",
+           "description": "O que aconteceu e o que fazer, em português"
+          }
+         }
+        },
+        "example": {
+         "erro": "Envie {\"dados\": ..., \"versao\": n} em JSON."
+        }
+       }
+      }
+     },
+     "403": {
+      "description": "Dados desligados: a calculadora foi publicada sem token (PUBLIC_API=1, ou ALLOWED_HOSTS ou TRUST_PROXY sem API_TOKEN); ou um site que não está em CORS_ORIGINS pelo nome (o `*` não vale aqui)",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "erro": {
+           "type": "string",
+           "description": "O que aconteceu e o que fazer, em português"
+          }
+         }
+        },
+        "example": {
+         "erro": "Os dados salvos ficam desligados quando a calculadora é publicada sem token (PUBLIC_API=1, ALLOWED_HOSTS ou TRUST_PROXY sem API_TOKEN): defina API_TOKEN para usá-los."
+        }
+       }
+      }
+     },
+     "404": {
+      "description": "Empresa não encontrada",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "erro": {
+           "type": "string",
+           "description": "O que aconteceu e o que fazer, em português"
+          }
+         }
+        },
+        "example": {
+         "erro": "Empresa não encontrada."
+        }
+       }
+      }
+     },
+     "409": {
+      "description": "Versão desatualizada (outra aba salvou antes). `atualizadoEm` é null quando nunca foi salvo",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "erro": {
+           "type": "string"
+          },
+          "versao": {
+           "type": "integer"
+          },
+          "atualizadoEm": {
+           "type": [
+            "string",
+            "null"
+           ]
+          }
+         }
+        },
+        "example": {
+         "erro": "Estes dados foram salvos em outra aba ou janela depois que você os abriu. Recarregue para ver a versão mais nova.",
+         "versao": 3,
+         "atualizadoEm": "2026-11-28T13:05:00.000Z"
+        }
+       }
+      }
+     },
+     "413": {
+      "description": "Corpo acima de 16 MB",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "erro": {
+           "type": "string",
+           "description": "O que aconteceu e o que fazer, em português"
+          }
+         }
+        },
+        "example": {
+         "erro": "Conteúdo grande demais."
+        }
+       }
+      }
+     },
+     "500": {
+      "description": "Sem permissão na pasta de dados, pasta que é um arquivo, ou arquivo danificado (a mensagem diz qual arquivo e o que fazer)",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "erro": {
+           "type": "string",
+           "description": "O que aconteceu e o que fazer, em português"
+          }
+         }
+        },
+        "example": {
+         "erro": "Sem permissão para gravar os dados em /caminho/dados.db. Confira a pasta ou defina outra com DATA_DIR."
+        }
+       }
+      }
+     },
+     "503": {
+      "description": "Arquivo de dados ocupado por outra janela da calculadora: tente de novo",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "erro": {
+           "type": "string",
+           "description": "O que aconteceu e o que fazer, em português"
+          }
+         }
+        },
+        "example": {
+         "erro": "O arquivo de dados está ocupado por outra janela da calculadora. Tente de novo em instantes."
+        }
+       }
+      }
+     },
+     "507": {
+      "description": "Disco cheio",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "erro": {
+           "type": "string",
+           "description": "O que aconteceu e o que fazer, em português"
+          }
+         }
+        },
+        "example": {
+         "erro": "O disco está cheio: libere espaço para salvar os dados."
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/dados/backup": {
+   "get": {
+    "tags": [
+     "Dados salvos (empresas, trabalho das telas e backup)"
+    ],
+    "summary": "Baixa o backup: todas as empresas com o trabalho salvo (JSON)",
+    "responses": {
+     "200": {
+      "description": "Arquivo de backup (Content-Disposition: attachment; filename=\"calculadora-tributos-backup-AAAA-MM-DD.json\", data local)",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/BackupDados"
+        }
+       }
+      }
+     },
+     "403": {
+      "description": "Dados desligados: a calculadora foi publicada sem token (PUBLIC_API=1, ou ALLOWED_HOSTS ou TRUST_PROXY sem API_TOKEN); ou um site que não está em CORS_ORIGINS pelo nome (o `*` não vale aqui)",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "erro": {
+           "type": "string",
+           "description": "O que aconteceu e o que fazer, em português"
+          }
+         }
+        },
+        "example": {
+         "erro": "Os dados salvos ficam desligados quando a calculadora é publicada sem token (PUBLIC_API=1, ALLOWED_HOSTS ou TRUST_PROXY sem API_TOKEN): defina API_TOKEN para usá-los."
+        }
+       }
+      }
+     },
+     "413": {
+      "description": "Corpo acima de 16 MB",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "erro": {
+           "type": "string",
+           "description": "O que aconteceu e o que fazer, em português"
+          }
+         }
+        },
+        "example": {
+         "erro": "Conteúdo grande demais."
+        }
+       }
+      }
+     },
+     "500": {
+      "description": "Sem permissão na pasta de dados, pasta que é um arquivo, ou arquivo danificado (a mensagem diz qual arquivo e o que fazer)",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "erro": {
+           "type": "string",
+           "description": "O que aconteceu e o que fazer, em português"
+          }
+         }
+        },
+        "example": {
+         "erro": "Sem permissão para gravar os dados em /caminho/dados.db. Confira a pasta ou defina outra com DATA_DIR."
+        }
+       }
+      }
+     },
+     "503": {
+      "description": "Arquivo de dados ocupado por outra janela da calculadora: tente de novo",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "erro": {
+           "type": "string",
+           "description": "O que aconteceu e o que fazer, em português"
+          }
+         }
+        },
+        "example": {
+         "erro": "O arquivo de dados está ocupado por outra janela da calculadora. Tente de novo em instantes."
+        }
+       }
+      }
+     },
+     "507": {
+      "description": "Disco cheio",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "erro": {
+           "type": "string",
+           "description": "O que aconteceu e o que fazer, em português"
+          }
+         }
+        },
+        "example": {
+         "erro": "O disco está cheio: libere espaço para salvar os dados."
+        }
+       }
+      }
+     }
+    }
+   },
+   "post": {
+    "tags": [
+     "Dados salvos (empresas, trabalho das telas e backup)"
+    ],
+    "summary": "Importa um backup (substitui as empresas do arquivo pelo id)",
+    "description": "Corpo = o JSON de GET /dados/backup. Tudo é conferido antes de gravar, e a gravação é uma transação: um arquivo com erro não muda nada. Cada empresa do arquivo substitui a de mesmo id (com o trabalho salvo dela; os que não vêm no arquivo são removidos); as outras empresas ficam. As versões continuam das atuais, então uma aba aberta com os dados antigos recebe 409 ao salvar.",
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/BackupDados"
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Quantas empresas foram importadas",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "importadas": {
+           "type": "integer"
+          }
+         }
+        },
+        "example": {
+         "importadas": 1
+        }
+       }
+      }
+     },
+     "400": {
+      "description": "Arquivo que não é um backup, de uma versão mais nova, ou com um campo inválido (a mensagem diz a empresa e o campo)",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "erro": {
+           "type": "string",
+           "description": "O que aconteceu e o que fazer, em português"
+          }
+         }
+        },
+        "example": {
+         "erro": "Este arquivo não é um backup da calculadora de tributos."
+        }
+       }
+      }
+     },
+     "403": {
+      "description": "Dados desligados: a calculadora foi publicada sem token (PUBLIC_API=1, ou ALLOWED_HOSTS ou TRUST_PROXY sem API_TOKEN); ou um site que não está em CORS_ORIGINS pelo nome (o `*` não vale aqui)",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "erro": {
+           "type": "string",
+           "description": "O que aconteceu e o que fazer, em português"
+          }
+         }
+        },
+        "example": {
+         "erro": "Os dados salvos ficam desligados quando a calculadora é publicada sem token (PUBLIC_API=1, ALLOWED_HOSTS ou TRUST_PROXY sem API_TOKEN): defina API_TOKEN para usá-los."
+        }
+       }
+      }
+     },
+     "413": {
+      "description": "Corpo acima de 16 MB",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "erro": {
+           "type": "string",
+           "description": "O que aconteceu e o que fazer, em português"
+          }
+         }
+        },
+        "example": {
+         "erro": "Conteúdo grande demais."
+        }
+       }
+      }
+     },
+     "500": {
+      "description": "Sem permissão na pasta de dados, pasta que é um arquivo, ou arquivo danificado (a mensagem diz qual arquivo e o que fazer)",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "erro": {
+           "type": "string",
+           "description": "O que aconteceu e o que fazer, em português"
+          }
+         }
+        },
+        "example": {
+         "erro": "Sem permissão para gravar os dados em /caminho/dados.db. Confira a pasta ou defina outra com DATA_DIR."
+        }
+       }
+      }
+     },
+     "503": {
+      "description": "Arquivo de dados ocupado por outra janela da calculadora: tente de novo",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "erro": {
+           "type": "string",
+           "description": "O que aconteceu e o que fazer, em português"
+          }
+         }
+        },
+        "example": {
+         "erro": "O arquivo de dados está ocupado por outra janela da calculadora. Tente de novo em instantes."
+        }
+       }
+      }
+     },
+     "507": {
+      "description": "Disco cheio",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "erro": {
+           "type": "string",
+           "description": "O que aconteceu e o que fazer, em português"
+          }
+         }
+        },
+        "example": {
+         "erro": "O disco está cheio: libere espaço para salvar os dados."
         }
        }
       }
@@ -10520,6 +12317,78 @@
      },
      "descricao": {
       "type": "string"
+     }
+    }
+   },
+   "EmpresaSalva": {
+    "type": "object",
+    "properties": {
+     "id": {
+      "type": "string",
+      "description": "Identificador (UUID), criado pelo servidor"
+     },
+     "nome": {
+      "type": "string",
+      "description": "Nome da empresa (1 a 120 caracteres; espaços repetidos viram um)"
+     },
+     "cnpj": {
+      "type": [
+       "string",
+       "null"
+      ],
+      "description": "CNPJ (14 caracteres, o alfanumérico incluído) ou CPF (11 dígitos), sem pontuação. Pontos, barras, hífens e espaços enviados são retirados; os dígitos verificadores não são conferidos aqui"
+     },
+     "regime": {
+      "type": "string",
+      "enum": [
+       "simples",
+       "regular"
+      ],
+      "description": "`simples` = Simples Nacional; `regular` = Lucro Presumido ou Lucro Real"
+     },
+     "criadaEm": {
+      "type": "string",
+      "description": "Data e hora ISO 8601 (só leitura)"
+     },
+     "atualizadaEm": {
+      "type": "string",
+      "description": "Data e hora ISO 8601 (só leitura)"
+     }
+    }
+   },
+   "BackupDados": {
+    "type": "object",
+    "properties": {
+     "formato": {
+      "type": "string",
+      "const": "calculadora-tributos-backup"
+     },
+     "versao": {
+      "type": "integer",
+      "const": 1
+     },
+     "exportadoEm": {
+      "type": "string",
+      "description": "Data e hora ISO 8601"
+     },
+     "empresas": {
+      "type": "array",
+      "items": {
+       "allOf": [
+        {
+         "$ref": "#/components/schemas/EmpresaSalva"
+        },
+        {
+         "type": "object",
+         "properties": {
+          "estados": {
+           "type": "object",
+           "description": "Trabalho salvo de cada tela: { chave: dados }"
+          }
+         }
+        }
+       ]
+      }
      }
     }
    }

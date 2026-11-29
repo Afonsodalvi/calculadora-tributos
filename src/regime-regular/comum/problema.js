@@ -14,7 +14,7 @@ import { escreverJson } from './json.js';
 import { instanteIso } from './java.js';
 
 /** info.app.version of the official package (X-CALC-APP-VERSION, versao/status). */
-export const VERSAO_APLICACAO = '1.7.2';
+export const VERSAO_APLICACAO = '1.7.3';
 
 /** ProblemType values in declaration order (ProblemType.from / fromCodigo take the first match). */
 export const PROBLEM_TYPES = CATALOGO.ordemProblemType.map((nome) => ({ nome, ...CATALOGO.problemType[nome] }));

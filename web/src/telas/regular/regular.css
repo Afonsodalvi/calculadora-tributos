@@ -1,0 +1,406 @@
+/* Tela "Regime regular": only what the design system does not already give (tokens only, so the
+   dark scheme and print follow). */
+
+.reg-largura-texto {
+  max-width: var(--largura-texto);
+}
+
+.reg-sub {
+  display: block;
+  color: var(--tinta-2);
+  font-size: var(--fs-2);
+}
+.reg-arquivo {
+  font-family: var(--fonte-codigo);
+  font-size: var(--fs-1);
+  overflow-wrap: anywhere;
+}
+.reg-pendente {
+  display: block;
+  color: var(--alerta-tinta);
+  font-size: var(--fs-2);
+  font-weight: var(--peso-medio);
+}
+.reg-pendente::before {
+  content: '';
+  display: inline-block;
+  width: 0.55em;
+  height: 0.55em;
+  margin-right: var(--e1);
+  border: 2px solid var(--alerta-borda);
+  transform: rotate(45deg) translateY(-0.1em);
+}
+.reg-erro {
+  margin-top: var(--e1);
+}
+
+/* stamp of an excluded invoice (shape + color: never color alone) */
+.reg-carimbo {
+  display: inline-block;
+  padding: 0 var(--e1);
+  border: 1px solid var(--carimbo);
+  color: var(--carimbo);
+  font-size: var(--fs-1);
+  font-weight: var(--peso-forte);
+  letter-spacing: 0.01em;
+  white-space: nowrap;
+}
+.reg-fora {
+  font-size: var(--fs-2);
+  color: var(--tinta-2);
+}
+
+.reg-link {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  text-decoration: underline;
+  text-underline-offset: 0.15em;
+  cursor: pointer;
+}
+.reg-link:hover {
+  text-decoration-thickness: 2px;
+}
+/* same as .link-acao in the Simples: the bullet stays on the first line of a wrapped item */
+.reg-lista-pendencias li > .reg-link {
+  vertical-align: top;
+}
+
+/* ── step 1 ─────────────────────────────────────────────────────────────── */
+.reg-manual {
+  border: var(--borda);
+  background: var(--folha);
+  padding: var(--e3) var(--e4);
+}
+.reg-manual > summary {
+  cursor: pointer;
+  font-weight: var(--peso-medio);
+}
+.reg-manual[open] > summary {
+  margin-bottom: var(--e4);
+}
+.reg-manual-form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--e4);
+}
+.reg-manual-grade,
+.reg-editor-grade,
+.reg-aliquotas-grade {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 16rem), 1fr));
+  gap: var(--e4);
+  align-items: start;
+}
+.reg-natureza {
+  display: flex;
+  flex-direction: column;
+  gap: var(--e2);
+}
+.reg-natureza legend {
+  font-weight: var(--peso-medio);
+  margin-bottom: var(--e2);
+}
+.reg-natureza label {
+  display: flex;
+  gap: var(--e2);
+  align-items: center;
+  min-height: 2rem;
+}
+.reg-natureza input {
+  width: 1.1rem;
+  height: 1.1rem;
+  accent-color: var(--verde);
+}
+
+/* ── step 2 ─────────────────────────────────────────────────────────────── */
+.reg-lista-pendencias {
+  display: flex;
+  flex-direction: column;
+  gap: var(--e1);
+}
+.reg-aplicar-municipio {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--e3);
+  align-items: flex-end;
+  max-width: 48rem;
+}
+.reg-aplicar-municipio > .campo {
+  flex: 1 1 20rem;
+}
+.reg-filtros {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--e3) var(--e4);
+  align-items: flex-end;
+}
+.reg-filtro-busca {
+  flex: 1 1 18rem;
+  max-width: 32rem;
+}
+.reg-remover-todas {
+  margin-left: auto;
+}
+
+.reg-nota {
+  display: flex;
+  flex-direction: column;
+  gap: var(--e1);
+  min-width: 0;
+}
+.reg-nota-titulo {
+  font-weight: var(--peso-forte);
+  overflow-wrap: anywhere;
+}
+/* reading notes are information (I10): an "i" mark and the info color, never the pending diamond */
+.reg-avisos {
+  margin: var(--e1) 0 0;
+  padding: 0;
+  list-style: none;
+  color: var(--info-tinta);
+  font-size: var(--fs-2);
+}
+.reg-avisos li {
+  display: grid;
+  grid-template-columns: 1rem 1fr;
+  gap: var(--e2);
+  align-items: start;
+}
+.reg-avisos li::before {
+  content: 'i';
+  content: 'i' / ''; /* decorative: not read aloud */
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 1rem;
+  height: 1rem;
+  margin-top: 0.15em;
+  border: 1.5px solid currentColor;
+  border-radius: 50%;
+  font-size: 0.7rem;
+  font-weight: var(--peso-forte);
+  line-height: 1;
+}
+.reg-avisos li + li {
+  margin-top: var(--e1);
+}
+
+.reg-campo-data .campo-entrada {
+  min-width: 9.5rem;
+}
+.reg-municipio {
+  display: flex;
+  flex-direction: column;
+  gap: var(--e1);
+  min-width: 0;
+}
+.reg-municipio-nome {
+  font-weight: var(--peso-medio);
+}
+
+.reg-itens {
+  display: flex;
+  flex-direction: column;
+  gap: var(--e3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.reg-item {
+  display: flex;
+  flex-direction: column;
+  gap: var(--e1);
+  min-width: 0;
+}
+.reg-item + .reg-item {
+  padding-top: var(--e3);
+  border-top: 1px dashed var(--linha);
+}
+.reg-item-nome {
+  font-weight: var(--peso-medio);
+}
+.reg-item-linha {
+  font-size: var(--fs-2);
+}
+.reg-erros-item {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.reg-aliquotas-is {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 10rem), 1fr));
+  gap: var(--e2) var(--e3);
+  margin-top: var(--e1);
+}
+.reg-aliquotas-is .reg-pendente {
+  grid-column: 1 / -1;
+}
+
+/* the item editor (inside its dialog) */
+.reg-editor {
+  display: flex;
+  flex-direction: column;
+  gap: var(--e5);
+}
+.reg-grupo {
+  display: flex;
+  flex-direction: column;
+  gap: var(--e3);
+  padding-top: var(--e3);
+  border-top: var(--borda);
+}
+.reg-grupo legend {
+  float: left;
+  width: 100%;
+  font-weight: var(--peso-forte);
+  margin-bottom: var(--e2);
+}
+.reg-grupo legend + * {
+  clear: left;
+}
+
+.tabela tr.reg-linha-pendente td.td-principal {
+  box-shadow: inset 4px 0 0 var(--alerta-borda);
+}
+
+/* review columns: the table stays usable down to ~700px, then becomes cards */
+.reg-tabela-revisao .tabela td {
+  min-width: 0;
+}
+
+.reg-aliquotas {
+  display: flex;
+  flex-direction: column;
+  gap: var(--e3);
+  padding: var(--e4);
+  border: var(--borda);
+  background: var(--folha);
+}
+.reg-aliquotas legend {
+  float: left;
+  width: 100%;
+  font-weight: var(--peso-forte);
+  font-size: var(--fs-4);
+}
+.reg-aliquotas legend + * {
+  clear: left;
+}
+
+/* ── step 3 ─────────────────────────────────────────────────────────────── */
+.reg-resultado-topo {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--e3) var(--e4);
+  justify-content: space-between;
+  align-items: center;
+}
+.reg-guias {
+  display: flex;
+  flex-direction: column;
+  gap: var(--e6);
+}
+.reg-nao-calculada {
+  display: flex;
+  flex-direction: column;
+  gap: var(--e1);
+  font-size: var(--fs-2);
+}
+.reg-erro-detalhe {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--e1);
+}
+.reg-confere {
+  color: var(--sucesso-tinta);
+  font-size: var(--fs-2);
+}
+.reg-confere-nao {
+  color: var(--alerta-tinta);
+  font-size: var(--fs-2);
+}
+
+.reg-detalhe > summary,
+.reg-xml-ver > summary,
+.reg-json > summary {
+  cursor: pointer;
+  color: var(--verde);
+  font-size: var(--fs-2);
+  font-weight: var(--peso-medio);
+}
+.reg-detalhe-corpo {
+  display: flex;
+  flex-direction: column;
+  gap: var(--e3);
+  margin-top: var(--e2);
+  padding: var(--e3);
+  border-left: 2px solid var(--linha-forte);
+  background: var(--papel);
+  font-size: var(--fs-2);
+}
+.reg-detalhe-item {
+  display: flex;
+  flex-direction: column;
+  gap: var(--e1);
+}
+.reg-detalhe-item h4 {
+  font-size: var(--fs-3);
+}
+.reg-formula {
+  font-family: var(--fonte-codigo);
+  font-size: var(--fs-1);
+}
+.reg-memoria {
+  color: var(--tinta-2);
+}
+.reg-dl {
+  display: grid;
+  gap: var(--e1);
+}
+.reg-dl dt {
+  font-weight: var(--peso-medio);
+}
+.reg-mono {
+  font-family: var(--fonte-codigo);
+  font-size: var(--fs-1);
+  overflow-wrap: anywhere;
+}
+.reg-pre {
+  max-height: 22rem;
+  overflow: auto;
+  margin-top: var(--e2);
+  padding: var(--e3);
+  border: var(--borda);
+  background: var(--folha-2);
+  font-size: var(--fs-1);
+  white-space: pre;
+}
+.reg-xml {
+  display: flex;
+  flex-direction: column;
+  gap: var(--e2);
+  min-width: 0;
+}
+
+@media print {
+  .reg-tela > .tela-cabecalho {
+    border-bottom: 0;
+  }
+  .reg-detalhe > summary {
+    color: inherit;
+  }
+  .reg-detalhe-corpo {
+    background: none;
+    border-left-color: #999;
+  }
+  .reg-xml,
+  .reg-json,
+  .reg-pre {
+    display: none !important;
+  }
+}

@@ -1,0 +1,118 @@
+.campo {
+  display: flex;
+  flex-direction: column;
+  gap: var(--e1);
+  min-width: 0;
+}
+.campo-rotulo {
+  font-weight: var(--peso-medio);
+  font-size: var(--fs-3);
+}
+.campo-opcional {
+  font-weight: var(--peso-normal);
+  color: var(--tinta-2);
+  font-size: var(--fs-2);
+}
+.campo-dica {
+  color: var(--tinta-2);
+  font-size: var(--fs-2);
+  max-width: var(--largura-texto);
+}
+.campo-erro {
+  display: flex;
+  gap: var(--e2);
+  align-items: flex-start;
+  color: var(--erro-tinta);
+  font-size: var(--fs-2);
+  font-weight: var(--peso-medio);
+}
+.campo-erro-icone {
+  flex: none;
+  width: 1rem;
+  height: 1rem;
+  margin-top: 0.2em;
+}
+
+.campo-caixa {
+  display: flex;
+  align-items: stretch;
+  background: var(--folha);
+  border: var(--borda-forte);
+  border-radius: var(--raio-controle);
+  min-height: 2.75rem;
+  max-width: 100%;
+}
+.campo-caixa:focus-within {
+  outline: 3px solid var(--foco);
+  outline-offset: 1px;
+  border-color: var(--tinta);
+}
+.campo-com-erro .campo-caixa {
+  border-color: var(--erro-tinta);
+  box-shadow: inset 3px 0 0 var(--erro-tinta);
+}
+.campo-entrada {
+  flex: 1;
+  min-width: 0;
+  border: 0;
+  background: transparent;
+  padding: var(--e2) var(--e3);
+  font-size: var(--fs-3);
+  outline: none;
+}
+.campo-entrada:focus-visible {
+  outline: none;
+}
+.campo-entrada::placeholder {
+  color: var(--tinta-2);
+  opacity: 0.75;
+}
+.campo-entrada.numero {
+  text-align: right;
+}
+.campo-adorno {
+  display: flex;
+  align-items: center;
+  padding: 0 var(--e3);
+  color: var(--tinta-2);
+  font-size: var(--fs-2);
+  background: var(--folha-2);
+}
+.com-prefixo .campo-adorno:first-child {
+  border-right: var(--borda);
+}
+.com-sufixo .campo-adorno:last-child {
+  border-left: var(--borda);
+}
+input[type='date'].campo-entrada,
+input[type='month'].campo-entrada {
+  font-variant-numeric: tabular-nums;
+}
+
+/* checkboxes and radios (native, styled lightly) */
+.opcao {
+  display: flex;
+  gap: var(--e3);
+  align-items: flex-start;
+  cursor: pointer;
+  padding: var(--e2) 0;
+}
+.opcao input {
+  flex: none;
+  width: 1.25rem;
+  height: 1.25rem;
+  margin: 0.15em 0 0;
+  accent-color: var(--verde);
+}
+.opcao-texto {
+  display: flex;
+  flex-direction: column;
+}
+.opcao-texto small {
+  color: var(--tinta-2);
+  font-size: var(--fs-2);
+}
+.grupo-opcoes legend {
+  font-weight: var(--peso-medio);
+  margin-bottom: var(--e1);
+}

@@ -1,0 +1,91 @@
+.botao {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--e2);
+  min-height: 2.75rem; /* 44px touch target */
+  padding: 0 var(--e5);
+  border: 1px solid transparent;
+  border-radius: var(--raio-controle);
+  font-weight: var(--peso-forte);
+  font-size: var(--fs-3);
+  line-height: 1.2;
+  text-decoration: none;
+  cursor: pointer;
+  transition: background-color var(--duracao), border-color var(--duracao), color var(--duracao);
+  white-space: nowrap;
+}
+.botao span {
+  white-space: normal;
+  text-align: center;
+}
+.botao-pequeno {
+  min-height: 2.25rem;
+  padding: 0 var(--e3);
+  font-size: var(--fs-2);
+  font-weight: var(--peso-medio);
+}
+/* small buttons sit in narrow table cells: keep the label on one line ("Ir para o cálculo"),
+   never one word per line */
+.botao-pequeno span:not(.sr-only) {
+  white-space: nowrap;
+}
+.botao:disabled,
+.botao[aria-disabled='true'] {
+  cursor: not-allowed;
+  opacity: 0.6;
+}
+
+.botao-primario {
+  background: var(--verde);
+  color: var(--sobre-verde);
+}
+.botao-primario:hover:not(:disabled) {
+  background: var(--verde-escuro);
+  color: var(--sobre-verde);
+}
+
+.botao-secundario {
+  background: var(--folha);
+  color: var(--tinta);
+  border-color: var(--linha-forte);
+}
+.botao-secundario:hover:not(:disabled) {
+  border-color: var(--tinta);
+  background: var(--folha-2);
+  color: var(--tinta);
+}
+
+.botao-discreto {
+  background: transparent;
+  color: var(--verde);
+  padding: 0 var(--e2);
+  font-weight: var(--peso-medio);
+  text-decoration: underline;
+  text-underline-offset: 0.18em;
+  text-decoration-thickness: 1px;
+}
+.botao-discreto:hover:not(:disabled) {
+  color: var(--verde-escuro);
+  text-decoration-thickness: 2px;
+}
+
+.botao-perigo {
+  background: var(--folha);
+  color: var(--carimbo);
+  border-color: var(--carimbo);
+}
+.botao-perigo:hover:not(:disabled) {
+  background: var(--carimbo);
+  color: var(--sobre-carimbo);
+}
+
+.botao-icone {
+  display: inline-flex;
+  width: 1.1em;
+  height: 1.1em;
+}
+.botao-icone svg {
+  width: 100%;
+  height: 100%;
+}

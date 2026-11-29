@@ -1,0 +1,182 @@
+/* Tela "Gerar DANFSe". The drop zone, progress and ignored list reuse ui/ZonaDeArquivos.css. */
+
+.danfse-titulo-secao {
+  font-size: var(--fs-4);
+}
+
+/* ── options ─────────────────────────────────────────────────────────────── */
+.danfse-opcoes {
+  display: flex;
+  flex-direction: column;
+  gap: var(--e3);
+  padding: var(--e4) var(--e5) var(--e5);
+  background: var(--folha);
+  border: var(--borda);
+}
+.danfse-opcoes-grade {
+  display: grid;
+  grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+  gap: var(--e3) var(--e6);
+  align-items: start;
+}
+.danfse-opcoes-canhoto {
+  display: flex;
+  flex-direction: column;
+  gap: var(--e2);
+  padding-top: 1.75rem; /* lines up with the first radio, under the legend */
+}
+.danfse-correcoes {
+  margin-top: var(--e2);
+  font-size: var(--fs-2);
+}
+.danfse-correcoes summary {
+  cursor: pointer;
+  color: var(--verde);
+  font-weight: var(--peso-medio);
+  width: fit-content;
+}
+.danfse-correcoes ol {
+  margin: var(--e2) 0 0;
+  padding-left: 1.5rem;
+  display: flex;
+  flex-direction: column;
+  gap: var(--e2);
+  max-width: var(--largura-texto);
+}
+@media (max-width: 48rem) {
+  .danfse-opcoes {
+    padding: var(--e4);
+  }
+  .danfse-opcoes-grade {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .danfse-opcoes-canhoto {
+    border-top: var(--borda);
+    padding-top: var(--e3);
+  }
+}
+
+/* ── list ────────────────────────────────────────────────────────────────── */
+.danfse-lista {
+  display: flex;
+  flex-direction: column;
+  gap: var(--e4);
+}
+.danfse-barra {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: var(--e3) var(--e5);
+  padding-top: var(--e2);
+}
+.danfse-resumo {
+  display: flex;
+  flex-direction: column;
+  gap: var(--e1);
+  min-width: 0;
+  flex: 1 1 20rem;
+}
+.danfse-contagem {
+  font-weight: var(--peso-forte);
+  font-size: var(--fs-3);
+  font-variant-numeric: tabular-nums;
+}
+
+.danfse-nota,
+.danfse-situacao,
+.danfse-pdf-estado {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+.danfse-nota-numero {
+  font-weight: var(--peso-forte);
+  overflow-wrap: anywhere;
+}
+.danfse-nota-linha {
+  color: var(--tinta-2);
+  font-size: var(--fs-1);
+  overflow-wrap: anywhere;
+}
+.danfse-etiqueta {
+  align-self: flex-start;
+  padding: 0 var(--e1);
+  border: 1px solid var(--alerta-borda);
+  background: var(--alerta-fundo);
+  color: var(--alerta-tinta);
+  font-size: var(--fs-1);
+  font-weight: var(--peso-medio);
+}
+.danfse-situacao {
+  gap: var(--e1);
+  min-width: 9.5rem;
+}
+.danfse-situacao .selecao {
+  min-height: 2.25rem;
+  font-size: var(--fs-2);
+}
+.danfse-canhoto {
+  padding: var(--e1) 0;
+  white-space: nowrap;
+  font-size: var(--fs-2);
+}
+
+.danfse-pdf {
+  display: flex;
+  flex-direction: column;
+  gap: var(--e2);
+  min-width: 11rem;
+}
+.danfse-pdf-pronto {
+  color: var(--sucesso-tinta);
+  font-weight: var(--peso-medio);
+}
+.danfse-pdf-gerando .danfse-pdf-estado,
+.danfse-pdf-fila .danfse-pdf-estado,
+.danfse-pdf-sem-pdf .danfse-pdf-estado {
+  color: var(--tinta-2);
+}
+.danfse-pdf-desatualizado .danfse-pdf-estado {
+  color: var(--alerta-tinta);
+}
+.danfse-erro-texto {
+  color: var(--erro-tinta);
+  font-weight: var(--peso-medio);
+}
+.danfse-detalhe {
+  font-size: var(--fs-1);
+  color: var(--tinta-2);
+}
+.danfse-detalhe summary {
+  cursor: pointer;
+  width: fit-content;
+}
+.danfse-detalhe code {
+  display: block;
+  margin-top: var(--e1);
+  overflow-wrap: anywhere;
+}
+
+/* the row of an error stands out a little, as in the drop zone's failures */
+.danfse .tabela tr:has(.danfse-pdf-erro) td:first-child {
+  box-shadow: inset 4px 0 0 var(--erro-borda);
+}
+
+@media (max-width: 30rem) {
+  .danfse-barra .linha-acoes,
+  .danfse-barra .linha-acoes .botao {
+    width: 100%;
+  }
+}
+
+@media print {
+  .danfse-situacao,
+  .danfse-pdf {
+    min-width: 0;
+  }
+  .danfse .tabela tr:has(.danfse-pdf-erro) td:first-child {
+    box-shadow: none;
+  }
+}

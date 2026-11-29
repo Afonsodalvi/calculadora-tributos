@@ -2,6 +2,7 @@
 // Default: local mode, listening on 127.0.0.1 only, nothing else needed.
 
 import { isIP } from 'node:net';
+import { pastaDados } from '../dados/pasta.js';
 
 const lista = (v) => String(v ?? '').split(',').map((s) => s.trim()).filter(Boolean);
 const LOOPBACK = new Set(['127.0.0.1', 'localhost', '::1']);
@@ -9,7 +10,7 @@ const LOOPBACK = new Set(['127.0.0.1', 'localhost', '::1']);
 /** Default TRUSTED_PROXIES: loopback, link-local and private networks (Docker bridge, LAN). */
 export const PROXIES_PADRAO = ['127.0.0.0/8', '::1/128', '169.254.0.0/16', 'fe80::/10', '10.0.0.0/8', '172.16.0.0/12', '192.168.0.0/16', 'fc00::/7'];
 
-/** Placeholder tokens from the docs (README/Dockerfile): never valid as a real API_TOKEN. */
+/** Common placeholder tokens (from earlier docs and examples): never valid as a real API_TOKEN. */
 const TOKENS_EXEMPLO = ['troque-por-um-token-longo', '<token com 16+ caracteres>'];
 
 /** "ip" or "ip/prefix" → { endereco, prefixo, tipo } for net.BlockList; throws on anything else. */
@@ -27,7 +28,7 @@ function faixaIp(texto) {
 function tokenFraco(token) {
   if (token.length < 16) return 'API_TOKEN precisa ter pelo menos 16 caracteres.';
   if (TOKENS_EXEMPLO.includes(token.trim().toLowerCase()) || /troque-por-um-token|change.?me/i.test(token)) {
-    return 'API_TOKEN é o exemplo da documentação: gere um token aleatório (ex.: openssl rand -hex 24).';
+    return 'API_TOKEN é um texto de exemplo: gere um token aleatório (ex.: openssl rand -hex 24).';
   }
   if (new Set(token).size < 5) return 'API_TOKEN fraco demais (quase sem variação de caracteres): gere um token aleatório (ex.: openssl rand -hex 24).';
   return null;
@@ -39,7 +40,14 @@ export function lerConfig(env = process.env) {
   const cfg = {
     host,
     port: Number(env.PORT || 5180),
+    /** PORT given explicitly: a busy port is an error. Otherwise server.js tries the next ones (up to +20). */
+    portaFixa: Boolean(env.PORT),
     local,
+    /** DATA_DIR: folder of the saved data (dados.db); default = the user's data folder of this OS. */
+    pastaDados: pastaDados({ env }),
+    pastaDadosExplicita: Boolean(env.DATA_DIR && env.DATA_DIR.trim()),
+    /** ABRIR_NAVEGADOR=1: open the default browser once listening (local mode only). */
+    abrirNavegador: env.ABRIR_NAVEGADOR === '1',
     /** API_TOKEN: when set, every /api/* call needs it (except /api/saude, /api/info, /api/openapi.json, /api/api-docs). */
     token: env.API_TOKEN || null,
     /** ALLOWED_HOSTS: public host names of the server (Host header), e.g. calc.empresa.com.br */

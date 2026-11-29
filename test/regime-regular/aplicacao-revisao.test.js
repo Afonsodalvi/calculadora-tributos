@@ -1,14 +1,15 @@
 // Regime Regular app flow: regressions of the adversarial review (batch D-regular).
 // Official values: each base/CBS below was compared with the Java calculadora-rtc-regime-regular
 // 1.7.2 (observabilidade/regime-geral) for the same entrada; the port is checked here only.
-process.env.TZ = 'America/Sao_Paulo'; // F10: before the first Date is created
-import { test, after, mock } from 'node:test';
+// The client halves (repeated notes, exclusions, local "today", batches and exact sums) moved with
+// the interface to web/: web/src/lib/regras/notas.test.ts, lotes.test.ts and web/src/lib/datas.test.ts.
+// Here: what the server gives the screen for those rules, and the calculation of what it keeps.
+import { test, after } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { subir } from '../lib/servidor.js';
 import { parseNfseXml, parseNfeXml } from '../../src/notas/xml-nf.js';
-import { separarRepetidas, marcarExclusoes, hoje as hojeRegular, lotes, somarDecimais, juntarCalculos } from '../../public/js/regular.js';
-import { hoje as hojeConsultas } from '../../public/js/consultas.js';
+import { Dec } from '../../src/core/decimal.js';
 
 const s = await subir();
 after(() => s.fechar());
@@ -44,32 +45,22 @@ function nfe({ data = '2026-09-01', chave = 'NFe21260911111111000111558890000000
     .replace(/Id="NFe[0-9]+"/, `Id="${chave}"`);
 }
 
-// What regular.js keeps per operation (prepararNotas), to run its client-side rules here.
-const comoNaTela = (op, n) => ({ ...op, emitenteDoc: n.prestador?.doc ?? null, chave: n.chave, substitui: n.substitui ?? null, ignorarNota: n.ignorar ?? null });
-
-test('F1: a mesma nota em dois arquivos (mesmo lote ou outro lote) conta uma vez só', async () => {
+test('F1: a mesma nota em dois arquivos tem a mesma identidade, e calculada uma vez conta uma vez só', async () => {
   const xml = fx('nfse_valido_com_IBSCBS.xml');
   const n1 = await lerNota(xml, 'nota-228.xml');
   const n2 = await lerNota(xml, 'nota-228-copia.xml');
-  const lote = separarRepetidas([n1, n2], []);
-  assert.equal(lote.novas.length, 1);
-  assert.equal(lote.repetidas, 1);
-  // a later drop with the same invoice (the first one may still be at /preparar)
-  assert.deepEqual(separarRepetidas([n2], lote.novas.map((x) => x.idn)), { novas: [], repetidas: 1 });
-  // the DANFSe PDF of the same NFS-e without a readable key: issuer + number + date
-  const pdf = { id: 'hash-do-pdf', tipo: 'NFS-e', numero: n1.numero, prestador: n1.prestador, dataEmissao: n1.dataEmissao, chave: null };
-  assert.equal(separarRepetidas([pdf], lote.novas.map((x) => x.idn)).repetidas, 1);
-  // two different invoices with their own keys are never merged by number
-  const outra = { ...n1, id: 'x', chave: '41137002211111111000111000000000022899999999999999' };
-  assert.equal(separarRepetidas([outra], lote.novas.map((x) => x.idn)).repetidas, 0);
-
+  // what the screen uses to count it once (web/src/lib/regras/notas.test.ts): same id and key, any file name
+  assert.deepEqual([n2.id, n2.chave, n2.numero], [n1.id, n1.chave, n1.numero]);
+  assert.match(n1.chave, /^\d{50}$/);
+  assert.equal(n2.arquivo, 'nota-228-copia.xml');
+  const lote = { novas: [{ nota: n1 }] }; // the copy left out by the screen
   const r = await calcular(await preparar(lote.novas.map((x) => x.nota)));
   assert.equal(r.resumo[0].notas, 1);
   assert.equal(r.resumo[0].vBC, '950.00');
   assert.equal(r.resumo[0].total, '9.50');
 });
 
-test('F2: nota substituída e nota de outro CNPJ ficam fora do cálculo, como no Simples', async () => {
+test('F2: nota substituída e nota de outro CNPJ: o servidor dá à tela o que ela precisa para tirá-las, e calcula só as que ficam', async () => {
   const base = fx('nfse_valido_com_IBSCBS.xml');
   const CH228 = '41137002211111111000111000000000022826054848833960';
   const CH229 = '41137002211111111000111000000000022926054848833961';
@@ -78,27 +69,15 @@ test('F2: nota substituída e nota de outro CNPJ ficam fora do cálculo, como no
     .replace('<dCompet>2026-04-29</dCompet>', `<dCompet>2026-04-29</dCompet><subst><chSubstda>${CH228}</chSubstda><cMotivo>99</cMotivo><xMotivo>teste</xMotivo></subst>`);
   const x300 = base.replaceAll(CH228, CH300).replace('<nNFSe>228</nNFSe>', '<nNFSe>300</nNFSe>').replaceAll('<CNPJ>11111111000111</CNPJ>', '<CNPJ>99999999000199</CNPJ>');
   const notas = [await lerNota(base, '228.xml'), await lerNota(x229, '229.xml'), await lerNota(x300, '300.xml')];
-  const ops = (await preparar(notas)).map((op, i) => comoNaTela(op, notas[i]));
-  marcarExclusoes(ops, new Set());
-  assert.deepEqual(ops.map((o) => o.ignorar), [
-    'substituída por outra nota enviada', null, 'emitida por outro CNPJ/CPF (99999999000199), não é receita da empresa',
+  // the fields the screen's exclusion rules read (marcarExclusoes, web/src/lib/regras/notas.test.ts)
+  assert.deepEqual(notas.map((n) => [n.chave, n.substitui ?? null, n.prestador?.doc, n.ignorar ?? null]), [
+    [CH228, null, '11111111000111', null], [CH229, CH228, '11111111000111', null], [CH300, null, '99999999000199', null],
   ]);
-  const r = await calcular(ops.filter((o) => !o.ignorar));
+  const ops = await preparar(notas);
+  assert.equal(ops.length, 3);
+  // the screen leaves out 228 (replaced by 229) and 300 (other CNPJ): only 229 is calculated
+  const r = await calcular(ops.filter((_, i) => i === 1));
   assert.deepEqual([r.resumo[0].notas, r.resumo[0].vBC, r.resumo[0].total], [1, '950.00', '9.50']);
-
-  // 'incluir mesmo assim' (same flag the Simples honours), removal of the replacement, cancellation event
-  ops[2].incluirMesmoAssim = true;
-  marcarExclusoes(ops, new Set());
-  assert.equal(ops[2].ignorar, null);
-  const semSubstituta = [ops[0], ops[2]];
-  marcarExclusoes(semSubstituta, new Set([CH228]));
-  assert.equal(ops[0].ignorar, 'cancelada (evento de cancelamento enviado)');
-  marcarExclusoes(semSubstituta, new Set());
-  assert.equal(ops[0].ignorar, null);
-  // a reason given when the file was read is never overwritten
-  ops[0].ignorarNota = 'nota cancelada';
-  marcarExclusoes(ops, new Set([CH228]));
-  assert.equal(ops[0].ignorar, 'nota cancelada');
 });
 
 test('F3: DIFAL (vICMSUFDest, vFCPUFDest) e ICMS monofásico (vICMSMono) saem da base, como na fórmula oficial', async () => {
@@ -168,15 +147,6 @@ test('F7: NFS-e sem o grupo IBS/CBS: local do IBS = município do tomador, antes
   assert.match(pdf.origem.municipio, /tomador impresso no DANFSe/);
 });
 
-test('F10: data padrão é a data local, não a UTC (31/12 às 22h30 em Brasília)', () => {
-  mock.timers.enable({ apis: ['Date'], now: new Date('2026-12-31T22:30:00-03:00').getTime() });
-  try {
-    assert.equal(new Date().toISOString().slice(0, 10), '2027-01-01'); // the old default
-    assert.equal(hojeRegular(), '2026-12-31');
-    assert.equal(hojeConsultas(), '2026-12-31');
-  } finally { mock.timers.reset(); }
-});
-
 test('DOS-3: NFS-e com milhares de "<DPS " sem fechamento é lida em tempo linear', () => {
   const xml = `<NFSe><infNFSe Id="NFS1">${'<DPS '.repeat(60000)}<infDPS><dCompet>2026-04-29</dCompet></infDPS></infNFSe></NFSe>`;
   const t0 = performance.now();
@@ -244,36 +214,36 @@ test('SEC-3: limite de itens e de JSON por requisição, e o servidor atende out
   assert.ok(maiorPausa < 400, `event loop parado por ${Math.round(maiorPausa)} ms`);
 });
 
-test('Regressão (SEC-3): a tela calcula mais de 5000 itens em lotes e soma o resumo de forma exata', async () => {
-  // exact decimal sums (BigDecimal.add: scale = max scale), never Number
-  assert.equal(somarDecimais('0.10', '0.20'), '0.30');
-  assert.equal(somarDecimais('9007199254740993.01', '0.01'), '9007199254740993.02');
-  assert.equal(somarDecimais('1.5', '-2.25'), '-0.75');
-  assert.equal(somarDecimais('0', '0.00'), '0.00');
-  assert.equal(somarDecimais('1E+2', '0.5'), '100.5');
-  assert.throws(() => somarDecimais('abc', '1'), /inválido/);
+/** Month summaries of several /calcular answers added up exactly (decimal text, never Number). */
+function somarResumos(respostas) {
+  const meses = new Map();
+  for (const m of respostas.flatMap((r) => r.resumo)) {
+    const t = meses.get(m.mes);
+    if (!t) { meses.set(m.mes, { ...m }); continue; }
+    for (const [k, v] of Object.entries(m)) {
+      if (k === 'mes') continue;
+      t[k] = typeof v === 'number' ? t[k] + v : Dec.of(t[k]).add(Dec.of(v)).toString();
+    }
+  }
+  return [...meses.values()].sort((a, b) => a.mes.localeCompare(b.mes));
+}
 
+test('Regressão (SEC-3): mais de 5000 itens calculados em lotes dão os mesmos totais que um a um', async () => {
   const item = { numero: 1, nbs: '122011200', cst: '200', cClassTrib: '200028', baseCalculo: '1200.00' };
   const op = (i, n) => ({ notaId: `l${i}`, tipo: 'Digitado', tpDoc: 91, data: i % 2 ? '2027-04-10' : '2027-03-10', municipio: 4314902, itens: Array.from({ length: n }, (_, k) => ({ ...item, numero: k + 1 })) });
-  const operacoes = Array.from({ length: 7 }, (_, i) => op(i, 900)); // 6300 items: one request was refused (400)
-  const partes = lotes(operacoes, (x) => x);
-  assert.deepEqual(partes.map((p) => p.length), [5, 2]);
+  const operacoes = Array.from({ length: 7 }, (_, i) => op(i, 900)); // 6300 items: one request is refused (400)
+  const tudo = await s.chamar('/api/regime-regular/calcular', { method: 'POST', body: { operacoes, aliquotas: ALIQ_2027 } });
+  assert.equal(tudo.status, 400);
+  assert.match(tudo.json.erro, /5000 itens/);
+  // the screen's batches (web/src/lib/regras/lotes.test.ts) are [5, 2] here
   const respostas = [];
-  for (const p of partes) respostas.push(await calcular(p, ALIQ_2027));
-  const junto = juntarCalculos(respostas);
-  assert.equal(junto.resultados.length, 7);
-  assert.deepEqual(junto.resumo.map((m) => [m.mes, m.notas]), [['2027-03', 4], ['2027-04', 3]]);
-  // same totals as a server-side sum of the same operations (one operation per request)
-  const umAUm = juntarCalculos(await Promise.all(operacoes.map((o) => calcular([o], ALIQ_2027))));
-  assert.deepEqual(junto.resumo, umAUm.resumo);
-  assert.equal(junto.naoCalculadasSemMes, 0);
-});
-
-test('Regressão (F2): filial da mesma empresa (mesma raiz de CNPJ) não é "outro CNPJ"', () => {
-  const op = (doc, i) => ({ tipo: 'NFS-e', notaId: `f${i}`, emitenteDoc: doc, chave: null, substitui: null, ignorarNota: null });
-  const ops = [op('11111111000111', 1), op('11111111000111', 2), op('11111111000200', 3), op('99999999000199', 4), op('12345678909', 5)];
-  marcarExclusoes(ops, new Set());
-  assert.deepEqual(ops.map((o) => o.ignorar), [null, null, null,
-    'emitida por outro CNPJ/CPF (99999999000199), não é receita da empresa',
-    'emitida por outro CNPJ/CPF (12345678909), não é receita da empresa']);
+  for (const p of [operacoes.slice(0, 5), operacoes.slice(5)]) respostas.push(await calcular(p, ALIQ_2027));
+  assert.equal(respostas.flatMap((r) => r.resultados).length, 7);
+  const junto = somarResumos(respostas);
+  assert.deepEqual(junto.map((m) => [m.mes, m.notas]), [['2027-03', 4], ['2027-04', 3]]);
+  // same totals as one operation per request
+  const umAUm = somarResumos(await Promise.all(operacoes.map((o) => calcular([o], ALIQ_2027))));
+  assert.deepEqual(junto, umAUm);
+  assert.ok(Dec.of(junto[0].total).cmp(Dec.ZERO) > 0, 'the months have tax');
+  assert.ok(respostas.every((r) => r.naoCalculadasSemMes === 0));
 });

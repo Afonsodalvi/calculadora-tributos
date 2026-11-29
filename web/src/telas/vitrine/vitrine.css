@@ -1,0 +1,21 @@
+.vitrine-grade {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 20rem), 1fr));
+  gap: var(--e5);
+  align-items: start;
+}
+.vitrine-saida {
+  grid-column: 1 / -1;
+  color: var(--tinta-2);
+  font-size: var(--fs-2);
+}
+.vitrine-carimbo {
+  display: inline-block;
+  margin-left: var(--e1);
+  padding: 0 var(--e1);
+  border: 1px solid var(--carimbo);
+  color: var(--carimbo);
+  font-size: var(--fs-1);
+  font-weight: var(--peso-forte);
+  transform: rotate(-2deg);
+}

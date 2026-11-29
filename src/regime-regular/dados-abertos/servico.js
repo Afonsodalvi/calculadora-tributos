@@ -1,5 +1,5 @@
 // DadosAbertosService (domain/service/dadosabertos) and the services it calls, ported from
-// calculadora-rtc-regime-regular 1.7.2: NomenclaturaService, NcmAplicavelService / NbsAplicavelService
+// calculadora-rtc-regime-regular 1.7.3: NomenclaturaService, NcmAplicavelService / NbsAplicavelService
 // (validar*), NcmService, AliquotaPadraoService + the AliquotaResultadoDTO record, SiglasDFeEnum.
 // Every output DTO is built as a plain object whose keys are already in Jackson 3 order (alphabetical,
 // spec §1.5; the NcmVigenciaOutput record keeps its component order); null properties are dropped by the

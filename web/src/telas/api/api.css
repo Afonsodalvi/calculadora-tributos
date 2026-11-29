@@ -1,0 +1,249 @@
+/* API page (#/api). */
+.api-base {
+  margin: 0;
+  display: grid;
+  gap: var(--e2);
+}
+.api-base > div {
+  display: grid;
+  grid-template-columns: minmax(10rem, 14rem) 1fr;
+  gap: var(--e3);
+  align-items: center;
+}
+.api-base dt {
+  color: var(--tinta-2);
+  font-size: var(--fs-2);
+}
+.api-base dd {
+  margin: 0;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--e2);
+  min-width: 0;
+}
+.api-base code {
+  overflow-wrap: anywhere;
+}
+@media (max-width: 40rem) {
+  .api-base > div {
+    grid-template-columns: 1fr;
+    gap: var(--e1);
+  }
+}
+
+/* code blocks: wrap long lines instead of widening the page (375px) */
+.api-codigo {
+  margin: 0;
+  padding: var(--e3) var(--e4);
+  background: var(--folha-2);
+  border: var(--borda);
+  color: var(--tinta);
+  font-size: var(--fs-1);
+  line-height: 1.55;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  max-height: 24rem;
+  overflow: auto;
+}
+.api-codigo-resposta {
+  max-height: 28rem;
+}
+.api-linha-titulo {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--e2);
+}
+.api-linha-titulo h4,
+.api-linha-titulo h5 {
+  font-size: var(--fs-3);
+}
+
+.api-filtro {
+  max-width: 28rem;
+}
+
+.api-grupo {
+  padding-top: var(--e4);
+  border-top: 1px solid var(--linha-forte);
+}
+.api-grupo-cabeca {
+  display: flex;
+  flex-direction: column;
+  gap: var(--e1);
+}
+.api-contagem {
+  font-size: var(--fs-2);
+  font-weight: var(--peso-normal);
+  color: var(--tinta-2);
+}
+.api-tag-titulo {
+  font-size: var(--fs-3);
+  color: var(--tinta-2);
+}
+.api-lista {
+  display: flex;
+  flex-direction: column;
+  border: var(--borda);
+  background: var(--folha);
+}
+
+/* one route */
+.api-rota + .api-rota {
+  border-top: var(--borda);
+}
+.api-rota-resumo {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--e1) var(--e3);
+  padding: var(--e2) var(--e3);
+  cursor: pointer;
+  list-style: none;
+}
+.api-rota-resumo::-webkit-details-marker {
+  display: none;
+}
+.api-rota-resumo::before {
+  content: '';
+  flex: none;
+  width: 0.45rem;
+  height: 0.45rem;
+  margin-right: var(--e1);
+  border-right: 2px solid var(--tinta-2);
+  border-bottom: 2px solid var(--tinta-2);
+  transform: rotate(-45deg);
+  transition: transform var(--duracao);
+  align-self: center;
+}
+.api-rota[open] > .api-rota-resumo::before {
+  transform: rotate(45deg);
+}
+.api-rota-resumo:hover {
+  background: var(--folha-2);
+}
+.api-rota[open] > .api-rota-resumo {
+  background: var(--folha-2);
+  border-bottom: var(--borda);
+}
+.api-caminho {
+  font-weight: var(--peso-medio);
+  overflow-wrap: anywhere;
+  min-width: 0;
+}
+.api-rota-sumario {
+  flex: 1 1 16rem;
+  color: var(--tinta-2);
+  font-size: var(--fs-2);
+  min-width: 0;
+}
+.api-rota-corpo {
+  padding: var(--e4);
+}
+.api-rota-corpo h5 {
+  font-size: var(--fs-3);
+}
+.api-descricao {
+  max-width: var(--largura-texto);
+}
+/* long unbroken words ("'disponivel'/'anexosFaltantes'/…", "TIPO_DFE_CALCULO_SIMPLES_NACIONAL):")
+   break inside the line at 375 px instead of widening the page (the <code> children inherit it) */
+.api-descricao,
+.api-parametros li {
+  overflow-wrap: anywhere;
+}
+.api-parametros ul {
+  margin: 0;
+  padding-left: var(--e5);
+  display: flex;
+  flex-direction: column;
+  gap: var(--e1);
+}
+
+/* method badge: shape + text, never color alone */
+.api-metodo {
+  flex: none;
+  display: inline-block;
+  min-width: 4.2rem;
+  padding: 0 var(--e2);
+  border: 1px solid currentColor;
+  border-radius: var(--raio-controle);
+  font-family: var(--fonte-codigo);
+  font-size: var(--fs-1);
+  font-weight: var(--peso-forte);
+  text-align: center;
+  line-height: 1.7;
+}
+.api-metodo-get {
+  color: var(--info-tinta);
+  background: var(--info-fundo);
+}
+.api-metodo-post {
+  color: var(--sucesso-tinta);
+  background: var(--sucesso-fundo);
+}
+.api-metodo-put,
+.api-metodo-patch {
+  color: var(--alerta-tinta);
+  background: var(--alerta-fundo);
+}
+.api-metodo-delete {
+  color: var(--erro-tinta);
+  background: var(--erro-fundo);
+}
+
+/* "Executar aqui" */
+.api-executar-bloco {
+  padding-top: var(--e3);
+  border-top: var(--borda);
+}
+.api-endereco {
+  font-family: var(--fonte-codigo);
+  font-size: var(--fs-2);
+}
+.api-corpo {
+  font-family: var(--fonte-codigo);
+  font-size: var(--fs-1);
+  line-height: 1.55;
+  resize: vertical;
+  min-height: 6rem;
+  width: 100%;
+}
+.api-arquivo {
+  max-width: 100%;
+}
+.api-resposta-titulo {
+  font-size: var(--fs-3);
+}
+.api-status {
+  display: inline-block;
+  padding: 0 var(--e2);
+  border: 1px solid currentColor;
+  border-radius: var(--raio-controle);
+  font-size: var(--fs-2);
+}
+.api-status-ok {
+  color: var(--sucesso-tinta);
+  background: var(--sucesso-fundo);
+}
+.api-status-aviso {
+  color: var(--alerta-tinta);
+  background: var(--alerta-fundo);
+}
+.api-status-erro {
+  color: var(--erro-tinta);
+  background: var(--erro-fundo);
+}
+
+@media print {
+  .api-executar-bloco,
+  .api-filtro {
+    display: none !important;
+  }
+  .api-codigo {
+    max-height: none;
+    overflow: visible;
+  }
+}

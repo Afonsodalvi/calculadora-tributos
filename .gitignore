@@ -1,3 +1,15 @@
 node_modules/
 test/fixtures/private/
 test/regime-regular/diferencial/divergencias.json
+web/dist/
+*.tsbuildinfo
+web/.vitest/
+
+# Trabalho local e dados do usuário: nunca versionar (igual ao .dockerignore)
+.work/
+.dados-dev/
+dados.db*
+.env*
+*.log
+.claude/settings.local.json
+calculadora-tributos-backup-*.json

@@ -209,7 +209,8 @@ test('ProblemDetail: ordem do Jackson 3 e despacho do ApiExceptionHandler por cl
   assert.equal(codigoValidacaoDaAnotacao('Digits'), 'VAL-010');
   assert.equal(codigoValidacaoDaAnotacao('Qualquer'), 'VAL-000');
   assert.equal(problemDetail({ detail: '', instance: '/i', status: 404 }), '{"instance":"/i","status":404,"title":"Not Found"}');
-  assert.deepEqual(cabecalhosVersao(base), { 'X-CALC-APP-VERSION': VERSAO_APLICACAO, 'X-CALC-DB-VERSION': 'V0073' });
+  assert.equal(VERSAO_APLICACAO, '1.7.3', 'pom.xml da tag 1.7.3 do upstream');
+  assert.deepEqual(cabecalhosVersao(base), { 'X-CALC-APP-VERSION': VERSAO_APLICACAO, 'X-CALC-DB-VERSION': 'V0074' });
   assert.deepEqual(Object.keys(cabecalhosSeguranca({ cacheControl: 'max-age=3600, public' })), ['X-Content-Type-Options', 'X-XSS-Protection', 'Cache-Control', 'X-Frame-Options']);
 });
 
@@ -396,9 +397,9 @@ test('GET /api/versao/status: JSON alfabético, YAML na ordem de declaração, 4
   const j = await s.chamar('/api/versao/status');
   assert.equal(j.status, 200);
   assert.equal(j.headers['content-type'], 'application/json');
-  assert.equal(j.texto, '{"aplicacaoAtualizada":false,"dataDbAtualizada":false,"dataDbLocal":"2026-11-09","dbAtualizada":false,"versaoAplicacaoLocal":"1.7.2","versaoDbLocal":"V0073"}');
+  assert.equal(j.texto, '{"aplicacaoAtualizada":false,"dataDbAtualizada":false,"dataDbLocal":"2026-11-26","dbAtualizada":false,"versaoAplicacaoLocal":"1.7.3","versaoDbLocal":"V0074"}');
   const y = await s.chamar('/api/versao/status', { headers: { accept: 'application/yaml' } });
-  assert.equal(y.texto, '---\naplicacaoAtualizada: false\ndbAtualizada: false\ndataDbAtualizada: false\nversaoAplicacaoLocal: "1.7.2"\nversaoAplicacaoRemota: null\nversaoDbLocal: "V0073"\nversaoDbRemota: null\ndataDbLocal: "2026-11-09"\ndataDbRemota: null\n');
+  assert.equal(y.texto, '---\naplicacaoAtualizada: false\ndbAtualizada: false\ndataDbAtualizada: false\nversaoAplicacaoLocal: "1.7.3"\nversaoAplicacaoRemota: null\nversaoDbLocal: "V0074"\nversaoDbRemota: null\ndataDbLocal: "2026-11-26"\ndataDbRemota: null\n');
   assert.equal(Buffer.byteLength(y.texto), 222);
   const t = await s.chamar('/api/versao/status', { headers: { accept: 'text/plain' } });
   assert.equal(t.status, 406);
@@ -425,7 +426,13 @@ test('VersaoOfflineOutput: JSON omite nulos e ordena como o Jackson 3', () => {
   assert.ok(versaoOfflineYaml(o).startsWith('---\naplicacaoAtualizada: true\n'));
 });
 
-// VersaoOfflineService against a local stand-in of the online installation
+// VersaoOfflineService against a local stand-in of the online installation.
+// The local version is a MOCK, as in the Java test (Teste_VersaoOfflineService.java:76-80 of the 1.7.2 and
+// 1.7.3 tags: versaoLocal.setNumeroVersao("V0073"); setData(2026-11-09); when(getUltimaVersao()).thenReturn),
+// so these vectors do not depend on the version of data/calculadora-pro.db.
+const BASE_MOCK_VERSAO = Object.freeze({
+  get: () => ({ id: 73, data: '2026-11-09 00:00:00', descricao: 'mock de Teste_VersaoOfflineService', versao: 'V0073' }),
+});
 for (const v of vetoresUnitarios('dados-unit', 'VersaoOfflineService.')) {
   test(`vetor ${v.id}`, async () => {
     const remoto = v.input.remote;
@@ -443,7 +450,7 @@ for (const v of vetoresUnitarios('dados-unit', 'VersaoOfflineService.')) {
     const url = `http://127.0.0.1:${porta}/api/calculadora/dados-abertos/versao`;
     const logs = [];
     const log = { warn: (m) => logs.push({ level: 'WARN', formattedMessage: m }), info: (m) => logs.push({ level: 'INFO', formattedMessage: m }) };
-    const servico = criarServicoVersao({ base, url, connectTimeout: 2000, readTimeout: remoto.real || /Timeout/.test(remoto.exception ?? '') ? 300 : 10000, versaoAplicacao: '1.7.2-c7512f9a', log });
+    const servico = criarServicoVersao({ base: BASE_MOCK_VERSAO, url, connectTimeout: 2000, readTimeout: remoto.real || /Timeout/.test(remoto.exception ?? '') ? 300 : 10000, versaoAplicacao: '1.7.2-c7512f9a', log });
     const inicio = Date.now();
     let result = null, erro = null;
     try { result = await (v.endpoint.endsWith('NaInicializacao') ? servico.verificarVersaoNaInicializacao() : servico.verificarVersao()); } catch (e) { erro = e; }
@@ -483,7 +490,7 @@ test('executor de vetores: convenções de chave e matchers', async () => {
   assert.ok(typeof verificarChave(resp, 'calls', 'x') === 'object', 'mock-only key');
   assert.deepEqual(verificarInvariantesArredondamento(lerResposta('{"objetos":[{"tribCalc":{"IBSCBS":{"gIBSCBS":{"vBC":"200.00","gCBS":{"pCBS":"0.90","vCBS":"1.80"},"gIBSUF":{"pIBSUF":"0.10","vIBSUF":"0.20"},"gIBSMun":{"pIBSMun":"0.00","vIBSMun":"0.00"},"vIBS":"0.20"}}}}],"total":{"tribCalc":{"IBSCBSTot":{"vBCIBSCBS":"200.00","gIBS":{"gIBSUF":{"vDif":"0.00","vDevTrib":"0.00","vIBSUF":"0.20"},"gIBSMun":{"vDif":"0.00","vDevTrib":"0.00","vIBSMun":"0.00"},"vIBS":"0.20"},"gCBS":{"vDif":"0.00","vDevTrib":"0.00","vCBS":"1.80"}}}}}')), []);
   // a synthetic HTTP vector through the real server
-  const item = { arquivo: 'dados-unit', vetor: { id: 'sintetico', endpoint: 'x', method: 'GET', path: '/versao/status', expected: { httpStatus: '200', '$.versaoAplicacaoLocal': '1.7.2', '$.dbAtualizada': 'false', 'header:Content-Type': 'application/json' } } };
+  const item = { arquivo: 'dados-unit', vetor: { id: 'sintetico', endpoint: 'x', method: 'GET', path: '/versao/status', expected: { httpStatus: '200', '$.versaoAplicacaoLocal': VERSAO_APLICACAO, '$.dbAtualizada': 'false', 'header:Content-Type': 'application/json' } } };
   assert.deepEqual(requisicaoDoVetor(item.vetor).path, '/api/versao/status');
   const r = await executarVetor(s, item);
   assert.deepEqual(r.falhas, []);

@@ -1,0 +1,1733 @@
+{
+ "_origem": "ReceitaFederal/calculadora-rtc-gerador-danfse 1.0.0 (commit 8d79e6b), Go 1.27.0: PDFs do build WASM, conferidos byte a byte com o serviço HTTP (cmd/danfse); mensagens de erro do serviço HTTP. Gerado por test/danfse/ferramentas/gerar-casos.mjs",
+ "casos": [
+  {
+   "nome": "nfse_valido_com_IBSCBS_stc0",
+   "xml": "oficiais/nfse_valido_com_IBSCBS.xml",
+   "stc": 0,
+   "canhoto": true,
+   "sha256": "24d16628f32bc8ddf86b6dd43042d694268fb1b15cb6058c1ba083e36a36b861",
+   "tamanho": 79842
+  },
+  {
+   "nome": "nfse_valido_com_IBSCBS_stc0_semcanhoto",
+   "xml": "oficiais/nfse_valido_com_IBSCBS.xml",
+   "stc": 0,
+   "canhoto": false,
+   "sha256": "d50775210359371174a7c44dd62c04ed7b242549c9c8ec5f834722769a561683",
+   "tamanho": 79670
+  },
+  {
+   "nome": "nfse_valido_com_IBSCBS_stc1",
+   "xml": "oficiais/nfse_valido_com_IBSCBS.xml",
+   "stc": 1,
+   "canhoto": true,
+   "sha256": "a8cc6821d9fe04f2351848eaed16ceced4a908f9d6070e15af716bf5e49e697d",
+   "tamanho": 80007
+  },
+  {
+   "nome": "nfse_valido_com_IBSCBS_stc1_semcanhoto",
+   "xml": "oficiais/nfse_valido_com_IBSCBS.xml",
+   "stc": 1,
+   "canhoto": false,
+   "sha256": "79008cdf9ae024a1aa7398615ed5c6b980b1c50c2f62d78761eac2f031845cde",
+   "tamanho": 79836
+  },
+  {
+   "nome": "nfse_valido_com_IBSCBS_stc2",
+   "xml": "oficiais/nfse_valido_com_IBSCBS.xml",
+   "stc": 2,
+   "canhoto": true,
+   "sha256": "6e0c2171b41f823b6a2dd640ee0e3fac579b5d196e3d8d67815c8a18cb43d4c4",
+   "tamanho": 80004
+  },
+  {
+   "nome": "nfse_valido_com_IBSCBS_stc2_semcanhoto",
+   "xml": "oficiais/nfse_valido_com_IBSCBS.xml",
+   "stc": 2,
+   "canhoto": false,
+   "sha256": "0105db5795fca1871fed275daff69d221be70cf69bfd5245a9eb2f1abf503600",
+   "tamanho": 79832
+  },
+  {
+   "nome": "nfse_valido_sem_IBSCBS_stc0",
+   "xml": "oficiais/nfse_valido_sem_IBSCBS.xml",
+   "stc": 0,
+   "canhoto": true,
+   "sha256": "e12b142cf15db7df5d40803e9000de48cfedd3bb84a19ac98cc063c725b42449",
+   "tamanho": 79800
+  },
+  {
+   "nome": "nfse_valido_sem_IBSCBS_stc0_semcanhoto",
+   "xml": "oficiais/nfse_valido_sem_IBSCBS.xml",
+   "stc": 0,
+   "canhoto": false,
+   "sha256": "d89d0d9d15bbd7839994689c20bb9b359fe5dcf48bfae588dc153c367ff3a479",
+   "tamanho": 79625
+  },
+  {
+   "nome": "nfse_valido_sem_IBSCBS_stc1",
+   "xml": "oficiais/nfse_valido_sem_IBSCBS.xml",
+   "stc": 1,
+   "canhoto": true,
+   "sha256": "7645b3881851b8d2500efc320013baf3788631179d3f56f5998c5590d35d6227",
+   "tamanho": 79964
+  },
+  {
+   "nome": "nfse_valido_sem_IBSCBS_stc1_semcanhoto",
+   "xml": "oficiais/nfse_valido_sem_IBSCBS.xml",
+   "stc": 1,
+   "canhoto": false,
+   "sha256": "097721a0fba477050c71614509619de90ffd96939e0e0a5a92bc5d50c0213ac4",
+   "tamanho": 79791
+  },
+  {
+   "nome": "nfse_valido_sem_IBSCBS_stc2",
+   "xml": "oficiais/nfse_valido_sem_IBSCBS.xml",
+   "stc": 2,
+   "canhoto": true,
+   "sha256": "bf67a550553b6c872846653b17665bd926e8b9c8023b5d34f7d0359ead79e270",
+   "tamanho": 79962
+  },
+  {
+   "nome": "nfse_valido_sem_IBSCBS_stc2_semcanhoto",
+   "xml": "oficiais/nfse_valido_sem_IBSCBS.xml",
+   "stc": 2,
+   "canhoto": false,
+   "sha256": "8fffe52f2c3cc73df40184b19648098d15574679af5be38b7f5e78e6a0d9172d",
+   "tamanho": 79791
+  },
+  {
+   "nome": "upstream_TestServicoPreparacaoDanfseCatalogoReal",
+   "xml": "upstream/TestServicoPreparacaoDanfseCatalogoReal.xml",
+   "stc": 0,
+   "canhoto": true,
+   "sha256": "6f8027c1894a60b2610b422ea38755ffa2adf4c262c1e22c05f77dfea96c41fd",
+   "tamanho": 78103
+  },
+  {
+   "nome": "upstream_TestServicoPreparacaoDanfseExibicaoDescServTruncada",
+   "xml": "upstream/TestServicoPreparacaoDanfseExibicaoDescServTruncada.xml",
+   "stc": 0,
+   "canhoto": true,
+   "sha256": "12b4f81eead238e02487d82df21954e56773c156b7d2d2056049cedeec583bad",
+   "tamanho": 78226
+  },
+  {
+   "nome": "upstream_TestServicoPreparacaoDanfseLocPrestAusente",
+   "xml": "upstream/TestServicoPreparacaoDanfseLocPrestAusente.xml",
+   "stc": 0,
+   "canhoto": true,
+   "sha256": "b681b10e712cb9cdf468dd08bc0f9806fb6b19e2c80d7305563c6ee9bd926a51",
+   "tamanho": 78179
+  },
+  {
+   "nome": "upstream_TestServicoPreparacaoDanfseLocPrestEncontrado",
+   "xml": "upstream/TestServicoPreparacaoDanfseLocPrestEncontrado.xml",
+   "stc": 0,
+   "canhoto": true,
+   "sha256": "2ac5af336d96998a5a1f0c24aa8a7137f8d3bd51c8198edbeba224bc771b4c56",
+   "tamanho": 78134
+  },
+  {
+   "nome": "upstream_TestServicoPreparacaoDanfseMarcaDagua",
+   "xml": "upstream/TestServicoPreparacaoDanfseMarcaDagua.xml",
+   "stc": 0,
+   "canhoto": true,
+   "sha256": "dbc8c7167643b489ddc6c4e6acc2b574a84cf7feee97db33208333667f2cf284",
+   "tamanho": 78111
+  },
+  {
+   "nome": "upstream_TestServicoPreparacaoDanfseOriginalTextPreservedForDirectRendering",
+   "xml": "upstream/TestServicoPreparacaoDanfseOriginalTextPreservedForDirectRendering.xml",
+   "stc": 0,
+   "canhoto": true,
+   "sha256": "e95e3fdfd14dc54bd674454718b7dec2e5e811e1439445fb507ffd19f6bdfd80",
+   "tamanho": 78259
+  },
+  {
+   "nome": "upstream_TestServicoPreparacaoDanfsePreservaCPaisPrestacao",
+   "xml": "upstream/TestServicoPreparacaoDanfsePreservaCPaisPrestacao.xml",
+   "stc": 0,
+   "canhoto": true,
+   "sha256": "9707119f49f9da64ba951d8364f3a3d83ed82181e25ccd1b3e69f6b83e7e690d",
+   "tamanho": 78099
+  },
+  {
+   "nome": "upstream_TestServicoPreparacaoDanfsePreservaTextoComplOriginal",
+   "xml": "upstream/TestServicoPreparacaoDanfsePreservaTextoComplOriginal.xml",
+   "stc": 0,
+   "canhoto": true,
+   "sha256": "4c2db550adcb043935c8826f4abc5ed6f9b45571249f3b303a0664cfc377a087",
+   "tamanho": 78505
+  },
+  {
+   "nome": "upstream_TestServicoPreparacaoDanfseQRCode",
+   "xml": "upstream/TestServicoPreparacaoDanfseQRCode.xml",
+   "stc": 0,
+   "canhoto": true,
+   "sha256": "d7e31380d63b5dd62228530ac92322ddccefbff1ece7b2c33b6bc0330397d3fe",
+   "tamanho": 78143
+  },
+  {
+   "nome": "upstream_TestServicoPreparacaoDanfseTpAmbHomologacao",
+   "xml": "upstream/TestServicoPreparacaoDanfseTpAmbHomologacao.xml",
+   "stc": 0,
+   "canhoto": true,
+   "sha256": "6a3867c19b8a25ca61d4a5702ecf1c091380dae605e16e7cb6881d6e09e29eac",
+   "tamanho": 78190
+  },
+  {
+   "nome": "upstream_TestServicoPreparacaoDanfseVExclusoesReducoesBC",
+   "xml": "upstream/TestServicoPreparacaoDanfseVExclusoesReducoesBC.xml",
+   "stc": 0,
+   "canhoto": true,
+   "sha256": "1bdfa068baca981294d53d5e884852312513f0bc93a52b3d46b2fb6097bb57fa",
+   "tamanho": 78436
+  },
+  {
+   "nome": "upstream_TestServicoPreparacaoDanfse_EmptyNFSeRootReturnsError",
+   "xml": "upstream/TestServicoPreparacaoDanfse_EmptyNFSeRootReturnsError.xml",
+   "stc": 0,
+   "canhoto": true,
+   "erro": "infNFSe Id is empty",
+   "status": 400
+  },
+  {
+   "nome": "upstream_TestServicoPreparacaoDanfse_IdWithSpecialCharsEscapedInQR",
+   "xml": "upstream/TestServicoPreparacaoDanfse_IdWithSpecialCharsEscapedInQR.xml",
+   "stc": 0,
+   "canhoto": true,
+   "sha256": "1e45dee50ed7b694c8b1c5e53865a01082e94614631335fe7b8577745b68f3b7",
+   "tamanho": 78571
+  },
+  {
+   "nome": "upstream_TestServicoPreparacaoDanfse_MissingIdReturnsError",
+   "xml": "upstream/TestServicoPreparacaoDanfse_MissingIdReturnsError.xml",
+   "stc": 0,
+   "canhoto": true,
+   "erro": "infNFSe Id is empty",
+   "status": 400
+  },
+  {
+   "nome": "upstream_TestServicoPreparacaoDanfse_TotaisComXInfComp",
+   "xml": "upstream/TestServicoPreparacaoDanfse_TotaisComXInfComp.xml",
+   "stc": 0,
+   "canhoto": true,
+   "sha256": "1c62ba884568d76d33a294abff78b1aa1eab31b705833d1cd31e2c800be6a288",
+   "tamanho": 78422
+  },
+  {
+   "nome": "upstream_TestServicoPreparacaoDanfse_TotaisSemXInfComp",
+   "xml": "upstream/TestServicoPreparacaoDanfse_TotaisSemXInfComp.xml",
+   "stc": 0,
+   "canhoto": true,
+   "sha256": "094e4c0559f96349981766db04b6cc0706f9a4414e5d926daa1de76f92396bdb",
+   "tamanho": 78382
+  },
+  {
+   "nome": "upstream_TestServicoPreparacaoDanfse_XDescServEscapedMarkupPreserved",
+   "xml": "upstream/TestServicoPreparacaoDanfse_XDescServEscapedMarkupPreserved.xml",
+   "stc": 0,
+   "canhoto": true,
+   "sha256": "965bff0f99ec5ef65f2dd347de14b979efc3e37fe2556d43e7cdddffb2b43660",
+   "tamanho": 78177
+  },
+  {
+   "nome": "apostrofo",
+   "xml": "sinteticos/apostrofo.xml",
+   "stc": 0,
+   "canhoto": true,
+   "sha256": "1188fc88489b116e1903584e9858c14de6282270c732f57265e291a12f09e25b",
+   "tamanho": 79796
+  },
+  {
+   "nome": "rich-tpbm3",
+   "xml": "sinteticos/rich-tpbm3.xml",
+   "stc": 0,
+   "canhoto": true,
+   "sha256": "aee5c43bc495fbe45fc6f451de567f9470724f3eb15dce8bb92215844c1a9785",
+   "tamanho": 81506
+  },
+  {
+   "nome": "rich-tpbm4",
+   "xml": "sinteticos/rich-tpbm4.xml",
+   "stc": 0,
+   "canhoto": true,
+   "sha256": "422dd2198b8ad8c7676df646d8e07dc18c4bce94ff3c288c87d83d3a89883384",
+   "tamanho": 81508
+  },
+  {
+   "nome": "rich",
+   "xml": "sinteticos/rich.xml",
+   "stc": 0,
+   "canhoto": true,
+   "sha256": "71a210ac718753b7ce11ee164a074b8a86376c72bfb1b218312a4d7e769e69ea",
+   "tamanho": 81503
+  },
+  {
+   "nome": "rich_stc0_semcanhoto",
+   "xml": "sinteticos/rich.xml",
+   "stc": 0,
+   "canhoto": false,
+   "sha256": "88d188031781df1c4f8d7497eddda6504652c64ce6d0eea6c15c4ca0c2fa8bd1",
+   "tamanho": 81342
+  },
+  {
+   "nome": "rich_stc1_semcanhoto",
+   "xml": "sinteticos/rich.xml",
+   "stc": 1,
+   "canhoto": false,
+   "sha256": "3e5c6afb5de47724b8f9c3c6c2d622cbeb8d89c32a98be0998eb169730096956",
+   "tamanho": 81510
+  },
+  {
+   "nome": "rich_stc2_semcanhoto",
+   "xml": "sinteticos/rich.xml",
+   "stc": 2,
+   "canhoto": false,
+   "sha256": "b4aab9d8de31e5770571b183b317b15c1a06262fb28aeeccd25be74769443025",
+   "tamanho": 81508
+  },
+  {
+   "nome": "round-tie",
+   "xml": "sinteticos/round-tie.xml",
+   "stc": 0,
+   "canhoto": true,
+   "sha256": "f0c13f6257498e2b096c1d15e59b87dc116962cfb12d653aa1efeae1114bbc20",
+   "tamanho": 79857
+  },
+  {
+   "nome": "stress",
+   "xml": "sinteticos/stress.xml",
+   "stc": 0,
+   "canhoto": true,
+   "sha256": "088b25db9788ea195cc5742ab4eaa5d8728826ad854a1f0cc0684fc8ba65742e",
+   "tamanho": 81184
+  },
+  {
+   "nome": "stress_stc0_semcanhoto",
+   "xml": "sinteticos/stress.xml",
+   "stc": 0,
+   "canhoto": false,
+   "sha256": "64ff60e33cf7b2e009c0bdae4ca8eeef62fab19331e746549d7e94176ebd306e",
+   "tamanho": 81019
+  },
+  {
+   "nome": "stress_stc1_semcanhoto",
+   "xml": "sinteticos/stress.xml",
+   "stc": 1,
+   "canhoto": false,
+   "sha256": "03994e62c9456cad36ed7a96bbe69f898533799fc0e51ece95c97b89c944df99",
+   "tamanho": 81188
+  },
+  {
+   "nome": "stress_stc2_semcanhoto",
+   "xml": "sinteticos/stress.xml",
+   "stc": 2,
+   "canhoto": false,
+   "sha256": "b12f16cd3ede4005ccb25e0f1860fb490ea41718ebdd55f11f997804d0ff8230",
+   "tamanho": 81187
+  },
+  {
+   "nome": "suprimidos",
+   "xml": "sinteticos/suprimidos.xml",
+   "stc": 0,
+   "canhoto": true,
+   "sha256": "a3be0f0b698c986ff3220a65b8d14975aba92cfbd6cc21356726cd864006742f",
+   "tamanho": 79368
+  },
+  {
+   "nome": "desc-quebras-de-linha",
+   "xml": "extras/desc-quebras-de-linha.xml",
+   "stc": 0,
+   "canhoto": true,
+   "sha256": "55c5cafdac30ecf087a88cfdb025cad1604864440272a52db410fd98a2f661f7",
+   "tamanho": 81157
+  },
+  {
+   "nome": "desc-quebras-de-linha_stc2_semcanhoto",
+   "xml": "extras/desc-quebras-de-linha.xml",
+   "stc": 2,
+   "canhoto": false,
+   "sha256": "953bc3a94122562181ff021273fcb1bd97d8603f344cf03a875f6e64adccee65",
+   "tamanho": 81166
+  },
+  {
+   "nome": "desc-quebras-de-linha_stc1",
+   "xml": "extras/desc-quebras-de-linha.xml",
+   "stc": 1,
+   "canhoto": true,
+   "sha256": "7e4b6b34eb3f93a93219bac0076cbcb08655c3800b1097b0f43165b5e9006f4d",
+   "tamanho": 81322
+  },
+  {
+   "nome": "desc-1297-exata",
+   "xml": "extras/desc-1297-exata.xml",
+   "stc": 0,
+   "canhoto": true,
+   "sha256": "d0fa8adf95e1f45705dc9874fe714a7e36cb8402983ef005019bade5f60b5671",
+   "tamanho": 81199
+  },
+  {
+   "nome": "desc-1298",
+   "xml": "extras/desc-1298.xml",
+   "stc": 0,
+   "canhoto": true,
+   "sha256": "d8ed757e9dfa5942af1136021eed7085799e74c694436f4e5d291e671a2b487e",
+   "tamanho": 81201
+  },
+  {
+   "nome": "compl-1997-exata",
+   "xml": "extras/compl-1997-exata.xml",
+   "stc": 0,
+   "canhoto": true,
+   "sha256": "2dc6f7ce924fffd2c805bd94c458e459852fe70f499416aef8fc3981b58c1332",
+   "tamanho": 81546
+  },
+  {
+   "nome": "compl-muito-longo",
+   "xml": "extras/compl-muito-longo.xml",
+   "stc": 0,
+   "canhoto": true,
+   "sha256": "6d8a835f159a94f826297f81f8abc0c9cdbaec73e0eb9362de7acdf0787e0f64",
+   "tamanho": 81395
+  },
+  {
+   "nome": "desc-e-compl-maximos",
+   "xml": "extras/desc-e-compl-maximos.xml",
+   "stc": 0,
+   "canhoto": true,
+   "sha256": "1e9e1384a3d41c9a394ecde5da7cb6c91fdce6b5bb50e4f0d1cdbb8bc1dc4b96",
+   "tamanho": 81106
+  },
+  {
+   "nome": "desc-e-compl-maximos_stc2_semcanhoto",
+   "xml": "extras/desc-e-compl-maximos.xml",
+   "stc": 2,
+   "canhoto": false,
+   "sha256": "31fcc57320f0db8da55fd9d1b8bc27dfefccbb06015e49fe1aee84181cef220d",
+   "tamanho": 81108
+  },
+  {
+   "nome": "desc-e-compl-maximos_stc1",
+   "xml": "extras/desc-e-compl-maximos.xml",
+   "stc": 1,
+   "canhoto": true,
+   "sha256": "01920171b94b2987ceb56b4fb99c9c6912bcbb914c7c8341eec832d6d2af9206",
+   "tamanho": 81272
+  },
+  {
+   "nome": "palavra-gigante",
+   "xml": "extras/palavra-gigante.xml",
+   "stc": 0,
+   "canhoto": true,
+   "sha256": "66d696c8ba4c3bc4041aadb27f9b93d42dcdee718fc6c630dc046e4f5f030e00",
+   "tamanho": 81203
+  },
+  {
+   "nome": "desc-uma-linha-curta",
+   "xml": "extras/desc-uma-linha-curta.xml",
+   "stc": 0,
+   "canhoto": true,
+   "sha256": "7d3654fcb6dd74479c3602cdfd79910752a20c486b2e40302d2bdc862ba98533",
+   "tamanho": 81103
+  },
+  {
+   "nome": "desc-vazia",
+   "xml": "extras/desc-vazia.xml",
+   "stc": 0,
+   "canhoto": true,
+   "sha256": "7b4a4df229f5bf8385d701440b062e126c6ce8da3f2cde1ccfe6ae63fb707333",
+   "tamanho": 81091
+  },
+  {
+   "nome": "caracteres-especiais",
+   "xml": "extras/caracteres-especiais.xml",
+   "stc": 0,
+   "canhoto": true,
+   "sha256": "6e5778d15cf646801fc612052465ba27191121243855de732ea3e32fb0a0f838",
+   "tamanho": 81451
+  },
+  {
+   "nome": "caracteres-especiais_stc2_semcanhoto",
+   "xml": "extras/caracteres-especiais.xml",
+   "stc": 2,
+   "canhoto": false,
+   "sha256": "082743aae49097f129b3fbe67ebbb58ed2a866803e903eac569f735a33425830",
+   "tamanho": 81456
+  },
+  {
+   "nome": "caracteres-especiais_stc1",
+   "xml": "extras/caracteres-especiais.xml",
+   "stc": 1,
+   "canhoto": true,
+   "sha256": "d1e23a9283a5635d74a326ff78767a34dc60d97e7869c9888e054e4cb316ef07",
+   "tamanho": 81617
+  },
+  {
+   "nome": "kerning-pares",
+   "xml": "extras/kerning-pares.xml",
+   "stc": 0,
+   "canhoto": true,
+   "sha256": "9b1d812c4d17fd7ee3dfa36c6296fddfc5bbc5bf82dae00cc3d2e225dc757101",
+   "tamanho": 81268
+  },
+  {
+   "nome": "documentos-variados",
+   "xml": "extras/documentos-variados.xml",
+   "stc": 0,
+   "canhoto": true,
+   "sha256": "bae16ee85fb9243f8a53bc05f9ad39f6d9bd1320c072a45dca37065e5dad0a0a",
+   "tamanho": 81517
+  },
+  {
+   "nome": "enderecos-exterior",
+   "xml": "extras/enderecos-exterior.xml",
+   "stc": 0,
+   "canhoto": true,
+   "sha256": "fb591bc47ed398c8bfcb3dad7ed06bc0f4fd0eee3ec36a87c06b3f58a11c626e",
+   "tamanho": 81469
+  },
+  {
+   "nome": "destinatario-igual-tomador",
+   "xml": "extras/destinatario-igual-tomador.xml",
+   "stc": 0,
+   "canhoto": true,
+   "sha256": "aad2ae7b0ea81db85fc81998aaa8ba0119af686a0feb692ca4aad2e5aa63a714",
+   "tamanho": 81362
+  },
+  {
+   "nome": "sem-grupos-opcionais",
+   "xml": "extras/sem-grupos-opcionais.xml",
+   "stc": 0,
+   "canhoto": true,
+   "sha256": "d2d92f3b5cb4bb5e7ac038bd495fa1648fb5cd89198c592977449a0dc50c036a",
+   "tamanho": 80757
+  },
+  {
+   "nome": "tomador-sem-endereco",
+   "xml": "extras/tomador-sem-endereco.xml",
+   "stc": 0,
+   "canhoto": true,
+   "sha256": "69d12303085b2b2dc485e42da2091e57f7ae6a7761e77aeee9e7745ac18ac377",
+   "tamanho": 81471
+  },
+  {
+   "nome": "intermediario-sem-endnac",
+   "xml": "extras/intermediario-sem-endnac.xml",
+   "stc": 0,
+   "canhoto": true,
+   "sha256": "71a210ac718753b7ce11ee164a074b8a86376c72bfb1b218312a4d7e769e69ea",
+   "tamanho": 81503
+  },
+  {
+   "nome": "municipio-nome-longo",
+   "xml": "extras/municipio-nome-longo.xml",
+   "stc": 0,
+   "canhoto": true,
+   "sha256": "d99fa77312867a9c35bba3ce17c9bf1c5ac169fefa5f1f73b1845754df3392a4",
+   "tamanho": 81537
+  },
+  {
+   "nome": "municipio-nome-longo_stc2_semcanhoto",
+   "xml": "extras/municipio-nome-longo.xml",
+   "stc": 2,
+   "canhoto": false,
+   "sha256": "5b8049b5e24d741618183f3d89a5e31440786951169c05941b4c0a862bc2fbc6",
+   "tamanho": 81542
+  },
+  {
+   "nome": "municipio-nome-longo_stc1",
+   "xml": "extras/municipio-nome-longo.xml",
+   "stc": 1,
+   "canhoto": true,
+   "sha256": "f19f9a56fa9de597518f3d518c21197966676f512f7883ffce1361577f21ee80",
+   "tamanho": 81702
+  },
+  {
+   "nome": "municipios-apostrofo-todos",
+   "xml": "extras/municipios-apostrofo-todos.xml",
+   "stc": 0,
+   "canhoto": true,
+   "sha256": "b1d56bc54b3a15aa0bb160ffaa458b9f503aa334390ef5dfcd98f2493dbe8eb3",
+   "tamanho": 81479
+  },
+  {
+   "nome": "codigos-ibge-invalidos",
+   "xml": "extras/codigos-ibge-invalidos.xml",
+   "stc": 0,
+   "canhoto": true,
+   "sha256": "d9541aad9d812a1aed55ab830b7f5243be33a9be3ba456ab09534d6ab9d0a684",
+   "tamanho": 81498
+  },
+  {
+   "nome": "telefones-e-ceps",
+   "xml": "extras/telefones-e-ceps.xml",
+   "stc": 0,
+   "canhoto": true,
+   "sha256": "a3d321bb6fbab5c5ed1f73d1883836651f15b7a74814a7d4f1af7a441869b568",
+   "tamanho": 81491
+  },
+  {
+   "nome": "tpbm-1",
+   "xml": "extras/tpbm-1.xml",
+   "stc": 0,
+   "canhoto": true,
+   "sha256": "c7b351511abcd8fafdf06cfdd5f8bdfc27482a3cfb66cbe1f918c4cd84159122",
+   "tamanho": 81490
+  },
+  {
+   "nome": "tpbm-2",
+   "xml": "extras/tpbm-2.xml",
+   "stc": 0,
+   "canhoto": true,
+   "sha256": "71a210ac718753b7ce11ee164a074b8a86376c72bfb1b218312a4d7e769e69ea",
+   "tamanho": 81503
+  },
+  {
+   "nome": "tpbm-3",
+   "xml": "extras/tpbm-3.xml",
+   "stc": 0,
+   "canhoto": true,
+   "sha256": "aee5c43bc495fbe45fc6f451de567f9470724f3eb15dce8bb92215844c1a9785",
+   "tamanho": 81506
+  },
+  {
+   "nome": "tpbm-4",
+   "xml": "extras/tpbm-4.xml",
+   "stc": 0,
+   "canhoto": true,
+   "sha256": "422dd2198b8ad8c7676df646d8e07dc18c4bce94ff3c288c87d83d3a89883384",
+   "tamanho": 81508
+  },
+  {
+   "nome": "tpretpiscofins-0",
+   "xml": "extras/tpretpiscofins-0.xml",
+   "stc": 0,
+   "canhoto": true,
+   "sha256": "b081067e72430f8c46a10b6f989b2b7f40e5041507b9f77048ecb64916858636",
+   "tamanho": 81516
+  },
+  {
+   "nome": "tpretpiscofins-1",
+   "xml": "extras/tpretpiscofins-1.xml",
+   "stc": 0,
+   "canhoto": true,
+   "sha256": "71a210ac718753b7ce11ee164a074b8a86376c72bfb1b218312a4d7e769e69ea",
+   "tamanho": 81503
+  },
+  {
+   "nome": "tpretpiscofins-2",
+   "xml": "extras/tpretpiscofins-2.xml",
+   "stc": 0,
+   "canhoto": true,
+   "sha256": "b722ad53fdd5d17b54f669ef7dd5b08ce16cb7d967efc0484e089782ece3387c",
+   "tamanho": 81510
+  },
+  {
+   "nome": "tpretpiscofins-3",
+   "xml": "extras/tpretpiscofins-3.xml",
+   "stc": 0,
+   "canhoto": true,
+   "sha256": "5d6dab1845e95662bc82a28817462267808bcbd43f5da38ce8dee899bf2c8ca3",
+   "tamanho": 81512
+  },
+  {
+   "nome": "tpretpiscofins-4",
+   "xml": "extras/tpretpiscofins-4.xml",
+   "stc": 0,
+   "canhoto": true,
+   "sha256": "c89c0c7baef429dc37e1c0e250ef18d4e36e4a5610d65104c9cf3586df962e7c",
+   "tamanho": 81518
+  },
+  {
+   "nome": "tpretpiscofins-5",
+   "xml": "extras/tpretpiscofins-5.xml",
+   "stc": 0,
+   "canhoto": true,
+   "sha256": "83d0d974859d1579533b60d1cbdf1179282745b186ba61ea02f3589544b0e232",
+   "tamanho": 81517
+  },
+  {
+   "nome": "tpretpiscofins-6",
+   "xml": "extras/tpretpiscofins-6.xml",
+   "stc": 0,
+   "canhoto": true,
+   "sha256": "70684d398e0afe0b7c1efc6a0f57ffcd9ce62b9bba50d31ea47afd72ead643b0",
+   "tamanho": 81518
+  },
+  {
+   "nome": "tpretpiscofins-7",
+   "xml": "extras/tpretpiscofins-7.xml",
+   "stc": 0,
+   "canhoto": true,
+   "sha256": "8b825f751ff122332e4ff0b1cf50aaf124fd8a451905fbee0b05f09152c6835e",
+   "tamanho": 81518
+  },
+  {
+   "nome": "tpretpiscofins-8",
+   "xml": "extras/tpretpiscofins-8.xml",
+   "stc": 0,
+   "canhoto": true,
+   "sha256": "ab1c953a47c47b704d02e7fc20d38e8ccc33f7adfad87551352d7cd382a48880",
+   "tamanho": 81518
+  },
+  {
+   "nome": "tpretpiscofins-9",
+   "xml": "extras/tpretpiscofins-9.xml",
+   "stc": 0,
+   "canhoto": true,
+   "sha256": "6e0b045b5bb5ae9184950108e9ff054d217e3f69b8453af15b8addd6393bc189",
+   "tamanho": 81518
+  },
+  {
+   "nome": "regaptribsn-1",
+   "xml": "extras/regaptribsn-1.xml",
+   "stc": 0,
+   "canhoto": true,
+   "sha256": "1c57ff96162880f6b9762d0720d84dce687682a35bbf5c275f2f6636f44adbda",
+   "tamanho": 81493
+  },
+  {
+   "nome": "regaptribsn-3",
+   "xml": "extras/regaptribsn-3.xml",
+   "stc": 0,
+   "canhoto": true,
+   "sha256": "d1b2942056c8fe3eb5a54087c52ef5237c2d93aa7d6f5c66dc66566635b92c36",
+   "tamanho": 81464
+  },
+  {
+   "nome": "opsimpnac-1",
+   "xml": "extras/opsimpnac-1.xml",
+   "stc": 0,
+   "canhoto": true,
+   "sha256": "52a5e584860daf755898dc01497f83f53c2181daaf6dbc9140f85f0cc2fc100c",
+   "tamanho": 81499
+  },
+  {
+   "nome": "opsimpnac-2",
+   "xml": "extras/opsimpnac-2.xml",
+   "stc": 0,
+   "canhoto": true,
+   "sha256": "d51629d84e9c613a39fd7d0abb87cb137ce32c6cfc629779455330e4bde32e6d",
+   "tamanho": 81498
+  },
+  {
+   "nome": "ambger-2-tpamb-1",
+   "xml": "extras/ambger-2-tpamb-1.xml",
+   "stc": 0,
+   "canhoto": true,
+   "sha256": "33031b1d0ce0e2950c2775d478b768d342623b00accc1f913404fd302de422da",
+   "tamanho": 81498
+  },
+  {
+   "nome": "ambger-invalido",
+   "xml": "extras/ambger-invalido.xml",
+   "stc": 0,
+   "canhoto": true,
+   "sha256": "c1f57969a228426084046766d5c254bd550d9d644ccca76b0152085ed2feee40",
+   "tamanho": 81496
+  },
+  {
+   "nome": "competencia-2027",
+   "xml": "extras/competencia-2027.xml",
+   "stc": 0,
+   "canhoto": true,
+   "sha256": "454d06211f4c863a464b408dc42830e56dcc52dd8ea13a9f30e3dcf0a94171da",
+   "tamanho": 81418
+  },
+  {
+   "nome": "competencia-invalida",
+   "xml": "extras/competencia-invalida.xml",
+   "stc": 0,
+   "canhoto": true,
+   "sha256": "be59abecf20e59570d6f52c5d45f32cc8f7ae00357898a9788d11c526fce84bd",
+   "tamanho": 81505
+  },
+  {
+   "nome": "datas-com-milissegundos",
+   "xml": "extras/datas-com-milissegundos.xml",
+   "stc": 0,
+   "canhoto": true,
+   "sha256": "71a210ac718753b7ce11ee164a074b8a86376c72bfb1b218312a4d7e769e69ea",
+   "tamanho": 81503
+  },
+  {
+   "nome": "datas-invalidas",
+   "xml": "extras/datas-invalidas.xml",
+   "stc": 0,
+   "canhoto": true,
+   "sha256": "b63cd8405825159cc789c9a2185e36b93acb4012c40d85e81ef80af323fbf11a",
+   "tamanho": 81500
+  },
+  {
+   "nome": "finnfse-0",
+   "xml": "extras/finnfse-0.xml",
+   "stc": 0,
+   "canhoto": true,
+   "sha256": "ffcf23e6a0841500dd64013c683d056c84465a3ec48d2709c425d2f0590f3785",
+   "tamanho": 81500
+  },
+  {
+   "nome": "finnfse-2",
+   "xml": "extras/finnfse-2.xml",
+   "stc": 0,
+   "canhoto": true,
+   "sha256": "3a6aa71e0d068f8f9d2ac3d286725799704cc7710254e9cd68ecbc4e7e8e1815",
+   "tamanho": 81500
+  },
+  {
+   "nome": "finnfse-9",
+   "xml": "extras/finnfse-9.xml",
+   "stc": 0,
+   "canhoto": true,
+   "sha256": "5b6d3012fafd5fabcb41041fb31f3efd1edaf83134f03cddd8b4ebd24108345a",
+   "tamanho": 81495
+  },
+  {
+   "nome": "tpemit-1",
+   "xml": "extras/tpemit-1.xml",
+   "stc": 0,
+   "canhoto": true,
+   "sha256": "b4331f331530577c3c6327c02ed4db60ea48caa2523e012609abb9798ba6cf64",
+   "tamanho": 81498
+  },
+  {
+   "nome": "tpemit-2",
+   "xml": "extras/tpemit-2.xml",
+   "stc": 0,
+   "canhoto": true,
+   "sha256": "1647845ec68a45554fef77cb25441a6dfe181de44c59a16fef4967e39823a508",
+   "tamanho": 81496
+  },
+  {
+   "nome": "cstat-desconhecido",
+   "xml": "extras/cstat-desconhecido.xml",
+   "stc": 0,
+   "canhoto": true,
+   "sha256": "18f9b68e4b843dd50b660c309a5fdddc85441af1e93fc4e6c803528a3c314020",
+   "tamanho": 81488
+  },
+  {
+   "nome": "tpretissqn-3",
+   "xml": "extras/tpretissqn-3.xml",
+   "stc": 0,
+   "canhoto": true,
+   "sha256": "22f95aa91f33129e3ca115c293686a27791618c2930b4beabb8c5a720ade28f7",
+   "tamanho": 81500
+  },
+  {
+   "nome": "tpsusp-2",
+   "xml": "extras/tpsusp-2.xml",
+   "stc": 0,
+   "canhoto": true,
+   "sha256": "2f687e644161c899847e6a96b1bdbc395127fd20f6de1d526af51d82a1ed7d4e",
+   "tamanho": 81507
+  },
+  {
+   "nome": "tpamb-1-producao",
+   "xml": "extras/tpamb-1-producao.xml",
+   "stc": 0,
+   "canhoto": true,
+   "sha256": "bf55ebe72a16309ca550891f41d2ccf39c80b965016af06a69e4dcb92f39cb72",
+   "tamanho": 81453
+  },
+  {
+   "nome": "regesptrib-0",
+   "xml": "extras/regesptrib-0.xml",
+   "stc": 0,
+   "canhoto": true,
+   "sha256": "6c286a75625d1d6378fe1c7bf2e55a0b336faed063018b12f3d9dc50e1c04afd",
+   "tamanho": 81494
+  },
+  {
+   "nome": "regesptrib-1",
+   "xml": "extras/regesptrib-1.xml",
+   "stc": 0,
+   "canhoto": true,
+   "sha256": "6b470fa7ba34cea996d532a2d198c3855cb9e3ab1cc63e2c980236bc3165a5a1",
+   "tamanho": 81506
+  },
+  {
+   "nome": "regesptrib-2",
+   "xml": "extras/regesptrib-2.xml",
+   "stc": 0,
+   "canhoto": true,
+   "sha256": "31125f4cfa9aecbe55a1cec836e582d573369d21a3312174728d3985a13e2e80",
+   "tamanho": 81493
+  },
+  {
+   "nome": "regesptrib-3",
+   "xml": "extras/regesptrib-3.xml",
+   "stc": 0,
+   "canhoto": true,
+   "sha256": "a4a6209dcdcabfbb2be942c3dbf5606703e270e3157fca13f733d75251a9da91",
+   "tamanho": 81495
+  },
+  {
+   "nome": "regesptrib-4",
+   "xml": "extras/regesptrib-4.xml",
+   "stc": 0,
+   "canhoto": true,
+   "sha256": "2f9e76647ce232ee1fbd63910661080177ca3b2fe2e2754afbff68811bb1a17c",
+   "tamanho": 81501
+  },
+  {
+   "nome": "regesptrib-5",
+   "xml": "extras/regesptrib-5.xml",
+   "stc": 0,
+   "canhoto": true,
+   "sha256": "ea75a0a70b78c9dc5ac8717e97331af8ec8bbaf9296a6176c41ef081c13ac1b1",
+   "tamanho": 81503
+  },
+  {
+   "nome": "regesptrib-6",
+   "xml": "extras/regesptrib-6.xml",
+   "stc": 0,
+   "canhoto": true,
+   "sha256": "71a210ac718753b7ce11ee164a074b8a86376c72bfb1b218312a4d7e769e69ea",
+   "tamanho": 81503
+  },
+  {
+   "nome": "regesptrib-7",
+   "xml": "extras/regesptrib-7.xml",
+   "stc": 0,
+   "canhoto": true,
+   "sha256": "5d8ab766a4a7249291c86d90110b7a45b270967de3a418e8fd601fe1864b23f1",
+   "tamanho": 81482
+  },
+  {
+   "nome": "regesptrib-8",
+   "xml": "extras/regesptrib-8.xml",
+   "stc": 0,
+   "canhoto": true,
+   "sha256": "5d8ab766a4a7249291c86d90110b7a45b270967de3a418e8fd601fe1864b23f1",
+   "tamanho": 81482
+  },
+  {
+   "nome": "regesptrib-9",
+   "xml": "extras/regesptrib-9.xml",
+   "stc": 0,
+   "canhoto": true,
+   "sha256": "6967c07761bbefb72cd5b2c3af65faae48997af816c83c922ad20b0783544e56",
+   "tamanho": 81492
+  },
+  {
+   "nome": "imunidade-1",
+   "xml": "extras/imunidade-1.xml",
+   "stc": 0,
+   "canhoto": true,
+   "sha256": "8acbed69d045862f5cf231c2f4918b33016c4923c34c0db868920d51a26c23fc",
+   "tamanho": 81527
+  },
+  {
+   "nome": "imunidade-2",
+   "xml": "extras/imunidade-2.xml",
+   "stc": 0,
+   "canhoto": true,
+   "sha256": "f9a7a933fb0d51bd055120199f53f221bbeef6bd663dcb5193098988814e3e92",
+   "tamanho": 81531
+  },
+  {
+   "nome": "imunidade-3",
+   "xml": "extras/imunidade-3.xml",
+   "stc": 0,
+   "canhoto": true,
+   "sha256": "6abe46ac3e451905cd809ef9f0b104a322e143640f48960e399e2a4ea48e4889",
+   "tamanho": 81522
+  },
+  {
+   "nome": "imunidade-4",
+   "xml": "extras/imunidade-4.xml",
+   "stc": 0,
+   "canhoto": true,
+   "sha256": "f834a88a898d8d2e7c668212a6f0f4a226eca2ef94dfcfc508c554ceb834e100",
+   "tamanho": 81531
+  },
+  {
+   "nome": "imunidade-5",
+   "xml": "extras/imunidade-5.xml",
+   "stc": 0,
+   "canhoto": true,
+   "sha256": "7948299d0f8719e086e3bdd45ce92f8d3b464e306fcd3fdcbe0de85c19fd4239",
+   "tamanho": 81519
+  },
+  {
+   "nome": "tribissqn-3",
+   "xml": "extras/tribissqn-3.xml",
+   "stc": 0,
+   "canhoto": true,
+   "sha256": "81c26fdf66fddc869f5f3729fc53e8f6020d3b659e3128632f010fc48b8adeab",
+   "tamanho": 81506
+  },
+  {
+   "nome": "tribissqn-4",
+   "xml": "extras/tribissqn-4.xml",
+   "stc": 0,
+   "canhoto": true,
+   "sha256": "c0808e9597b5ede2f771b6185e545f15cc12877e9980125993c56912021779fb",
+   "tamanho": 81500
+  },
+  {
+   "nome": "cstat-100",
+   "xml": "extras/cstat-100.xml",
+   "stc": 0,
+   "canhoto": true,
+   "sha256": "e12b142cf15db7df5d40803e9000de48cfedd3bb84a19ac98cc063c725b42449",
+   "tamanho": 79800
+  },
+  {
+   "nome": "cstat-101",
+   "xml": "extras/cstat-101.xml",
+   "stc": 0,
+   "canhoto": true,
+   "sha256": "3fbb19efcc07506e475a482354d272cb04de261cec69d1da2d19dd73159fff36",
+   "tamanho": 79801
+  },
+  {
+   "nome": "cstat-102",
+   "xml": "extras/cstat-102.xml",
+   "stc": 0,
+   "canhoto": true,
+   "sha256": "5b699461dd8b6d2bdf107ed6852311f4d2e215d49e9d5ad4e4ac306f312911bf",
+   "tamanho": 79806
+  },
+  {
+   "nome": "cstat-104",
+   "xml": "extras/cstat-104.xml",
+   "stc": 0,
+   "canhoto": true,
+   "sha256": "888c88407dedf7245b2e0faf73f78bb2d1a939e01a8ee451a866d4df09bbc713",
+   "tamanho": 79811
+  },
+  {
+   "nome": "cstat-105",
+   "xml": "extras/cstat-105.xml",
+   "stc": 0,
+   "canhoto": true,
+   "sha256": "832a1276084e1c5829e5377948032baa3353d1c03421c5fb1266d52cd9cb0f9a",
+   "tamanho": 79801
+  },
+  {
+   "nome": "valores-grandes-e-negativos",
+   "xml": "extras/valores-grandes-e-negativos.xml",
+   "stc": 0,
+   "canhoto": true,
+   "sha256": "0b03c7bd4d35f31f5a7e4a27fabe683a84e79171f39723d76e88e9559c4c1192",
+   "tamanho": 81505
+  },
+  {
+   "nome": "empates-de-arredondamento",
+   "xml": "extras/empates-de-arredondamento.xml",
+   "stc": 0,
+   "canhoto": true,
+   "sha256": "fd26a6028c2019dadd36b0f2ca0270b178692ea22f37bb32510812e3d8813b04",
+   "tamanho": 81505
+  },
+  {
+   "nome": "percentuais-totais",
+   "xml": "extras/percentuais-totais.xml",
+   "stc": 0,
+   "canhoto": true,
+   "sha256": "731c132290a29b24ab206a038185dda50c787af7f97adf464e0b2c8f767e9008",
+   "tamanho": 81501
+  },
+  {
+   "nome": "sem-totais-tributos",
+   "xml": "extras/sem-totais-tributos.xml",
+   "stc": 0,
+   "canhoto": true,
+   "sha256": "b70bc8a35adb34ffac5fa952cebc3460320a58213c711b872a5bdda989a2daa4",
+   "tamanho": 81490
+  },
+  {
+   "nome": "municipal-suprimido-com-vbc",
+   "xml": "extras/municipal-suprimido-com-vbc.xml",
+   "stc": 0,
+   "canhoto": true,
+   "sha256": "79c0c71f8c33fedde9ad61070ae4c1d0092b909dfa14509fd88ca87cacc5bf5b",
+   "tamanho": 81458
+  },
+  {
+   "nome": "aliquota-zero-presente",
+   "xml": "extras/aliquota-zero-presente.xml",
+   "stc": 0,
+   "canhoto": true,
+   "sha256": "abd40ef29b4e24f90591f90c0cf3303365c5f393ed6e81f1b9839d9881f04cd2",
+   "tamanho": 81502
+  },
+  {
+   "nome": "xml-recursos",
+   "xml": "extras/xml-recursos.xml",
+   "stc": 0,
+   "canhoto": true,
+   "sha256": "4ab9c0757239d0866a7ed5274a4f82f8d5f22acbf945a69addb38ac2b3072cc4",
+   "tamanho": 81497
+  },
+  {
+   "nome": "xml-prefixos-namespace",
+   "xml": "extras/xml-prefixos-namespace.xml",
+   "stc": 0,
+   "canhoto": true,
+   "sha256": "71a210ac718753b7ce11ee164a074b8a86376c72bfb1b218312a4d7e769e69ea",
+   "tamanho": 81503
+  },
+  {
+   "nome": "xml-marca-dagua-no-xml",
+   "xml": "extras/xml-marca-dagua-no-xml.xml",
+   "stc": 0,
+   "canhoto": true,
+   "sha256": "09942fff796e86bb9e52777434a4cdb85f1ed7c96a5db9494c43ff86bc68572a",
+   "tamanho": 81665
+  },
+  {
+   "nome": "xml-ampersands-crus",
+   "xml": "extras/xml-ampersands-crus.xml",
+   "stc": 0,
+   "canhoto": true,
+   "sha256": "0b0bf634a332d3b656ac94a6f776c12af930ad769eaae36e827997fb11881cba",
+   "tamanho": 81513
+  },
+  {
+   "nome": "id-longo-qr",
+   "xml": "extras/id-longo-qr.xml",
+   "stc": 0,
+   "canhoto": true,
+   "sha256": "c82975a774794e8359d7c3c7cebd5fbac8f0a7a533270d5a6b411624d88389a7",
+   "tamanho": 88688
+  },
+  {
+   "nome": "id-caracteres-especiais",
+   "xml": "extras/id-caracteres-especiais.xml",
+   "stc": 0,
+   "canhoto": true,
+   "sha256": "8fb182fad3746619a3847ff2f87c84bc1ea6c8e79fc9e0013abfaf3702aa07d0",
+   "tamanho": 80911
+  },
+  {
+   "nome": "minimo",
+   "xml": "extras/minimo.xml",
+   "stc": 0,
+   "canhoto": true,
+   "sha256": "0404925d1fe149a25fe460e2728bc20c9c3fe2a69efe431df0adce99873e2830",
+   "tamanho": 77954
+  },
+  {
+   "nome": "minimo_stc2_semcanhoto",
+   "xml": "extras/minimo.xml",
+   "stc": 2,
+   "canhoto": false,
+   "sha256": "d73a703e14b6f08da55a1baa54d4cf642daed598e4ebd8f2b3768baead5ff2c9",
+   "tamanho": 77974
+  },
+  {
+   "nome": "minimo_stc1",
+   "xml": "extras/minimo.xml",
+   "stc": 1,
+   "canhoto": true,
+   "sha256": "69a907725435c1685629c099c84fcc7132314842123ec5c053c984636ae5ebf2",
+   "tamanho": 78121
+  },
+  {
+   "nome": "espacos-e-vazios",
+   "xml": "extras/espacos-e-vazios.xml",
+   "stc": 0,
+   "canhoto": true,
+   "sha256": "0a6e6304cbf5c9bf402de847cef93cfe58d988508d8973de3d779624ac5cfc84",
+   "tamanho": 81474
+  },
+  {
+   "nome": "erro-numero-virgula",
+   "xml": "extras/erro-numero-virgula.xml",
+   "stc": 0,
+   "canhoto": true,
+   "erro": "strconv.ParseFloat: parsing \"1,00\": invalid syntax",
+   "status": 400
+  },
+  {
+   "nome": "erro-numero-espacos",
+   "xml": "extras/erro-numero-espacos.xml",
+   "stc": 0,
+   "canhoto": true,
+   "erro": "strconv.ParseFloat: parsing \"\": invalid syntax",
+   "status": 400
+  },
+  {
+   "nome": "erro-inteiro",
+   "xml": "extras/erro-inteiro.xml",
+   "stc": 0,
+   "canhoto": true,
+   "erro": "strconv.ParseInt: parsing \"2.0\": invalid syntax",
+   "status": 400
+  },
+  {
+   "nome": "erro-raiz-errada",
+   "xml": "extras/erro-raiz-errada.xml",
+   "stc": 0,
+   "canhoto": true,
+   "erro": "expected element type <NFSe> but have <enviNFe>",
+   "status": 400
+  },
+  {
+   "nome": "erro-dtd",
+   "xml": "extras/erro-dtd.xml",
+   "stc": 0,
+   "canhoto": true,
+   "erro": "XML contains DTD or entity declaration",
+   "status": 400
+  },
+  {
+   "nome": "erro-truncado",
+   "xml": "extras/erro-truncado.xml",
+   "stc": 0,
+   "canhoto": true,
+   "erro": "XML syntax error on line 71: unexpected EOF",
+   "status": 400
+  },
+  {
+   "nome": "erro-iso-8859-1",
+   "xml": "extras/erro-iso-8859-1.xml",
+   "stc": 0,
+   "canhoto": true,
+   "erro": "xml: encoding \"ISO-8859-1\" declared but Decoder.CharsetReader is nil",
+   "status": 400
+  },
+  {
+   "nome": "erro-tag-cruzada",
+   "xml": "extras/erro-tag-cruzada.xml",
+   "stc": 0,
+   "canhoto": true,
+   "erro": "XML syntax error on line 1: element <a> closed by </b>",
+   "status": 400
+  },
+  {
+   "nome": "erro-id-vazio",
+   "xml": "extras/erro-id-vazio.xml",
+   "stc": 0,
+   "canhoto": true,
+   "erro": "infNFSe Id is empty",
+   "status": 400
+  },
+  {
+   "nome": "erro-so-comentario",
+   "xml": "extras/erro-so-comentario.xml",
+   "stc": 0,
+   "canhoto": true,
+   "erro": "EOF",
+   "status": 400
+  },
+  {
+   "nome": "erro-versao-xml",
+   "xml": "extras/erro-versao-xml.xml",
+   "stc": 0,
+   "canhoto": true,
+   "erro": "xml: unsupported version \"1.1\"; only version 1.0 is supported",
+   "status": 400
+  },
+  {
+   "nome": "erro-caractere-ilegal",
+   "xml": "extras/erro-caractere-ilegal.xml",
+   "stc": 0,
+   "canhoto": true,
+   "erro": "XML syntax error on line 71: illegal character code U+0001",
+   "status": 400
+  },
+  {
+   "nome": "erro-atributo-sem-aspas",
+   "xml": "extras/erro-atributo-sem-aspas.xml",
+   "stc": 0,
+   "canhoto": true,
+   "erro": "XML syntax error on line 1: unquoted or missing attribute value in element",
+   "status": 400
+  },
+  {
+   "nome": "erro-comentario-invalido",
+   "xml": "extras/erro-comentario-invalido.xml",
+   "stc": 0,
+   "canhoto": true,
+   "erro": "XML syntax error on line 1: invalid sequence \"--\" not allowed in comments",
+   "status": 400
+  },
+  {
+   "nome": "fuzz-00",
+   "xml": "extras/fuzz-00.xml",
+   "stc": 0,
+   "canhoto": false,
+   "sha256": "3081d9b330edef5cff9163209f143b5f43184433738c576d5c7dc87d4007e4cd",
+   "tamanho": 81295
+  },
+  {
+   "nome": "fuzz-01",
+   "xml": "extras/fuzz-01.xml",
+   "stc": 2,
+   "canhoto": true,
+   "sha256": "d6aeb6082be27d893a0fe2cf2df7372a1d33b55e979f750700ed26a8de343bd6",
+   "tamanho": 81670
+  },
+  {
+   "nome": "fuzz-02",
+   "xml": "extras/fuzz-02.xml",
+   "stc": 1,
+   "canhoto": false,
+   "sha256": "e3a24f0d285ec7a3691606c8ccb81d5d21cd0d1a18e2744becc8bebc76be877b",
+   "tamanho": 81501
+  },
+  {
+   "nome": "fuzz-03",
+   "xml": "extras/fuzz-03.xml",
+   "stc": 0,
+   "canhoto": true,
+   "sha256": "f0eda930bf1200ea30c097a0fc74f3597b9a3581f48ba989517f482b6c0233e0",
+   "tamanho": 81500
+  },
+  {
+   "nome": "fuzz-04",
+   "xml": "extras/fuzz-04.xml",
+   "stc": 1,
+   "canhoto": true,
+   "erro": "strconv.ParseInt: parsing \"1234567.891\": invalid syntax",
+   "status": 400
+  },
+  {
+   "nome": "fuzz-05",
+   "xml": "extras/fuzz-05.xml",
+   "stc": 0,
+   "canhoto": false,
+   "sha256": "954e863340a9f9c260481c80305db2c05626b0b118a2530206e8fea7b8214fb2",
+   "tamanho": 81331
+  },
+  {
+   "nome": "fuzz-06",
+   "xml": "extras/fuzz-06.xml",
+   "stc": 2,
+   "canhoto": true,
+   "sha256": "86762f5a14d2a1b30ab1888234ea5f5ad1f44fae1d9ddda483392a19bcddef87",
+   "tamanho": 81665
+  },
+  {
+   "nome": "fuzz-07",
+   "xml": "extras/fuzz-07.xml",
+   "stc": 1,
+   "canhoto": true,
+   "sha256": "80008855c2f34bb5d0b7444934db24d55065e86d073294d0861f8711a1846d6c",
+   "tamanho": 81660
+  },
+  {
+   "nome": "fuzz-08",
+   "xml": "extras/fuzz-08.xml",
+   "stc": 1,
+   "canhoto": true,
+   "sha256": "2d794e25087f92d2b7b2763e7b6673d79481ef9880d878e0b75ee7b4a8013ac7",
+   "tamanho": 81664
+  },
+  {
+   "nome": "fuzz-09",
+   "xml": "extras/fuzz-09.xml",
+   "stc": 0,
+   "canhoto": false,
+   "sha256": "bb131d956efb9891eb7499619b70c9eedb20bf060fab3019e09f311d873a7e48",
+   "tamanho": 81331
+  },
+  {
+   "nome": "fuzz-10",
+   "xml": "extras/fuzz-10.xml",
+   "stc": 0,
+   "canhoto": false,
+   "sha256": "0ead3db58cb8aebd29e0f1837490941cc738a1f1b8edf7e26636c0c2168b76c7",
+   "tamanho": 81345
+  },
+  {
+   "nome": "fuzz-11",
+   "xml": "extras/fuzz-11.xml",
+   "stc": 2,
+   "canhoto": true,
+   "sha256": "7a62549e10236b5a4db1dfdda3772e6374e9aee1881ba0cacf240a852ca39b2f",
+   "tamanho": 81659
+  },
+  {
+   "nome": "fuzz-12",
+   "xml": "extras/fuzz-12.xml",
+   "stc": 2,
+   "canhoto": true,
+   "sha256": "8fa5b6039f7cae4ad1ae142819d15aa5b5d5035b7ea8f6a56c602ee8d9859350",
+   "tamanho": 81646
+  },
+  {
+   "nome": "fuzz-13",
+   "xml": "extras/fuzz-13.xml",
+   "stc": 2,
+   "canhoto": false,
+   "sha256": "56f6dbd488c5b0b7df6cacc23511974b1fcf8c31923344395ff48c701da57169",
+   "tamanho": 81430
+  },
+  {
+   "nome": "fuzz-14",
+   "xml": "extras/fuzz-14.xml",
+   "stc": 0,
+   "canhoto": true,
+   "sha256": "05c08981227dcda78d6a0221b2e8e6eb071365cc35ece6dfb1faf4c5a87e392d",
+   "tamanho": 81483
+  },
+  {
+   "nome": "fuzz-15",
+   "xml": "extras/fuzz-15.xml",
+   "stc": 2,
+   "canhoto": true,
+   "sha256": "56ae7449fcc92f3d5b44af20fda44966afdc3a598766fdfce4c1e8512bfcafe1",
+   "tamanho": 81665
+  },
+  {
+   "nome": "fuzz-16",
+   "xml": "extras/fuzz-16.xml",
+   "stc": 1,
+   "canhoto": false,
+   "sha256": "39c11e2abe6e027b9c6c4edf90d498f1a69cfeb6a5c9ade3e1f7172c3b3c3291",
+   "tamanho": 81443
+  },
+  {
+   "nome": "fuzz-17",
+   "xml": "extras/fuzz-17.xml",
+   "stc": 1,
+   "canhoto": false,
+   "sha256": "3f2bb851e5155a94af822d95fd7d08de12289ca4e4067618b2b951dbf89a74b3",
+   "tamanho": 81491
+  },
+  {
+   "nome": "fuzz-18",
+   "xml": "extras/fuzz-18.xml",
+   "stc": 2,
+   "canhoto": false,
+   "sha256": "f9d7e9d8a5bb9f630f829135a4fe733011d71429edad7076e680cde83937200d",
+   "tamanho": 81501
+  },
+  {
+   "nome": "fuzz-19",
+   "xml": "extras/fuzz-19.xml",
+   "stc": 1,
+   "canhoto": true,
+   "sha256": "86e1962be4fcce049b5fcaaf35103c450262be21bca1f6345d11d7274feca74c",
+   "tamanho": 81668
+  },
+  {
+   "nome": "fuzz-20",
+   "xml": "extras/fuzz-20.xml",
+   "stc": 2,
+   "canhoto": false,
+   "sha256": "91ddea4b19504c23abf7efa280e361086f463c291f3ad42a17fd85e96c6fba2d",
+   "tamanho": 81452
+  },
+  {
+   "nome": "fuzz-21",
+   "xml": "extras/fuzz-21.xml",
+   "stc": 1,
+   "canhoto": true,
+   "sha256": "7310f3864a73342257b20feed22faad9324d11dc6c11eddc8b5cfdf8370e8491",
+   "tamanho": 81645
+  },
+  {
+   "nome": "fuzz-22",
+   "xml": "extras/fuzz-22.xml",
+   "stc": 1,
+   "canhoto": true,
+   "sha256": "434cfbf35a5b7babefb0f2a18c62c2832ac17ccd8cf95a1abe3f0956cc9e8fa5",
+   "tamanho": 81671
+  },
+  {
+   "nome": "fuzz-23",
+   "xml": "extras/fuzz-23.xml",
+   "stc": 1,
+   "canhoto": false,
+   "sha256": "2a9a10eb441b95e853ffb30b2d2aa99e69234fc72e87cc2de49e115e62cc3474",
+   "tamanho": 81477
+  },
+  {
+   "nome": "fuzz-24",
+   "xml": "extras/fuzz-24.xml",
+   "stc": 0,
+   "canhoto": false,
+   "sha256": "306c61780dc1116dcb8060fc77ba55928fee7c6f466548e1042ece560fe0300c",
+   "tamanho": 81315
+  },
+  {
+   "nome": "fuzz-25",
+   "xml": "extras/fuzz-25.xml",
+   "stc": 2,
+   "canhoto": true,
+   "sha256": "c9d898953e7d23c64e1c7add90c20c4aa88a4d8b794a0f7df84209e38175f2f6",
+   "tamanho": 81660
+  },
+  {
+   "nome": "fuzz-26",
+   "xml": "extras/fuzz-26.xml",
+   "stc": 1,
+   "canhoto": false,
+   "sha256": "813c808c197f74cfb254892521a251e9a2d095a3a0c00019f3dd693da36c2141",
+   "tamanho": 81400
+  },
+  {
+   "nome": "fuzz-27",
+   "xml": "extras/fuzz-27.xml",
+   "stc": 2,
+   "canhoto": false,
+   "sha256": "c48a42a6a75af44727fe1ddac478cdfce77d8f265ba66ed45461c7e734990c77",
+   "tamanho": 81473
+  },
+  {
+   "nome": "fuzz-28",
+   "xml": "extras/fuzz-28.xml",
+   "stc": 2,
+   "canhoto": true,
+   "erro": "strconv.ParseInt: parsing \"99.995\": invalid syntax",
+   "status": 400
+  },
+  {
+   "nome": "fuzz-29",
+   "xml": "extras/fuzz-29.xml",
+   "stc": 1,
+   "canhoto": true,
+   "sha256": "835d33c855c01887e021f6c85fc63e8278d13c7233613dae25581fb9572ae264",
+   "tamanho": 81641
+  },
+  {
+   "nome": "fuzz-30",
+   "xml": "extras/fuzz-30.xml",
+   "stc": 1,
+   "canhoto": true,
+   "sha256": "fb3e7a94aeb59cb362315bc2d87ebfc960e96464c9f04ffed9cbb1f6da58d076",
+   "tamanho": 81664
+  },
+  {
+   "nome": "fuzz-31",
+   "xml": "extras/fuzz-31.xml",
+   "stc": 0,
+   "canhoto": true,
+   "sha256": "7386df2e42839f4fb919b0e4983663faa2a2b3a1e7bd76c5bec8e23d6485bf85",
+   "tamanho": 81500
+  },
+  {
+   "nome": "fuzz-32",
+   "xml": "extras/fuzz-32.xml",
+   "stc": 1,
+   "canhoto": false,
+   "sha256": "132ba6c61051c7531b3be4637691dd57b5cb3f23ec854a92ddee9ed025c24ff8",
+   "tamanho": 81517
+  },
+  {
+   "nome": "fuzz-33",
+   "xml": "extras/fuzz-33.xml",
+   "stc": 1,
+   "canhoto": true,
+   "sha256": "c54145ab6c3e54b0697d1da6a6d393e99b86aae2701ee80591d27442e1ee861a",
+   "tamanho": 81662
+  },
+  {
+   "nome": "fuzz-34",
+   "xml": "extras/fuzz-34.xml",
+   "stc": 2,
+   "canhoto": false,
+   "sha256": "39cd601971ea68241c7a5c572e735d3c11988ceb4ff7ca85bd26baf384484b32",
+   "tamanho": 81497
+  },
+  {
+   "nome": "fuzz-35",
+   "xml": "extras/fuzz-35.xml",
+   "stc": 1,
+   "canhoto": false,
+   "sha256": "cae5133dffc0882dc98cffec5d9e01bfdefbe1289dc8fa74a9d0d08524508a17",
+   "tamanho": 81507
+  },
+  {
+   "nome": "fuzz-36",
+   "xml": "extras/fuzz-36.xml",
+   "stc": 1,
+   "canhoto": false,
+   "sha256": "041508b88a9ad7b9c27c1cf97c982e0416711ff64cf17d59305b992174575a1b",
+   "tamanho": 81521
+  },
+  {
+   "nome": "fuzz-37",
+   "xml": "extras/fuzz-37.xml",
+   "stc": 1,
+   "canhoto": true,
+   "sha256": "86e1962be4fcce049b5fcaaf35103c450262be21bca1f6345d11d7274feca74c",
+   "tamanho": 81668
+  },
+  {
+   "nome": "fuzz-38",
+   "xml": "extras/fuzz-38.xml",
+   "stc": 0,
+   "canhoto": true,
+   "sha256": "b5fed3d06402ebc355537cefdf9ca5ac0cb1f19282acb3ffe1430eccf9d62032",
+   "tamanho": 81503
+  },
+  {
+   "nome": "fuzz-39",
+   "xml": "extras/fuzz-39.xml",
+   "stc": 2,
+   "canhoto": true,
+   "sha256": "638186fe1cd771bcafccec5553f70b65ad0b20b7b09d953665e7cebfeaa59b97",
+   "tamanho": 81616
+  },
+  {
+   "nome": "fuzz-40",
+   "xml": "extras/fuzz-40.xml",
+   "stc": 2,
+   "canhoto": false,
+   "sha256": "84efa389b1ae8ca7f204cf02e894410b93e1831f500cbb5b7f3406feded21931",
+   "tamanho": 81541
+  },
+  {
+   "nome": "fuzz-41",
+   "xml": "extras/fuzz-41.xml",
+   "stc": 1,
+   "canhoto": true,
+   "erro": "strconv.ParseInt: parsing \"1234567.891\": invalid syntax",
+   "status": 400
+  },
+  {
+   "nome": "fuzz-42",
+   "xml": "extras/fuzz-42.xml",
+   "stc": 1,
+   "canhoto": true,
+   "sha256": "967a277c32220c47d7614a29f83ce991fd939cecb08c68f787d32dda42d77673",
+   "tamanho": 81236
+  },
+  {
+   "nome": "fuzz-43",
+   "xml": "extras/fuzz-43.xml",
+   "stc": 0,
+   "canhoto": true,
+   "sha256": "457e66f3d9954e46faf20395217b10bc888a967dfb1240b1cb120edadb2dbcae",
+   "tamanho": 81491
+  },
+  {
+   "nome": "fuzz-44",
+   "xml": "extras/fuzz-44.xml",
+   "stc": 0,
+   "canhoto": false,
+   "sha256": "caa578125671607adafca46b24198aff0705ca062361210d588a3f6361394af0",
+   "tamanho": 81340
+  },
+  {
+   "nome": "fuzz-45",
+   "xml": "extras/fuzz-45.xml",
+   "stc": 2,
+   "canhoto": false,
+   "sha256": "763a451df70b76ea758bf14c6c7114e883706df4837c6b18df3f711079a305a6",
+   "tamanho": 81503
+  },
+  {
+   "nome": "fuzz-46",
+   "xml": "extras/fuzz-46.xml",
+   "stc": 1,
+   "canhoto": false,
+   "sha256": "6271c59a984a8d7908cb65877e541574ea051609c46acfb1dd7b41c63a20bd0c",
+   "tamanho": 81513
+  },
+  {
+   "nome": "fuzz-47",
+   "xml": "extras/fuzz-47.xml",
+   "stc": 0,
+   "canhoto": false,
+   "sha256": "0836bea8b5b689d8e8131a48c06e794d6560368a9a49fd3ee42aba0d1c0965af",
+   "tamanho": 81339
+  },
+  {
+   "nome": "fuzz-48",
+   "xml": "extras/fuzz-48.xml",
+   "stc": 0,
+   "canhoto": true,
+   "sha256": "1e0ab34ebf26759fe0051065efb4c5ea5e3dd9b0bbfaab99d2c92f97c3045eca",
+   "tamanho": 81454
+  },
+  {
+   "nome": "fuzz-49",
+   "xml": "extras/fuzz-49.xml",
+   "stc": 2,
+   "canhoto": true,
+   "sha256": "8e9c739d5e951f3b37070782f52250e365e4058efd0baa83ade9cd250bf554a4",
+   "tamanho": 81656
+  },
+  {
+   "nome": "fuzz-50",
+   "xml": "extras/fuzz-50.xml",
+   "stc": 2,
+   "canhoto": false,
+   "sha256": "93f9b332394bf17c9823ec1cfd89e65acb26cc75cae652e503734d05db437d31",
+   "tamanho": 81394
+  },
+  {
+   "nome": "fuzz-51",
+   "xml": "extras/fuzz-51.xml",
+   "stc": 1,
+   "canhoto": true,
+   "sha256": "32b66b6faca7fadf7268d3364d4e95c9b3e2aa9a8df979813530fa69e5ac32a5",
+   "tamanho": 81250
+  },
+  {
+   "nome": "fuzz-52",
+   "xml": "extras/fuzz-52.xml",
+   "stc": 1,
+   "canhoto": true,
+   "sha256": "ed3fd9eabfe74e366d6f0e2650da1921b2073886d7f37d361894bab3b974f157",
+   "tamanho": 81283
+  },
+  {
+   "nome": "fuzz-53",
+   "xml": "extras/fuzz-53.xml",
+   "stc": 0,
+   "canhoto": true,
+   "sha256": "ca52d07cabe96965a36ad5d699df54bc4aa9c72fe9bb98088bf825b21c1d7e35",
+   "tamanho": 81494
+  },
+  {
+   "nome": "fuzz-54",
+   "xml": "extras/fuzz-54.xml",
+   "stc": 0,
+   "canhoto": false,
+   "sha256": "d85f08837ca2cda7f9d0fee4e64d1b9159b78647942cef0539cfe20074ac6a20",
+   "tamanho": 81335
+  },
+  {
+   "nome": "fuzz-55",
+   "xml": "extras/fuzz-55.xml",
+   "stc": 1,
+   "canhoto": true,
+   "sha256": "558265938c42de22e5b249b738f54e7fbb64cdc4139837f1adb6e088ab1e0bd0",
+   "tamanho": 81670
+  },
+  {
+   "nome": "fuzz-56",
+   "xml": "extras/fuzz-56.xml",
+   "stc": 2,
+   "canhoto": true,
+   "sha256": "d70cdacbe39a1a5339718e624573e1bc8a819151f1c9a6fa1f11e01631879e0b",
+   "tamanho": 81782
+  },
+  {
+   "nome": "fuzz-57",
+   "xml": "extras/fuzz-57.xml",
+   "stc": 2,
+   "canhoto": false,
+   "sha256": "dc299e41e608d5de47ced71fe18e9c00dbecb1173630969e495498f651d720ae",
+   "tamanho": 81463
+  },
+  {
+   "nome": "fuzz-58",
+   "xml": "extras/fuzz-58.xml",
+   "stc": 1,
+   "canhoto": false,
+   "sha256": "246abfba00a69dc74b2ca52a3fb0e2ba54caf189372c005039821631fbce5da7",
+   "tamanho": 81502
+  },
+  {
+   "nome": "fuzz-59",
+   "xml": "extras/fuzz-59.xml",
+   "stc": 0,
+   "canhoto": false,
+   "sha256": "49519705a78e888c728809349370e002cad23e72ccb7c30f74a388aa548c6b3f",
+   "tamanho": 81346
+  }
+ ]
+}

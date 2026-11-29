@@ -1,0 +1,159 @@
+/* Tela "Meses": year bar, one section per regime, the month table with status stamps. */
+
+.meses-barra {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: var(--e3) var(--e5);
+}
+.meses-barra .campo {
+  flex: 0 0 9rem;
+}
+.meses-barra .dica {
+  flex: 1 1 18rem;
+  padding-bottom: var(--e2);
+}
+
+.meses-secao {
+  display: flex;
+  flex-direction: column;
+  gap: var(--e4);
+}
+.meses-secao + .meses-secao {
+  padding-top: var(--e5);
+  border-top: var(--borda);
+}
+.meses-secao-topo {
+  display: flex;
+  flex-direction: column;
+  gap: var(--e1);
+}
+
+.meses-resolver {
+  margin: 0;
+  padding-left: 1.2em;
+}
+.meses-nota {
+  max-width: var(--largura-texto);
+}
+
+/* table: long headers wrap so the year fits without sideways scrolling on a laptop */
+.meses-tabela thead th {
+  white-space: normal;
+  vertical-align: bottom;
+}
+.meses-tabela .situacao-mes {
+  min-width: 7rem;
+}
+/* eight columns of money: a little less padding so the year fits a laptop screen */
+@container (min-width: 701px) {
+  .meses-tabela .tabela th,
+  .meses-tabela .tabela td {
+    padding-left: var(--e2);
+    padding-right: var(--e2);
+  }
+  .meses-tabela .tabela tfoot td {
+    font-size: var(--fs-2);
+  }
+}
+.meses-tabela td.numero-col .celula,
+.meses-tabela .diferenca {
+  white-space: nowrap;
+}
+.meses-sub {
+  display: block;
+  font-size: var(--fs-1);
+  color: var(--tinta-2);
+  white-space: normal;
+  line-height: 1.35;
+}
+.meses-sub-partes > span:not(.sr-only) {
+  display: block;
+  white-space: nowrap;
+}
+.meses-cbs-ibs {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: flex-end;
+  white-space: nowrap;
+}
+.meses-tabela tr.meses-linha-sem-notas td {
+  color: var(--tinta-2);
+}
+.meses-abrir {
+  font-weight: var(--peso-medio);
+}
+
+/* status stamp: shape + word, never color alone */
+.situacao-mes {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+}
+.selo-situacao {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--e1);
+  padding: 1px var(--e2);
+  border: 1px solid var(--linha);
+  font-size: var(--fs-1);
+  font-weight: var(--peso-medio);
+  line-height: 1.45;
+}
+.selo-icone {
+  width: 0.85rem;
+  height: 0.85rem;
+  flex: none;
+}
+.selo-calculado {
+  color: var(--sucesso-tinta);
+  background: var(--sucesso-fundo);
+  border-color: var(--sucesso-borda);
+}
+.selo-pendente {
+  color: var(--alerta-tinta);
+  background: var(--alerta-fundo);
+  border-color: var(--alerta-borda);
+}
+.selo-desatualizado {
+  color: var(--alerta-tinta);
+  background: var(--alerta-fundo);
+  border-color: var(--alerta-borda);
+  border-style: dashed;
+}
+.selo-sem-notas {
+  color: var(--tinta-2);
+  background: transparent;
+}
+/* every invoice of the month out of the calculation: information, not a problem */
+.selo-so-fora {
+  color: var(--tinta-2);
+  background: var(--folha-2);
+}
+
+/* narrow: cards (Tabela); empty footer cells would leave gaps */
+@container (max-width: 700px) {
+  .meses-tabela tfoot td:empty {
+    display: none;
+  }
+  .meses-cbs-ibs {
+    align-items: flex-start;
+  }
+}
+
+@media print {
+  .meses-tabela .tabela {
+    font-size: 9pt;
+  }
+  .meses-tabela .tabela-ordem-estreita {
+    display: none;
+  }
+  .meses-tabela th,
+  .meses-tabela td {
+    padding: 3px 5px;
+  }
+  .selo-situacao {
+    background: none;
+  }
+}

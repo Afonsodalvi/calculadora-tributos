@@ -1,0 +1,78 @@
+.dialogo {
+  width: min(34rem, calc(100vw - 2rem));
+  max-height: calc(100vh - 2rem);
+  padding: 0;
+  border: 1px solid var(--tinta);
+  border-radius: var(--raio-dialogo);
+  background: var(--folha);
+  color: var(--tinta);
+  box-shadow: var(--sombra-dialogo);
+}
+.dialogo-largo {
+  width: min(52rem, calc(100vw - 2rem));
+}
+.dialogo::backdrop {
+  background: var(--veu);
+}
+.dialogo-conteudo {
+  display: flex;
+  flex-direction: column;
+  gap: var(--e4);
+  padding: var(--e5);
+}
+.dialogo-topo {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: var(--e4);
+}
+.dialogo-titulo {
+  font-size: var(--fs-4);
+}
+.dialogo-fechar {
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.5rem;
+  height: 2.5rem;
+  margin: calc(-1 * var(--e2)) calc(-1 * var(--e2)) 0 0;
+  border: 0;
+  border-radius: var(--raio-controle);
+  background: none;
+  color: var(--tinta-2);
+  cursor: pointer;
+}
+.dialogo-fechar:hover {
+  background: var(--folha-2);
+  color: var(--tinta);
+}
+.dialogo-fechar svg {
+  width: 1rem;
+  height: 1rem;
+}
+.dialogo-descricao {
+  color: var(--tinta-2);
+  margin-top: calc(-1 * var(--e2));
+}
+.dialogo-corpo {
+  display: flex;
+  flex-direction: column;
+  gap: var(--e4);
+}
+.dialogo-acoes {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: var(--e3);
+  padding-top: var(--e4);
+  border-top: var(--borda);
+}
+@media (max-width: 30rem) {
+  .dialogo-acoes {
+    flex-direction: column-reverse;
+  }
+  .dialogo-acoes .botao {
+    width: 100%;
+  }
+}

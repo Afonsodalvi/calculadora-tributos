@@ -6,6 +6,7 @@
 //     (src/rtc, endpoint nao-assistido), which returns the CBS/IBS of each invoice.
 import { Dec } from '../core/decimal.js';
 import { atividadePorId } from './atividades.js';
+import { vencimentoDas } from './vencimento.js';
 
 const money = (v) => (v == null ? null : v.setScale(2).toString());
 const pct = (v, casas = 4) => (v == null ? null : v.setScale(casas, 'HALF_EVEN').toString());
@@ -55,7 +56,8 @@ export function calcular({ notas, empresa, simularReforma = true }, { das, engin
     const dadosMes = empresa?.[competencia] ?? {};
     const rbt12 = decimalOuNulo(dadosMes.rbt12);
     const folha12 = decimalOuNulo(dadosMes.folha12);
-    const mes = { competencia, notas: lista.map((n) => n.id), receitaTotal: money(lista.reduce((s, n) => s.add(Dec.of(n.valor)), Dec.ZERO)), pendencias: fora.map((f) => f.motivo), foraDoCalculo: fora };
+    // vencimento: day 20 of the next month, moved to the next day with bank business (Res. CGSN 140/2018, art. 40)
+    const mes = { competencia, vencimento: vencimentoDas(competencia), notas: lista.map((n) => n.id), receitaTotal: money(lista.reduce((s, n) => s.add(Dec.of(n.valor)), Dec.ZERO)), pendencias: fora.map((f) => f.motivo), foraDoCalculo: fora };
     if (rbt12 == null || folha12 === undefined) {
       mes.pendencias.push(rbt12 === undefined || folha12 === undefined ? 'Valor inválido no faturamento ou na folha: use números como 250000.00.' : 'Informe o faturamento dos 12 meses anteriores (RBT12) para calcular a alíquota.');
       meses.push(mes);
@@ -67,13 +69,20 @@ export function calcular({ notas, empresa, simularReforma = true }, { das, engin
       meses.push(mes);
       continue;
     }
-    mes.das = calcularDasDoMes(competencia, lista, rbt12, folha12, sublimiteExcedido, das, mes);
+    // null when no note of the month could be calculated (no activity, Fator "r" without payroll,
+    // month outside the tables): the month goes back without a DAS, with its pending items
+    const dasDoMes = calcularDasDoMes(competencia, lista, rbt12, folha12, sublimiteExcedido, das, mes);
+    if (!dasDoMes) { meses.push(mes); continue; }
+    mes.das = dasDoMes;
     const ehReforma = competencia >= `${ANO_REFORMA}-01`;
     if (ehReforma || simularReforma) {
       const compRtc = ehReforma ? competencia : `${ANO_REFORMA}-${competencia.slice(5)}`;
       mes.reforma = { simulacao: !ehReforma, competenciaCalculo: compRtc };
       try {
-        if (!ehReforma) mes.reforma.das = calcularDasDoMes(compRtc, lista, rbt12, folha12, sublimiteExcedido, das, { pendencias: [] });
+        if (!ehReforma) {
+          const dasReforma = calcularDasDoMes(compRtc, lista, rbt12, folha12, sublimiteExcedido, das, { pendencias: [] });
+          if (dasReforma) mes.reforma.das = dasReforma;
+        }
         mes.reforma.oficial = cbsIbsOficial(compRtc, lista, rbt12, folha12, sublimiteExcedido, das, engine);
       } catch (e) {
         mes.reforma.erro = e.message;
@@ -104,12 +113,18 @@ function receitasDaNota(n) {
   return [{ valor: Dec.of(n.valor), flags: base }];
 }
 
-/** Groups revenue by (activity, flags) and computes each group once, like the PGDAS-D. */
+/**
+ * Groups revenue by (activity, flags) and computes each group once, like the PGDAS-D.
+ * A note that ends up in no line (no activity, a group the tables refuse) is listed in
+ * `notasNaoCalculadas` and the DAS is marked `incompleto`: its total covers only the other notes.
+ * null when no note of the list could be calculated.
+ */
 function calcularDasDoMes(competencia, lista, rbt12, folha12, sublimiteExcedido, das, mes) {
   const grupos = new Map();
+  const faltando = [];
   for (const n of lista) {
     const at = atividadePorId(n.atividade);
-    if (!at) { mes.pendencias.push(`Escolha o tipo de atividade da nota ${n.numero ?? n.id}.`); continue; }
+    if (!at) { mes.pendencias.push(`Escolha o tipo de atividade da nota ${n.numero ?? n.id}.`); faltando.push(n.id); continue; }
     for (const { valor, flags } of receitasDaNota(n)) {
       const chave = JSON.stringify([at.id, flags]);
       if (!grupos.has(chave)) grupos.set(chave, { at, flags, notas: [], ids: new Set(), valor: Dec.ZERO });
@@ -125,15 +140,17 @@ function calcularDasDoMes(competencia, lista, rbt12, folha12, sublimiteExcedido,
       linhas.push({
         atividade: g.at.id, atividadeNome: g.at.nome, notas: g.notas, receita: money(g.valor), anexo: r.anexo, faixa: r.faixa,
         aliquotaNominal: pct(r.aliquotaNominal, 2), parcelaDeduzir: money(r.parcelaDeduzir), aliquotaEfetiva: pct(r.aliquotaEfetiva, 6),
-        aliquotaAplicada: pct(r.aliquotaAplicada, 6), fatorR: r.fatorR == null ? null : pct(r.fatorR.movePointRight(2), 2),
+        aliquotaAplicada: pct(r.aliquotaAplicada, 6), fatorR: r.fatorR == null ? null : r.fatorR.movePointRight(2).setScale(2, 'DOWN').toString(), // truncated: never 28.00 below the 28% line
         tetoIssAplicado: r.tetoIssAplicado, flags: g.flags,
         tributos: Object.fromEntries(Object.entries(r.tributos).map(([t, v]) => [t, { percentual: pct(v.percentual, 6), valor: money(v.valor) }])),
         excluidos: r.excluidos, total: money(r.total), avisos: r.avisos, periodo: r.periodo,
       });
     } catch (e) {
-      mes.pendencias.push(e.message);
+      if (!mes.pendencias.includes(e.message)) mes.pendencias.push(e.message);
+      for (const id of g.notas) if (!faltando.includes(id)) faltando.push(id);
     }
   }
+  if (!linhas.length && faltando.length) return null;
   const total = linhas.reduce((s, l) => s.add(Dec.of(l.total)), Dec.ZERO);
   // revenue shown as the month's faturamento: only lines that are receita bruta tributável
   const receita = linhas.filter((l) => l.anexo != null).reduce((s, l) => s.add(Dec.of(l.receita)), Dec.ZERO);
@@ -143,6 +160,8 @@ function calcularDasDoMes(competencia, lista, rbt12, folha12, sublimiteExcedido,
   return {
     linhas, total: money(total), receita: money(receita), naoTributavel: money(naoTributavel), porTributo: Object.fromEntries(Object.entries(porTributo).map(([k, v]) => [k, money(Dec.of(v))])),
     aliquotaMedia: receita.isZero() ? null : pct(total.div(receita, 8).movePointRight(2), 2),
+    incompleto: faltando.length > 0,
+    notasNaoCalculadas: faltando,
   };
 }
 

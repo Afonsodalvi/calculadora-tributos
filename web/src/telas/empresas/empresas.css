@@ -1,0 +1,126 @@
+/* Tela "Empresas": company list and the "Seus dados" panel. */
+
+.empresa-nome {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--e1) var(--e2);
+  font-weight: var(--peso-medio);
+}
+.selo-em-uso {
+  display: inline-flex;
+  align-items: center;
+  padding: 0 var(--e2);
+  border: 1px solid var(--verde);
+  color: var(--verde);
+  font-size: var(--fs-1);
+  font-weight: var(--peso-forte);
+  line-height: 1.6;
+}
+.empresas-tabela tr.empresa-em-uso td:first-child {
+  box-shadow: inset 3px 0 0 var(--verde);
+}
+.empresa-acoes {
+  display: flex;
+  flex-wrap: nowrap;
+  justify-content: flex-end;
+  gap: var(--e1) var(--e2);
+}
+.empresas-tabela td .numero {
+  white-space: nowrap;
+}
+.empresa-apagar {
+  color: var(--carimbo);
+}
+
+/* table mode too narrow for the three action buttons in one line (container up to ~52rem): they
+   wrap instead of pushing "Apagar" into a hidden horizontal scroll */
+@container (max-width: 52rem) {
+  .empresa-acoes {
+    flex-wrap: wrap;
+  }
+}
+@container (max-width: 700px) {
+  .empresa-acoes {
+    flex-wrap: wrap;
+    justify-content: flex-start;
+  }
+  .empresas-tabela tr.empresa-em-uso td:first-child {
+    box-shadow: none;
+  }
+}
+
+/* Seus dados */
+.seus-dados {
+  display: flex;
+  flex-direction: column;
+  gap: var(--e4);
+  padding-top: var(--e5);
+  border-top: var(--borda);
+}
+.seus-dados-intro {
+  color: var(--tinta-2);
+}
+.seus-dados-caminho {
+  font-size: var(--fs-2);
+  overflow-wrap: anywhere;
+  word-break: break-all;
+}
+.seus-dados-acoes {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr));
+  gap: var(--e4);
+}
+.seus-dados-cartao {
+  display: flex;
+  flex-direction: column;
+  gap: var(--e3);
+  padding: var(--e4);
+  background: var(--folha);
+  border: var(--borda);
+}
+.seus-dados-cartao p {
+  font-size: var(--fs-2);
+  color: var(--tinta-2);
+}
+.seus-dados-cartao .linha-acoes {
+  margin-top: auto;
+}
+.seus-dados-perigo {
+  border-color: var(--erro-borda);
+  border-top-width: 3px;
+}
+.seus-dados-antes {
+  padding: var(--e3) var(--e4);
+  background: var(--folha-2);
+  border: var(--borda);
+}
+.seus-dados-previa {
+  display: flex;
+  flex-direction: column;
+  gap: var(--e3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.seus-dados-previa li {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: var(--e2) var(--e3);
+  border-left: 3px solid var(--linha);
+}
+.seus-dados-previa-nome {
+  font-weight: var(--peso-forte);
+}
+.seus-dados-substitui {
+  color: var(--alerta-tinta);
+  font-size: var(--fs-2);
+  font-weight: var(--peso-medio);
+}
+
+@media print {
+  .seus-dados-acoes {
+    display: none;
+  }
+}

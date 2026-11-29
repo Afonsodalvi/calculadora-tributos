@@ -1,0 +1,71 @@
+<NFSe versao="1.01" xmlns="http://www.sped.fazenda.gov.br/nfse">
+  <infNFSe Id="NFS35503082299999999000199000000000012345678901234567">
+    <xLocEmi>São Paulo</xLocEmi>
+    <xLocPrestacao>Rio de Janeiro</xLocPrestacao>
+    <nNFSe>1234567890123</nNFSe>
+    <cLocIncid>3304557</cLocIncid>
+    <xLocIncid>Rio de Janeiro</xLocIncid>
+    <xTribNac>Elaboração de programas de computadores, inclusive de jogos eletrônicos, independentemente da arquitetura construtiva da máquina em que o programa será executado, incluindo tablets, smartphones e congêneres.</xTribNac>
+    <ambGer>1</ambGer>
+    <cStat>103</cStat>
+    <dhProc>2026-09-30T23:59:58-03:00</dhProc>
+    <emit>
+      <CNPJ>99999999000199</CNPJ>
+      <IM>123456789012345</IM>
+      <xNome>EMPRESA FICTÍCIA DE TESTES DE RENDERIZAÇÃO COM NOME EMPRESARIAL BEM LONGO PARA TRUNCAR LTDA</xNome>
+      <fone>11987654321</fone>
+      <email>contato-financeiro@empresa-ficticia-de-testes.example.com.br</email>
+      <enderNac>
+        <xLgr>AVENIDA DAS FLORES AMARELAS E AZUIS</xLgr>
+        <nro>1234</nro>
+        <xCpl>CONJUNTO 56 BLOCO B</xCpl>
+        <xBairro>JARDIM DAS ACÁCIAS</xBairro>
+        <cMun>3550308</cMun>
+        <UF>SP</UF>
+        <CEP>01310100</CEP>
+      </enderNac>
+    </emit>
+    <valores>
+      <vCalcDR>100.00</vCalcDR>
+      <tpBM>2</tpBM>
+      <vCalcBM>250.50</vCalcBM>
+      <vBC>12345.67</vBC>
+      <pAliqAplic>2.50</pAliqAplic>
+      <vISSQN>308.64</vISSQN>
+      <vTotalRet>1234.56</vTotalRet>
+      <vLiq>11111.11</vLiq>
+    </valores>
+    <IBSCBS>
+      <cLocalidadeIncid>3304557</cLocalidadeIncid>
+      <xLocalidadeIncid>Rio de Janeiro</xLocalidadeIncid>
+      <valores>
+        <vBC>12000.00</vBC>
+        <vCalcReeRepRes>10.00</vCalcReeRepRes>
+        <uf><pIBSUF>0.10</pIBSUF><pRedAliqUF>60.00</pRedAliqUF><pAliqEfetUF>0.04</pAliqEfetUF></uf>
+        <mun><pIBSMun>0.00</pIBSMun><pRedAliqMun>60.00</pRedAliqMun><pAliqEfetMun>0.00</pAliqEfetMun></mun>
+        <fed><pCBS>0.90</pCBS><pRedAliqCBS>60.00</pRedAliqCBS><pAliqEfetCBS>0.36</pAliqEfetCBS></fed>
+      </valores>
+      <totCIBS>
+        <vTotNF>11154.31</vTotNF>
+        <gIBS><vIBSTot>4.80</vIBSTot><gIBSUFTot><vIBSUF>4.80</vIBSUF></gIBSUFTot><gIBSMunTot><vIBSMun>0.00</vIBSMun></gIBSMunTot></gIBS>
+        <gCBS><vCBS>43.20</vCBS></gCBS>
+      </totCIBS>
+    </IBSCBS>
+    <DPS versao="1.01">
+      <infDPS Id="DPS355030829999999900019900001000000000012345">
+        <tpAmb>2</tpAmb>
+        <dhEmi>2026-09-30T10:11:12-03:00</dhEmi>
+        <serie>00001</serie>
+        <nDPS>123456789012345</nDPS>
+        <dCompet>2026-09-30</dCompet>
+        <tpEmit>3</tpEmit>
+        <cLocEmi>3550308</cLocEmi>
+        <subst><chSubstda>35503082299999999000199000000000011111111111111111</chSubstda></subst>
+        <prest>
+          <CNPJ>99999999000199</CNPJ>
+          <regTrib><opSimpNac>3</opSimpNac><regApTribSN>2</regApTribSN><regEspTrib>6</regEspTrib></regTrib>
+        </prest>
+        <toma>
+          <CPF>12345678909</CPF>
+          <IM>987654</IM>
+  

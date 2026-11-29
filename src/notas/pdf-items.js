@@ -4,6 +4,7 @@
 // pdf.js + parseDanfse in a worker thread with a time and heap limit, so the API never blocks.
 import { createInflate, constants } from 'node:zlib';
 import { Worker, isMainThread, parentPort, workerData } from 'node:worker_threads';
+import { ErroNota, MSG_PDF_PROTEGIDO } from './erros.js';
 
 export const LIMITE_DESCOMPACTADO = 32 * 1024 * 1024; // a DANFSe inflates to well under 1 MB
 const MAX_FLUXOS = 2000; // compressed streams (a DANFSe has a few dozen)
@@ -11,9 +12,10 @@ const MAX_ITENS = 50_000; // text items on the page (a DANFSe has a few hundred)
 const PEDACO = 16 * 1024;
 export const TEMPO_PDF = 10_000;
 
-const GRANDE = 'PDF grande demais para um DANFSe: o conteúdo descompactado passa de 32 MB.';
+const GRANDE = 'PDF grande demais para um DANFSe: o conteúdo descompactado passa de 32 MB. Confira se o arquivo é o DANFSe da nota, ou envie o XML da nota.';
 const PESADO = 'PDF pesado demais para ser lido como DANFSe: envie o XML da nota.';
-const NAO_SUPORTADO = 'PDF com compactação ou proteção que esta calculadora não lê (um DANFSe não usa): envie o XML da nota.';
+const NAO_SUPORTADO = 'Este PDF usa uma compactação que esta calculadora não lê (um DANFSe não usa). Baixe o DANFSe de novo no portal da NFS-e e envie outra vez, ou envie o XML da nota.';
+const ILEGIVEL = 'Não foi possível ler este PDF. Tente enviar de novo; se continuar, envie o XML da nota.';
 
 // Names pdf.js honours whose output this guard does not decode (LZW, RunLength, Brotli, encryption):
 // a DANFSe uses none of them, so they are refused. ASCII85/ASCIIHex (older generators put them before
@@ -24,9 +26,12 @@ const hex = (c) => [...c.charCodeAt(0).toString(16).padStart(2, '0')].map((d) =>
 const FIM = '(?![^\\x00\\t\\n\\f\\r ()<>\\[\\]{}/%])'; // a name ends at whitespace or a delimiter
 const nomes = (lista) => new RegExp(`/(?:${lista.map((n) => [...n].map((c) => `(?:${c}|#${hex(c)})`).join('')).join('|')})${FIM}`, 'g');
 const PROIBIDOS = nomes(['LZWDecode', 'LZW', 'RunLengthDecode', 'RL', 'BrotliDecode', 'Encrypt']);
+const CIFRADO = nomes(['Encrypt']);
 const TEXTUAIS = nomes(['ASCII85Decode', 'A85', 'ASCIIHexDecode', 'AHx']);
 const NOME_FILTRO = nomes(['Filter', 'F']);
 const tem = (re, t) => { re.lastIndex = 0; return re.test(t); };
+/** The refusal for a text holding a refused name: encryption (password) or an unsupported filter. */
+const recusa = (t) => new ErroNota(tem(CIFRADO, t) ? MSG_PDF_PROTEGIDO : NAO_SUPORTADO);
 
 const ESPACO = /[\x00\t\n\f\r ]/;
 const DELIM = /[\x00\t\n\f\r ()<>[\]{}/%]/;
@@ -117,7 +122,7 @@ function ahx(d, max) {
 export async function verificarPdf(bytes) {
   const buf = Buffer.from(bytes.buffer, bytes.byteOffset, bytes.byteLength);
   const texto = buf.toString('latin1');
-  if (tem(PROIBIDOS, texto)) throw new Error(NAO_SUPORTADO);
+  if (tem(PROIBIDOS, texto)) throw recusa(texto);
   const indireto = filtroIndireto(texto);
   const orc = { restante: LIMITE_DESCOMPACTADO, fluxos: 0, indireto, textual: indireto || tem(TEXTUAIS, texto) };
   let fimLinha = -1; // end of the line found by the last scan: several keywords on one line share it (linear)
@@ -134,9 +139,9 @@ export async function verificarPdf(bytes) {
 }
 
 async function decodificar(dados, orc, nivel) {
-  if (nivel > 16) throw new Error(NAO_SUPORTADO);
+  if (nivel > 16) throw new ErroNota(NAO_SUPORTADO);
   if (cabecalhoZlib(dados)) {
-    if (++orc.fluxos > MAX_FLUXOS) throw new Error('PDF com objetos compactados demais para um DANFSe.');
+    if (++orc.fluxos > MAX_FLUXOS) throw new ErroNota('PDF com objetos compactados demais para um DANFSe. Confira se o arquivo é o DANFSe da nota, ou envie o XML da nota.');
     await decodificar(await inflar(dados, orc), orc, nivel + 1);
   }
   if (!orc.textual) return;
@@ -144,7 +149,7 @@ async function decodificar(dados, orc, nivel) {
     if (!cabecalhoZlib(dec(dados, 2))) continue; // only a zlib stream underneath can grow
     const saida = dec(dados, orc.restante + 1);
     orc.restante -= saida.length;
-    if (orc.restante < 0) throw new Error(GRANDE);
+    if (orc.restante < 0) throw new ErroNota(GRANDE);
     await decodificar(saida, orc, nivel + 1);
   }
 }
@@ -159,14 +164,14 @@ function inflar(dados, orc) {
       z.removeAllListeners();
       z.on('error', () => {});
       z.destroy();
-      if (erro) reject(new Error(erro)); else resolve(Buffer.concat(partes));
+      if (erro) reject(erro instanceof Error ? erro : new ErroNota(erro)); else resolve(Buffer.concat(partes));
     };
     z.on('data', (c) => {
       orc.restante -= c.length;
       if (orc.restante < 0) return parar(GRANDE);
       if (orc.indireto) {
         const t = cauda + c.toString('latin1');
-        if (tem(PROIBIDOS, t)) return parar(NAO_SUPORTADO); // e.g. /Filter 9 0 R with 9 = /LZWDecode in an object stream
+        if (tem(PROIBIDOS, t)) return parar(recusa(t)); // e.g. /Filter 9 0 R with 9 = /LZWDecode in an object stream
         cauda = t.slice(-32);
       }
       guardar ??= cabecalhoZlib(c); // only a nested zlib stream needs the bytes
@@ -187,7 +192,7 @@ export async function pdfToItems(pdfjs, bytes) {
     const page = await doc.getPage(1);
     const { height } = page.getViewport({ scale: 1 });
     const tc = await page.getTextContent();
-    if (tc.items.length > MAX_ITENS) throw new Error('PDF com texto demais para um DANFSe.');
+    if (tc.items.length > MAX_ITENS) throw new ErroNota('PDF com texto demais para um DANFSe. Confira se o arquivo é o DANFSe da nota, ou envie o XML da nota.');
     return tc.items.map((it) => ({ x: it.transform[4], y: height - it.transform[5], str: it.str }));
   } finally {
     await task.destroy();
@@ -205,7 +210,7 @@ const porCliente = new Map();
 export const MAX_FILA_PDF = 8;
 export const MAX_FILA_PDF_CLIENTE = 2;
 
-export class FilaPdfCheia extends Error {}
+export class FilaPdfCheia extends ErroNota {}
 
 /**
  * Reads a DANFSe PDF (pdfToItems + parseDanfse) in a worker; rejects after `tempo` ms.
@@ -224,7 +229,7 @@ export function lerDanfseIsolado(bytes, { tempo = TEMPO_PDF, desistiu = () => fa
     const n = porCliente.get(cliente) - 1;
     if (n) porCliente.set(cliente, n); else porCliente.delete(cliente);
   };
-  const job = fila.then(() => (desistiu() ? Promise.reject(new Error('Envio cancelado.')) : rodar(bytes, tempo))).finally(sair);
+  const job = fila.then(() => (desistiu() ? Promise.reject(new ErroNota('Envio cancelado.')) : rodar(bytes, tempo))).finally(sair);
   fila = job.catch(() => {});
   return job;
 }
@@ -238,13 +243,21 @@ function rodar(bytes, tempo) {
       w.off('message', mensagem).off('error', falha).off('exit', saiu);
       if (erro) reject(erro); else resolve(nf);
     };
-    const relogio = setTimeout(() => { descartar(); fim(new Error(`O PDF demorou demais para ser lido (mais de ${Math.ceil(tempo / 1000)} s): envie o XML da nota.`)); }, tempo);
-    const mensagem = (m) => fim(m.erro ? new Error(m.erro) : null, m.nf);
-    const falha = (e) => { descartar(); fim(new Error(e?.code === 'ERR_WORKER_OUT_OF_MEMORY' ? PESADO : 'Não foi possível ler o PDF.')); };
-    const saiu = () => { if (trabalhador === w) trabalhador = null; fim(new Error('Não foi possível ler o PDF.')); };
+    const relogio = setTimeout(() => { descartar(); fim(new ErroNota(`O PDF demorou demais para ser lido (mais de ${Math.ceil(tempo / 1000)} s): envie o XML da nota.`)); }, tempo);
+    const mensagem = (m) => fim(m.erro ? erroDoTrabalhador(m) : null, m.nf);
+    const falha = (e) => { descartar(); fim(new ErroNota(e?.code === 'ERR_WORKER_OUT_OF_MEMORY' ? PESADO : ILEGIVEL)); };
+    const saiu = () => { if (trabalhador === w) trabalhador = null; fim(new ErroNota(ILEGIVEL)); };
     w.on('message', mensagem).on('error', falha).on('exit', saiu);
     w.postMessage(bytes);
   });
+}
+
+/** The worker's error back on this thread: a user message stays one; a technical one keeps its name (pdf.js class). */
+function erroDoTrabalhador(m) {
+  if (m.doUsuario) return new ErroNota(m.erro);
+  const e = new Error(m.erro);
+  e.name = m.nome ?? 'Error';
+  return e;
 }
 
 function criarTrabalhador() {
@@ -262,7 +275,7 @@ if (!isMainThread && workerData?.lerDanfse) {
     try {
       parentPort.postMessage({ nf: parseDanfse(await pdfToItems(pdfjs, bytes)) });
     } catch (e) {
-      parentPort.postMessage({ erro: e?.message ?? String(e) });
+      parentPort.postMessage({ erro: e?.message ?? String(e), nome: e?.name ?? null, doUsuario: e instanceof ErroNota });
     }
   });
 }

@@ -1,0 +1,178 @@
+/*
+ * Design tokens of the calculator. The look borrows from Brazilian fiscal documents (DANFSe,
+ * DANFE, the DAS payment slip): thin ruled boxes with a small label in the top-left corner,
+ * green-black ink on cool paper, tabular figures for money. Use the tokens, never raw colors.
+ *
+ * Contrast (WCAG): every text pair here is >= 4.5:1; --linha-forte (form control borders) is
+ * >= 3:1 against --papel and --folha; --linha is decorative (rules between boxes, table rows).
+ */
+:root {
+  color-scheme: light;
+
+  /* paper and ink */
+  --papel: #f6f7f4;          /* page background (cool paper) */
+  --folha: #ffffff;          /* raised surface: boxes, tables, dialogs */
+  --folha-2: #eef1ed;        /* subtle fill: table header, hover row, read-only field */
+  --tinta: #17211f;          /* main text (green-black ink) */
+  --tinta-2: #4b5753;        /* secondary text: hints, labels inside boxes (7:1 on papel) */
+  --linha: #c9d1cc;          /* rules and dividers (decorative) */
+  --linha-forte: #7a8782;    /* borders of inputs and buttons (>= 3:1) */
+
+  /* actions and totals */
+  --verde: #0b6e4f;          /* verde-fiscal: primary action, totals, links */
+  --verde-escuro: #08563d;   /* hover / pressed */
+  --verde-claro: #e4f0ea;    /* selected background, success background */
+  --sobre-verde: #ffffff;    /* text on --verde */
+
+  /* stamps and states */
+  --carimbo: #b3261e;        /* excluded, cancelled, destructive (use sparingly) */
+  --carimbo-claro: #fbeae8;
+  --sobre-carimbo: #ffffff;
+  --alerta-tinta: #7a4e00;   /* pending items */
+  --alerta-fundo: #fff4d6;
+  --alerta-borda: #d9a42b;
+  --info-tinta: #1f4e79;
+  --info-fundo: #eaf2fa;
+  --info-borda: #7fa7cf;
+  --sucesso-tinta: #0b5c42;
+  --sucesso-fundo: #e4f0ea;
+  --sucesso-borda: #6fae93;
+  --erro-tinta: #9c1f18;
+  --erro-fundo: #fbeae8;
+  --erro-borda: #d77a73;
+
+  --foco: #1f4e79;           /* focus ring (distinct from the green buttons it surrounds) */
+  --sombra-dialogo: 0 18px 48px rgb(23 33 31 / 0.28);
+  --veu: rgb(23 33 31 / 0.45); /* backdrop behind dialogs */
+
+  /* division by tribute (validated categorical palette, fixed order; see ui/GuiaDoMes.tsx) */
+  --serie-1: #2a78d6;
+  --serie-2: #eb6834;
+  --serie-3: #1baf7a;
+  --serie-4: #eda100;
+  --serie-5: #e87ba4;
+  --serie-6: #008300;
+  --serie-7: #6250d6;
+  --serie-8: #e34948;
+
+  /* type: one family (Atkinson Hyperlegible Next, bundled) */
+  --fonte: 'Atkinson Hyperlegible Next Variable', 'Atkinson Hyperlegible Next', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --fonte-codigo: ui-monospace, 'SF Mono', Menlo, Consolas, monospace; /* access keys, codes, JSON only */
+  --fs-1: 0.8125rem;   /* 13px: labels inside boxes, table captions */
+  --fs-2: 0.9375rem;   /* 15px: secondary text, hints */
+  --fs-3: 1.0625rem;   /* 17px: body */
+  --fs-4: 1.3125rem;   /* 21px: section titles (h3) */
+  --fs-5: 1.625rem;    /* 26px: screen sections (h2) */
+  --fs-6: 2.0625rem;   /* 33px: screen title (h1) */
+  --fs-guia: clamp(2.125rem, 1.4rem + 3vw, 3.25rem); /* the amount on the month guide */
+  --peso-normal: 400;
+  --peso-medio: 560;
+  --peso-forte: 700;
+  --peso-total: 780;
+  --entrelinha: 1.5;
+
+  /* space (4px grid) */
+  --e1: 0.25rem;
+  --e2: 0.5rem;
+  --e3: 0.75rem;
+  --e4: 1rem;
+  --e5: 1.5rem;
+  --e6: 2rem;
+  --e7: 3rem;
+  --e8: 4rem;
+
+  /* shape: fiscal boxes are square; controls barely rounded; only dialogs soften */
+  --raio-caixa: 0;
+  --raio-controle: 4px;
+  --raio-dialogo: 8px;
+  --borda: 1px solid var(--linha);
+  --borda-forte: 1px solid var(--linha-forte);
+
+  --largura-conteudo: 70rem; /* 1120px */
+  --largura-texto: 42rem;    /* comfortable reading measure */
+  --duracao: 220ms;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme='light']) {
+    color-scheme: dark;
+    --papel: #0f1513;
+    --folha: #161e1b;
+    --folha-2: #1d2724;
+    --tinta: #e3eae6;
+    --tinta-2: #a9b6b0;
+    --linha: #2e3a35;
+    --linha-forte: #6b7a74;
+    --verde: #5cc49a;
+    --verde-escuro: #7dd3af;
+    --verde-claro: #173a2d;
+    --sobre-verde: #0f1513;
+    --carimbo: #ff8a80;
+    --carimbo-claro: #3a1715;
+    --sobre-carimbo: #0f1513;
+    --alerta-tinta: #f5c66b;
+    --alerta-fundo: #33270a;
+    --alerta-borda: #8a6a1f;
+    --info-tinta: #9cc7f0;
+    --info-fundo: #12263a;
+    --info-borda: #3f6b95;
+    --sucesso-tinta: #8fdcb8;
+    --sucesso-fundo: #143326;
+    --sucesso-borda: #3f8a69;
+    --erro-tinta: #ffb4ab;
+    --erro-fundo: #3a1715;
+    --erro-borda: #a4504a;
+    --foco: #9cc7f0;
+    --sombra-dialogo: 0 18px 48px rgb(0 0 0 / 0.6);
+    --veu: rgb(0 0 0 / 0.6);
+    --serie-1: #3987e5;
+    --serie-2: #d95926;
+    --serie-3: #199e70;
+    --serie-4: #c98500;
+    --serie-5: #d55181;
+    --serie-6: #0ca30c;
+    --serie-7: #9085e9;
+    --serie-8: #e66767;
+  }
+}
+
+:root[data-theme='dark'] {
+  color-scheme: dark;
+  --papel: #0f1513;
+  --folha: #161e1b;
+  --folha-2: #1d2724;
+  --tinta: #e3eae6;
+  --tinta-2: #a9b6b0;
+  --linha: #2e3a35;
+  --linha-forte: #6b7a74;
+  --verde: #5cc49a;
+  --verde-escuro: #7dd3af;
+  --verde-claro: #173a2d;
+  --sobre-verde: #0f1513;
+  --carimbo: #ff8a80;
+  --carimbo-claro: #3a1715;
+  --sobre-carimbo: #0f1513;
+  --alerta-tinta: #f5c66b;
+  --alerta-fundo: #33270a;
+  --alerta-borda: #8a6a1f;
+  --info-tinta: #9cc7f0;
+  --info-fundo: #12263a;
+  --info-borda: #3f6b95;
+  --sucesso-tinta: #8fdcb8;
+  --sucesso-fundo: #143326;
+  --sucesso-borda: #3f8a69;
+  --erro-tinta: #ffb4ab;
+  --erro-fundo: #3a1715;
+  --erro-borda: #a4504a;
+  --foco: #9cc7f0;
+  --sombra-dialogo: 0 18px 48px rgb(0 0 0 / 0.6);
+  --veu: rgb(0 0 0 / 0.6);
+  --serie-1: #3987e5;
+  --serie-2: #d95926;
+  --serie-3: #199e70;
+  --serie-4: #c98500;
+  --serie-5: #d55181;
+  --serie-6: #0ca30c;
+  --serie-7: #9085e9;
+  --serie-8: #e66767;
+}

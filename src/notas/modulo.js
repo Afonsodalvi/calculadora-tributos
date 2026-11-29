@@ -4,10 +4,14 @@
 import { normalizarNota, lerEventoCancelamento } from './notas.js';
 import { lerDanfseIsolado, FilaPdfCheia } from './pdf-items.js';
 import { detectXmlKind, parseNfeXml, parseNfseXml } from './xml-nf.js';
+import { ErroNota, mensagemDoErro } from './erros.js';
 
 const LIMITE_ARQUIVO = 2 * 1024 * 1024; // a DANFSe has ~85 KB and fiscal XML at most LIMITE_XML (1 MB)
 
-/** → { nota } or { evento: { tipo: 'cancelamento', chave, descricao } }; throws with a user message. */
+/**
+ * → { nota } or { evento: { tipo: 'cancelamento', chave, descricao } }. Throws ErroNota with a user message,
+ * or a technical error (pdf.js, a parser bug) that POST /api/notas translates with mensagemDoErro.
+ */
 export async function lerArquivo(bytes, nome, { desistiu, cliente } = {}) {
   const head = bytes.subarray(0, 8).toString('latin1');
   if (head.startsWith('%PDF')) {
@@ -27,16 +31,16 @@ export async function lerArquivo(bytes, nome, { desistiu, cliente } = {}) {
     }
     const evento = lerEventoCancelamento(text);
     if (evento) return { evento };
-    throw new Error('XML não reconhecido: envie o XML de uma NFS-e (padrão nacional) ou de uma NF-e/NFC-e, ou o evento de cancelamento de uma delas.');
+    throw new ErroNota('XML não reconhecido: envie o XML de uma NFS-e (padrão nacional) ou de uma NF-e/NFC-e, ou o evento de cancelamento de uma delas.');
   }
-  if (/^\xFF\xD8|^\x89PNG/.test(head)) throw new Error('Imagens não são lidas. Envie o PDF (DANFSe) ou o XML da nota, ou digite o valor manualmente.');
-  throw new Error('Formato não reconhecido. Envie o PDF (DANFSe) ou o XML da nota.');
+  if (/^\xFF\xD8|^\x89PNG/.test(head)) throw new ErroNota('Imagens não são lidas. Envie o PDF (DANFSe) ou o XML da nota, ou digite o valor manualmente.');
+  throw new ErroNota('Formato não reconhecido. Envie o PDF (DANFSe) ou o XML da nota.');
 }
 
 /** Normalized invoice only (a cancellation event is an error here). */
 export async function lerNota(bytes, nome) {
   const r = await lerArquivo(bytes, nome);
-  if (!r.nota) throw new Error('O arquivo é um evento de cancelamento, não uma nota.');
+  if (!r.nota) throw new ErroNota('O arquivo é um evento de cancelamento, não uma nota.');
   return r.nota;
 }
 
@@ -57,7 +61,10 @@ export function moduloNotas() {
           return { status: 200, body: await lerArquivo(bytes, nome, { desistiu: () => Boolean(ctx.req.socket?.destroyed), cliente: ctx.cliente }) };
         } catch (e) {
           if (e instanceof FilaPdfCheia) return { status: 429, body: { erro: e.message, arquivo: nome }, headers: { 'retry-after': '10' } };
-          return { status: 422, body: { erro: e.message, arquivo: nome } };
+          // user messages as written; technical ones (pdf.js in English, a parser bug) in plain Portuguese,
+          // with the original text in detalheTecnico for a bug report
+          const { erro, detalheTecnico } = mensagemDoErro(e);
+          return { status: 422, body: { erro, arquivo: nome, ...(detalheTecnico ? { detalheTecnico } : {}) } };
         }
       });
     },

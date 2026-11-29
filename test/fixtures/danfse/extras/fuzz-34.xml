@@ -1,0 +1,141 @@
+<NFSe versao="1.01" xmlns="http://www.sped.fazenda.gov.br/nfse">
+  <infNFSe Id="NFS35503082299999999000199000000000012345678901234567">
+    <xLocEmi>São Paulo</xLocEmi>
+    <xLocPrestacao>0.005</xLocPrestacao>
+    <nNFSe>1234567890123</nNFSe>
+    <cLocIncid>3304557</cLocIncid>
+    <xLocIncid>Rio de Janeiro</xLocIncid>
+    <xTribNac>Elaboração de programas de computadores, inclusive de jogos eletrônicos, independentemente da arquitetura construtiva da máquina em que o programa será executado, incluindo tablets, smartphones e congêneres.</xTribNac>
+    <ambGer></ambGer>
+    <cStat>103</cStat>
+    <dhProc>2026-09-30T23:59:58-03:00</dhProc>
+    <emit>
+      <CNPJ>99999999000199</CNPJ>
+      <IM>123456789012345</IM>
+      <xNome>EMPRESA FICTÍCIA DE TESTES DE RENDERIZAÇÃO COM NOME EMPRESARIAL BEM LONGO PARA TRUNCAR LTDA</xNome>
+      <fone>11987654321</fone>
+      <email>contato-financeiro@empresa-ficticia-de-testes.example.com.br</email>
+      <enderNac>
+        <xLgr>AVENIDA DAS FLORES AMARELAS E AZUIS</xLgr>
+        <nro>1234</nro>
+        <xCpl>CONJUNTO 56 BLOCO B</xCpl>
+        <xBairro>JARDIM DAS ACÁCIAS</xBairro>
+        <cMun>3550308</cMun>
+        <UF>SP</UF>
+        <CEP>01310100</CEP>
+      </enderNac>
+    </emit>
+    <valores>
+      <vCalcDR>100.00</vCalcDR>
+      <tpBM>2</tpBM>
+      <vCalcBM>250.50</vCalcBM>
+      <vBC>12345.67</vBC>
+      <pAliqAplic>2.50</pAliqAplic>
+      <vISSQN>308.64</vISSQN>
+      <vTotalRet>1234.56</vTotalRet>
+      <vLiq>11111.11</vLiq>
+    </valores>
+    <IBSCBS>
+      <cLocalidadeIncid>3304557</cLocalidadeIncid>
+      <xLocalidadeIncid>Rio de Janeiro</xLocalidadeIncid>
+      <valores>
+        <vBC>12000.00</vBC>
+        <vCalcReeRepRes>10.00</vCalcReeRepRes>
+        <uf><pIBSUF>0.10</pIBSUF><pRedAliqUF>60.00</pRedAliqUF><pAliqEfetUF>0.04</pAliqEfetUF></uf>
+        <mun><pIBSMun>0.00</pIBSMun><pRedAliqMun>60.00</pRedAliqMun><pAliqEfetMun>0.00</pAliqEfetMun></mun>
+        <fed><pCBS>0.90</pCBS><pRedAliqCBS>60.00</pRedAliqCBS><pAliqEfetCBS>0.36</pAliqEfetCBS></fed>
+      </valores>
+      <totCIBS>
+        <vTotNF>11154.31</vTotNF>
+        <gIBS><vIBSTot>4.80</vIBSTot><gIBSUFTot><vIBSUF>4.80</vIBSUF></gIBSUFTot><gIBSMunTot><vIBSMun>0.00</vIBSMun></gIBSMunTot></gIBS>
+        <gCBS><vCBS>43.20</vCBS></gCBS>
+      </totCIBS>
+    </IBSCBS>
+    <DPS versao="1.01">
+      <infDPS Id="DPS355030829999999900019900001000000000012345">
+        <tpAmb>2</tpAmb>
+        <dhEmi>2026-09-30T10:11:12-03:00</dhEmi>
+        <serie>00001</serie>
+        <nDPS>123456789012345</nDPS>
+        <dCompet>2026-09-30</dCompet>
+        <tpEmit>3</tpEmit>
+        <cLocEmi>3550308</cLocEmi>
+        <subst><chSubstda>35503082299999999000199000000000011111111111111111</chSubstda></subst>
+        <prest>
+          <CNPJ>99999999000199</CNPJ>
+          <regTrib><opSimpNac>3</opSimpNac><regApTribSN>2</regApTribSN><regEspTrib>6</regEspTrib></regTrib>
+        </prest>
+        <toma>
+          <CPF>12345678909</CPF>
+          <IM>987654</IM>
+          <xNome>FULANO DE TAL DA SILVA</xNome>
+          <fone>2133334444</fone>
+          <email>fulano@example.com</email>
+          <end>
+            <endNac><cMun>3304557</cMun><CEP>20040002</CEP></endNac>
+            <xLgr>RUA PRIMEIRO DE MARÇO</xLgr><nro>S/N</nro><xBairro>CENTRO</xBairro>
+          </end>
+        </toma>
+        <interm>
+          <NIF>ABC123456789</NIF>
+          <xNome>INTERMEDIARY FOREIGN CORP</xNome>
+          <end>
+            <endExt><cPais>US</cPais><cEndPost>10001</cEndPost><xCidade>New York</xCidade><xEstProvReg>NY</xEstProvReg></endExt>
+            <xLgr>5TH AVENUE</xLgr><nro>500</nro><xBairro>MIDTOWN</xBairro>
+          </end>
+        </interm>
+        <serv>
+          <locPrest><cLocPrestacao>3304557</cLocPrestacao></locPrest>
+          <cServ>
+            <cTribNac>010101</cTribNac>
+            <cTribMun>001</cTribMun>
+            <xDescServ>Desenvolvimento de sistema sob encomenda, contemplando levantamento de requisitos, modelagem de dados, implementação de módulos de cadastro, relatórios gerenciais e integrações com serviços externos. Inclui testes automatizados, documentação técnica completa, treinamento presencial da equipe do cliente com carga horária de 40 horas e suporte pós-implantação por 90 dias corridos a contar do aceite formal. Valor referente à parcela 3 de 6 do contrato nº 2026/0042, conforme cronograma físico-financeiro anexo ao contrato e aditivos posteriores firmados entre as partes.</xDescServ>
+            <cNBS>115013000</cNBS>
+          </cServ>
+          <obra><cObra>OBRA-0001</cObra><inscImobFisc>IMOB-777</inscImobFisc></obra>
+          <atvEvento><idAtvEvt>EVT-42</idAtvEvt></atvEvento>
+          <infoCompl>
+            <idDocTec>ART-1234</idDocTec>
+            <docRef>REF-XYZ</docRef>
+            <xPed>PED-555</xPed>
+            <gItemPed><xItemPed>1</xItemPed></gItemPed>
+            <gItemPed><xItemPed>2</xItemPed></gItemPed>
+            <xInfComp>Informação complementar de teste & caractere especial: pagamento via boleto bancário com vencimento em 15/10/2026. Multa de 2% e juros de 1% a.m. após o vencimento. Retenções na fonte conforme legislação vigente.</xInfComp>
+            <xOutInf>Informação de uso da administração tributária municipal.</xOutInf>
+          </infoCompl>
+        </serv>
+        <valores>
+          <vServPrest><vServ>12345.67</vServ></vServPrest>
+          <vDescCondIncond><vDescIncond>0.00</vDescIncond><vDescCond>50.00</vDescCond></vDescCondIncond>
+          <vDedRed><vDR>100.00</vDR></vDedRed>
+          <trib>
+            <tribMun>
+              <tribISSQN>1</tribISSQN>
+              <tpRetISSQN>2</tpRetISSQN>
+              <exigSusp><tpSusp>1</tpSusp><nProcesso>0001234-56.2026.8.19.0001</nProcesso></exigSusp>
+              <BM><nBM>12345678901234</nBM><vRedBCBM>250.50</vRedBCBM></BM>
+            </tribMun>
+            <tribFed>
+              <piscofins><CST>01</CST><vBCPisCofins>12345.67</vBCPisCofins><pAliqPis>0.65</pAliqPis><pAliqCofins>3.00</pAliqCofins><vPis>80.25</vPis><vCofins>370.37</vCofins><tpRetPisCofins>1</tpRetPisCofins></piscofins>
+              <vRetCP>0.00</vRetCP>
+              <vRetIRRF>185.19</vRetIRRF>
+              <vRetCSLL>123.46</vRetCSLL>
+            </tribFed>
+            <totTrib><vTotTrib><vTotTribFed>1500.10</vTotTribFed><vTotTribEst>0.00</vTotTribEst><vTotTribMun>308.64</vTotTribMun></vTotTrib></totTrib>
+          </trib>
+        </valores>
+        <IBSCBS>
+          <finNFSe>1</finNFSe>
+          <cIndOp>030101</cIndOp>
+          <dest>
+            <CNPJ>3</CNPJ>
+            <xNome>DESTINATÁRIO DIFERENTE DO TOMADOR S.A.</xNome>
+            <fone>4130001000</fone>
+            <end><endNac><cMun>4106902</cMun><CEP>80010000</CEP></endNac><xLgr>RUA XV DE NOVEMBRO</xLgr><nro>10</nro><xCpl>ANDAR 2</xCpl><xBairro>CENTRO</xBairro></end>
+          </dest>
+          <valores><trib><gIBSCBS><CST>200</CST><cClassTrib>200001</cClassTrib></gIBSCBS></trib></valores>
+        </IBSCBS>
+      </infDPS>
+    </DPS>
+  </infNFSe>
+</NFSe>

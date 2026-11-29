@@ -5,6 +5,8 @@
 //   note's coefficients. Above the 5th faixa (RBT12 > R$ 3,6 mi), federal taxes use the 6th faixa
 //   and, while the sublimite is not exceeded in the year, ICMS/ISS/IBS use the 5th-faixa formula
 //   (Res. CGSN 140 art. 21 III "b" / IV). Amounts rounded to cents, half up (Res. CGSN 190 art. 45-A).
+//   ISS above 5% in that case goes to the federal taxes (and the IBS from 2027) by the redistribution table,
+//   or proportionally when the annex has none (Anexo V from 2027: proporcionalFederaisEIbs).
 // The official RFB calculator (src/rtc) does NOT do this part: it receives the effective-rate
 // line ready (PGDAS-D). This module produces that line from the law's tables (data/anexos.json).
 import { Dec } from '../core/decimal.js';
@@ -12,6 +14,23 @@ import { Dec } from '../core/decimal.js';
 const CASAS = 30; // internal precision of effective percentages (PGDAS-D carries 26 in percent points)
 const HUNDRED = Dec.of('100');
 const SUBNACIONAIS = ['ICMS', 'ISS', 'IBS'];
+
+/**
+ * ISS above the cap with no redistribution table in the annex (Anexo V from 2027: Anexo XXII of LC 214/2025
+ * has no note). Statutory rule, LC 123/2006 art. 18 §1º-B, I (wording of LC 227/2026) and Res. CGSN 140/2018
+ * art. 21, III (wording of Res. CGSN 190/2026, effective 01/01/2027): "o percentual efetivo máximo destinado ao
+ * ISS será de 5% (cinco por cento), e que eventual diferença será transferida, de forma proporcional, aos
+ * tributos federais e IBS da mesma faixa de receita bruta anual". "Mesma faixa" = the 5th faixa whose formula
+ * gives the ISS (art. 21, IV), as in the tables the law itself prints for III/IV (e.g. Anexo III 2027: 6,02 /
+ * 5,26 / 23,20 / 65,26 / 0,26 = IRPJ, CSLL, CBS, CPP, IBS of the 5th faixa ÷ 66,5) and in the Res. CGSN 140
+ * table for Anexo V until 2026 (30,07 / 16,34 / 18,43 / 3,99 / 31,17 = 5th-faixa federal shares ÷ 76,5).
+ * Returns exact proportions (percent of the excess) of every tax of the 5th faixa except ISS and ICMS.
+ */
+export function proporcionalFederaisEIbs(reparticao5aFaixa) {
+  const alvos = Object.entries(reparticao5aFaixa).filter(([t]) => t !== 'ISS' && t !== 'ICMS');
+  const soma = alvos.reduce((s, [, p]) => s.add(Dec.of(p)), Dec.ZERO);
+  return Object.fromEntries(alvos.map(([t, p]) => [t, Dec.of(p).mul(HUNDRED).div(soma, CASAS).toString()]));
+}
 
 export function criarDas(tabelas) {
   const limites = tabelas.limites.map((v) => Dec.of(String(v)));
@@ -77,7 +96,9 @@ export function criarDas(tabelas) {
       if (out.ISS && out.ISS.cmp(tetoPer) > 0) {
         const excesso = out.ISS.sub(tetoPer);
         out.ISS = tetoPer.setScale(CASAS);
-        const coef = a.def.redistribuicaoIss ?? f5.tetoIss?.excedente;
+        // coefficients: the table of the period (Res. CGSN 140 for V until 2026; the 5th-faixa note of III/IV),
+        // else the statutory rule itself (Anexo V from 2027: the annex has no note) — see proporcionalFederaisEIbs
+        const coef = a.def.redistribuicaoIss ?? f5.tetoIss?.excedente ?? (per.tributos.includes('IBS') ? proporcionalFederaisEIbs(f5.reparticao) : null);
         if (coef) {
           tetoIssAplicado = true;
           for (const [t, p] of Object.entries(coef)) if (t !== 'ISS') out[t] = (out[t] ?? Dec.ZERO).add(pctOf(excesso, p));

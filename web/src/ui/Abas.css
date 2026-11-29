@@ -1,0 +1,48 @@
+.abas-lista {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0;
+  border-bottom: 1px solid var(--linha-forte);
+}
+.abas-aba {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--e2);
+  min-height: 2.75rem;
+  padding: var(--e2) var(--e4);
+  border: 0;
+  background: none;
+  color: var(--tinta-2);
+  font-weight: var(--peso-medio);
+  cursor: pointer;
+}
+.abas-aba:hover {
+  color: var(--tinta);
+}
+.abas-aba[aria-selected='true'] {
+  color: var(--tinta);
+  font-weight: var(--peso-forte);
+}
+.abas-aba[aria-selected='true']::after {
+  content: '';
+  position: absolute;
+  left: var(--e2);
+  right: var(--e2);
+  bottom: -1px;
+  height: 3px;
+  background: var(--verde);
+}
+.abas-contagem {
+  min-width: 1.5rem;
+  padding: 0 var(--e1);
+  border: var(--borda);
+  font-size: var(--fs-1);
+  text-align: center;
+}
+.abas-painel {
+  padding-top: var(--e5);
+}
+.abas-painel:focus-visible {
+  outline-offset: 4px;
+}
