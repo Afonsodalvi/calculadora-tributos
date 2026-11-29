@@ -1,12 +1,13 @@
-// Docs/deploy review (batch E-docs): what the README, /api.html and the build/deploy files promise
-// must hold against the real app — README recipes are run as written (bash + curl + node), the
-// curl lines of /api.html are executed, and the scripts are run on temporary files.
-import { test } from 'node:test';
+// Docs/deploy review (batch E-docs): what the README, the API page (#/api, built from
+// docs/openapi.json by web/src/lib/regras/apiDoc.ts) and the build/deploy files promise must hold
+// against the real app — README recipes are run as written (bash + curl + node), the curl lines of
+// the API page are executed, and the scripts are run on temporary files.
+import { test, after } from 'node:test';
 import assert from 'node:assert/strict';
 import { createServer, request } from 'node:http';
 import { connect, createServer as createNetServer } from 'node:net';
 import { spawn, spawnSync, execFile } from 'node:child_process';
-import { mkdtempSync, writeFileSync, readFileSync, existsSync, mkdirSync, copyFileSync, statSync } from 'node:fs';
+import { mkdtempSync, writeFileSync, readFileSync, existsSync, mkdirSync, copyFileSync, statSync, utimesSync, rmSync } from 'node:fs';
 import { tmpdir, networkInterfaces } from 'node:os';
 import { join, dirname, delimiter } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -22,7 +23,9 @@ const MiB = 1024 * 1024;
 const TOKEN = 'b7e3c1a95f2d4e8a0c6b9d1f3a5e7c2b';
 
 const tem = (cmd) => spawnSync('sh', ['-c', `command -v ${cmd}`]).status === 0;
-const temporario = () => mkdtempSync(join(tmpdir(), 'revisao-docs-'));
+const temporarios = [];
+const temporario = () => { const d = mkdtempSync(join(tmpdir(), 'revisao-docs-')); temporarios.push(d); return d; };
+after(() => { for (const d of temporarios) rmSync(d, { recursive: true, force: true }); });
 
 /** Async shell run (the app under test lives in this process: never block the event loop). */
 const bash = (script, { cwd = raiz, env = {} } = {}) => new Promise((resolve) => {
@@ -108,6 +111,26 @@ test('R14: "Ler uma nota e calcular" do README roda de ponta a ponta (notas → 
   } finally { await s.fechar(); }
 });
 
+test('README: o exemplo do gerador de DANFSe roda como está (PDF no modo fiel e no corrigido; erro no formato do oficial)', { skip: !tem('curl') && 'sem curl' }, async () => {
+  const s = await subirNaPorta();
+  const dir = temporario();
+  try {
+    copyFileSync(join(raiz, 'test/fixtures/danfse/oficiais/nfse_valido_com_IBSCBS.xml'), join(dir, 'nfse.xml'));
+    const bloco = blocoApos('Gerar o DANFSe pela API').replaceAll('http://localhost:5180', s.base);
+    assert.match(bloco, /\/api\/danfse\?stc=0&canhoto=true/);
+    const r = await bash(bloco, { cwd: dir });
+    assert.equal(r.codigo, 0, r.stderr);
+    const pdf = readFileSync(join(dir, 'danfse.pdf'));
+    assert.equal(pdf.subarray(0, 5).toString('latin1'), '%PDF-');
+    const corrigido = await bash(bloco.replace('stc=0', 'stc=2').replace(/modo=\w+/, 'modo=corrigido'), { cwd: dir });
+    assert.equal(corrigido.codigo, 0, corrigido.stderr);
+    assert.equal(readFileSync(join(dir, 'danfse.pdf')).subarray(0, 5).toString('latin1'), '%PDF-');
+    const erro = await chamar(s.porta, '/api/danfse?stc=9', { method: 'POST', body: '<NFSe/>' });
+    assert.equal(erro.status, 400);
+    assert.deepEqual(JSON.parse(erro.texto), { sucesso: false, mensagem: 'parâmetro stc inválido: deve ser 0, 1 ou 2' });
+  } finally { await s.fechar(); }
+});
+
 // ─── R4 / SEC-5: server recipe (token shown and saved, loopback bind, rate limit on) ──────────
 
 test('R4/SEC-5: a receita de servidor do README guarda e mostra o token; o servidor fica só no 127.0.0.1, exige o token e limita por IP', { skip: !(tem('openssl') && tem('npm')) && 'sem openssl/npm', timeout: 60_000 }, async () => {
@@ -124,8 +147,19 @@ test('R4/SEC-5: a receita de servidor do README guarda e mostra o token; o servi
   assert.match(iniciar, /HOST=127\.0\.0\.1\b/);
   assert.match(iniciar, /TRUST_PROXY=1/);
   assert.match(iniciar, /RATE_LIMIT=\d+/);
+  // npm start = scripts/iniciar.mjs: prepare the interface, then the server, in one process. The
+  // preparation never stops the server from opening (next test); it is left out here so the suite
+  // does not rebuild the shared web/dist (and a slow build does not eat this test's time). What runs
+  // is the same server, same flags, same env.
+  const start = JSON.parse(readFileSync(join(raiz, 'package.json'), 'utf8')).scripts.start;
+  assert.equal(start, 'node --disable-warning=ExperimentalWarning scripts/iniciar.mjs');
+  const iniciarMjs = readFileSync(join(raiz, 'scripts/iniciar.mjs'), 'utf8');
+  assert.ok(iniciarMjs.indexOf('preparar-interface.mjs') < iniciarMjs.indexOf("import('../server.js')"), 'prepara antes de abrir o servidor');
+  const servidor = 'node --disable-warning=ExperimentalWarning server.js';
+  assert.match(iniciar, / npm start$/);
   const porta = await portaLivre();
-  const filho = spawn('bash', ['-c', iniciar.replace('PORT=5180', `PORT=${porta}`)], { cwd: raiz, env: { PATH, HOME: home }, detached: true });
+  const comando = iniciar.replace('PORT=5180', `PORT=${porta}`).replace(/npm start$/, servidor);
+  const filho = spawn('bash', ['-c', comando], { cwd: raiz, env: { PATH, HOME: home }, detached: true });
   let saida = '';
   try {
     await new Promise((resolve, reject) => {
@@ -153,11 +187,39 @@ test('R4/SEC-5: a receita de servidor do README guarda e mostra o token; o servi
   }
 });
 
+test('R4: o preparo da interface do npm start nunca impede a calculadora de abrir (sem as ferramentas: avisa e segue)', async () => {
+  // a copy of the script in a folder without node_modules: Vite cannot be found, as after `npm ci --omit=dev`
+  const dir = temporario();
+  mkdirSync(join(dir, 'scripts'));
+  copyFileSync(join(raiz, 'scripts/preparar-interface.mjs'), join(dir, 'scripts/preparar-interface.mjs'));
+  writeFileSync(join(dir, 'package.json'), '{"name":"copia","type":"module"}');
+  const rodar = () => new Promise((resolve) => execFile(NODE, ['scripts/preparar-interface.mjs'], { cwd: dir, env: { PATH, HOME: dir }, timeout: 30_000 },
+    (e, stdout, stderr) => resolve({ codigo: e ? (e.code ?? 1) : 0, saida: stdout + stderr })));
+  let r = await rodar();
+  assert.equal(r.codigo, 0, r.saida);
+  assert.match(r.saida, /interface ainda não foi gerada.*npm install.*A API funciona mesmo assim/s);
+  // built and up to date: silent no-op
+  mkdirSync(join(dir, 'web', 'src'), { recursive: true });
+  writeFileSync(join(dir, 'web', 'src', 'main.tsx'), '');
+  mkdirSync(join(dir, 'web', 'dist'));
+  writeFileSync(join(dir, 'web', 'dist', 'index.html'), '<!doctype html>');
+  r = await rodar();
+  assert.deepEqual([r.codigo, r.saida], [0, '']);
+  // sources newer than the build: says so and keeps the old build
+  const futuro = new Date(Date.now() + 60_000);
+  utimesSync(join(dir, 'web', 'src', 'main.tsx'), futuro, futuro);
+  r = await rodar();
+  assert.equal(r.codigo, 0, r.saida);
+  assert.match(r.saida, /mudaram.*Usando a interface gerada antes/s);
+  assert.match(README, /primeira vez[^.]*prepara a interface/i, 'README avisa que a primeira partida prepara a interface');
+});
+
 test('SEC-5: exemplos de publicação do README não expõem a porta HTTP nem confiam em X-Forwarded-For de qualquer um', () => {
   const docker = README.split('\n').filter((l) => l.startsWith('docker run'));
   assert.ok(docker.length >= 1);
   for (const l of docker) {
     assert.match(l, /-p 127\.0\.0\.1:5180:5180/, l);
+    assert.match(l, /-v calculadora-dados:\/data\b/, `${l}: dados salvos fora de um volume com nome somem ao recriar o contêiner`);
     assert.doesNotMatch(l, /troque-por|<token/, l);
   }
   for (const l of README.split('\n').filter((x) => /TRUST_PROXY=1/.test(x) && /node server\.js|npm start/.test(x))) {
@@ -181,10 +243,12 @@ test('R8: rotas sem token listadas no README = rotas públicas do servidor', asy
 
 test('R8: limites de corpo do README conferem com o servidor', async () => {
   const texto = README.replace(/\s+/g, ' '); // line wrapping is not content
-  const paragrafo = texto.slice(texto.indexOf('Proteções que já vêm ligadas'), texto.indexOf('nota é gravada em disco'));
+  const paragrafo = texto.slice(texto.indexOf('Proteções que já vêm ligadas'), texto.indexOf('não são gravadas em disco'));
   assert.ok(paragrafo.length > 100, 'parágrafo de proteções não encontrado');
   const LIMITES = [
     [16, ['/api/calculadora/regime-geral', '/api/calculadora/observabilidade/regime-geral', '/api/calculadora/xml/generate?tipo=nfe', '/api/calculadora/xml/validate?tipo=nfe&subtipo=grupo'], '16 MB em\n`/api/calculadora/regime-geral`'],
+    [16, ['/api/dados/empresas', '/api/dados/backup'], '16 MB também em `/api/dados/**`'],
+    [5, ['/api/danfse'], '5 MiB em `/api/danfse`'],
     [2, ['/api/notas', '/api/regime-regular/preparar', '/api/regime-regular/calcular', '/api/simples/calcular', '/api/calculadora/base-calculo/cbs-ibs-mercadorias', '/api/calculadora/pedagio', '/api/calculadora/observabilidade/simples-nacional'], '2 MB nas demais rotas, inclusive `/api/notas`'],
   ];
   for (const [, , frase] of LIMITES) assert.ok(paragrafo.includes(frase.replace(/\s+/g, ' ')), `README sem "${frase}"`);
@@ -208,17 +272,27 @@ test('R8: limites de corpo do README conferem com o servidor', async () => {
   } finally { await s.fechar(); }
 });
 
-// ─── R9: the per-route curl lines of /api.html ───────────────────────────────────────────────
+// ─── R9: the per-route curl lines of the API page (#/api) ────────────────────────────────────
 
-test('R9: as linhas curl de /api.html rodam como estão (exemplos do documento; sem exemplo, corpo em arquivo)', { skip: !tem('curl') && 'sem curl', timeout: 120_000 }, async () => {
-  const { montarChamada } = await import('../../public/js/api-doc.js');
+// Executable lines that lack a header the document marks as required. montarChamada
+// (web/src/lib/regras/apiDoc.ts) writes the required header parameters, so this stays empty; a line
+// listed here must fail with a message naming the header, and work once the header is added.
+const SEM_CABECALHO_OBRIGATORIO = new Set([]);
+const semTypeScript = !process.features?.typescript && 'Node sem suporte a TypeScript (22.18+ ou 23.6+)';
+
+test('R9: as linhas curl da página da API rodam como estão (exemplos do documento; sem exemplo, corpo em arquivo)', { skip: (!tem('curl') && 'sem curl') || semTypeScript, timeout: 120_000 }, async () => {
+  const { montarChamada } = await import('../../web/src/lib/regras/apiDoc.ts');
   const s = await subirNaPorta();
   try {
     const base = `${s.base}/api`;
     const doc = JSON.parse((await chamar(s.porta, '/api/openapi.json')).texto);
     const chamadas = [];
     for (const [path, metodos] of Object.entries(doc.paths)) {
-      for (const [m, op] of Object.entries(metodos)) chamadas.push({ chave: `${m.toUpperCase()} ${path}`, ...montarChamada(doc, base, path, m.toUpperCase(), op) });
+      for (const [m, op] of Object.entries(metodos)) {
+        const c = montarChamada(doc, base, path, m.toUpperCase(), op);
+        const cabecalhos = (op.parameters ?? []).filter((p) => p.in === 'header' && p.required && !c.curl.toLowerCase().includes(`-h '${p.name.toLowerCase()}:`));
+        chamadas.push({ chave: `${m.toUpperCase()} ${path}`, ...c, cabecalhos });
+      }
     }
     for (const c of chamadas) {
       if (/ -d '/.test(c.curl)) assert.ok(c.executavel, `${c.chave}: corpo de exemplo numa linha que não roda`);
@@ -233,13 +307,37 @@ test('R9: as linhas curl de /api.html rodam como estão (exemplos do documento; 
     for (const k of principais) assert.ok(chamadas.find((c) => c.chave === k)?.executavel, `${k} sem linha pronta`);
     const falhas = [];
     for (const c of chamadas.filter((x) => x.executavel)) {
-      const r = await bash(`${c.curl} -o /dev/null -w '%{http_code}'`);
+      let linha = c.curl;
+      if (c.cabecalhos.length) {
+        assert.ok(SEM_CABECALHO_OBRIGATORIO.has(c.chave), `${c.chave}: linha pronta sem o cabeçalho obrigatório ${c.cabecalhos.map((p) => p.name)}`);
+        const r = await bash(linha);
+        for (const p of c.cabecalhos) assert.match(r.stdout, new RegExp(p.name), `${c.chave}: sem o cabeçalho, a resposta deve dizer qual falta`);
+        linha += c.cabecalhos.map((p) => ` -H '${p.name}: ${p.example}'`).join('');
+      }
+      const r = await bash(`${linha} -o /dev/null -w '%{http_code}'`);
       if (!(Number(r.stdout) >= 200 && Number(r.stdout) < 400)) falhas.push(`${c.chave} → ${r.stdout || r.stderr}`);
     }
     assert.deepEqual(falhas, []);
     // Simples examples list activities (the upstream 2026-01-01 example lists none)
     const ativ = await bash(chamadas.find((c) => c.chave === 'GET /calculadora/simples-nacional/atividades').curl);
     assert.ok(JSON.parse(ativ.stdout).length > 0, ativ.stdout.slice(0, 200));
+  } finally { await s.fechar(); }
+});
+
+test('R9: docs/openapi.json documenta toda rota própria do servidor (aplicação, DANFSe e dados)', async () => {
+  const s = await subirNaPorta();
+  try {
+    const doc = JSON.parse((await chamar(s.porta, '/api/openapi.json')).texto);
+    const caminhos = Object.keys(doc.paths);
+    const faltando = s.app.rotas.filter((r) => !r.oficial).filter((r) => !caminhos.some((t) => doc.paths[t][r.method.toLowerCase()]
+      && (typeof r.path === 'string' ? r.path === `/api${t}` : r.path.test(`/api${t.replace(/\{[^}]+\}/g, 'x1')}`))));
+    assert.deepEqual(faltando.map((r) => `${r.method} ${r.path}`), []);
+    for (const campo of ['versaoApp', 'versaoNode', 'calculadorasOficiais', 'regimes', 'modo', 'dadosSalvos', 'pastaDados', 'interfaceGerada']) {
+      assert.ok(doc.paths['/info'].get.responses[200].content['application/json'].schema.properties[campo], `/info sem ${campo}`);
+      assert.match(doc.info.description, new RegExp(campo), `info.description sem ${campo}`);
+    }
+    const info = JSON.parse((await chamar(s.porta, '/api/info')).texto);
+    assert.deepEqual(Object.keys(info).filter((k) => !doc.paths['/info'].get.responses[200].content['application/json'].schema.properties[k]), []);
   } finally { await s.fechar(); }
 });
 

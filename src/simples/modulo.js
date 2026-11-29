@@ -4,7 +4,7 @@
 //    Receita Federal API calculadora-rtc-simples-nacional 1.0.2 (context path /api), including
 //    the Spring/Tomcat behaviour (headers, ProblemDetail errors, parameter binding) — rtc/spring.js.
 //  - GET /api/versao/status of the Simples API is NOT registered: the regime-regular API serves the
-//    same path with another body (VersaoOfflineDomain 1.7.2), so that path belongs to that module.
+//    same path with another body (VersaoOfflineDomain 1.7.3), so that path belongs to that module.
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { openDb } from './rtc/db.js';

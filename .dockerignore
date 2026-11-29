@@ -1,6 +1,15 @@
 node_modules
+web/node_modules
+web/dist
 test
 .git
+.work
+.dados-dev
+.claude
 *.log
 .env*
 **/*.novo*
+dados.db*
+Iniciar (Windows).bat
+Iniciar (macOS).command
+iniciar.sh

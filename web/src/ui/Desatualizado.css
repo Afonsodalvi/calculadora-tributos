@@ -1,0 +1,27 @@
+.desatualizado {
+  display: inline-flex;
+  align-items: baseline;
+  gap: var(--e2);
+  padding: 2px var(--e2);
+  border: 1px solid var(--alerta-borda);
+  background: var(--alerta-fundo);
+  color: var(--alerta-tinta);
+  font-size: var(--fs-1);
+  font-weight: var(--peso-medio);
+}
+.desatualizado svg {
+  width: 0.9rem;
+  height: 0.9rem;
+  flex: none;
+  align-self: center;
+}
+.desatualizado-botao {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  font-weight: var(--peso-forte);
+  text-decoration: underline;
+  cursor: pointer;
+}

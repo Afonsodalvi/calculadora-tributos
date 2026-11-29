@@ -1,0 +1,74 @@
+.etapa {
+  display: grid;
+  grid-template-columns: 2.25rem minmax(0, 1fr);
+  column-gap: var(--e4);
+  row-gap: var(--e4);
+}
+.etapa-cabeca {
+  display: contents;
+}
+.etapa-numero {
+  grid-column: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.25rem;
+  height: 2.25rem;
+  border: 2px solid var(--tinta);
+  font-weight: var(--peso-forte);
+  font-size: var(--fs-3);
+  background: var(--folha);
+}
+.etapa-numero svg {
+  width: 1.1rem;
+  height: 1.1rem;
+}
+.etapa-feita .etapa-numero {
+  background: var(--verde);
+  border-color: var(--verde);
+  color: var(--sobre-verde);
+}
+.etapa-pendente .etapa-numero {
+  border-color: var(--linha-forte);
+  color: var(--tinta-2);
+}
+.etapa-titulos {
+  grid-column: 2;
+  display: flex;
+  flex-direction: column;
+  gap: var(--e1);
+  padding-top: 0.15rem;
+}
+.etapa-titulo {
+  font-size: var(--fs-5);
+}
+.etapa-pendente .etapa-titulo {
+  color: var(--tinta-2);
+}
+.etapa-resumo {
+  color: var(--tinta-2);
+}
+.etapa-corpo {
+  grid-column: 2;
+  display: flex;
+  flex-direction: column;
+  gap: var(--e4);
+  min-width: 0;
+}
+@media (max-width: 40rem) {
+  .etapa {
+    grid-template-columns: 1.75rem minmax(0, 1fr);
+    column-gap: var(--e3);
+  }
+  .etapa-numero {
+    width: 1.75rem;
+    height: 1.75rem;
+    font-size: var(--fs-2);
+  }
+  .etapa-titulo {
+    font-size: var(--fs-4);
+  }
+  .etapa-corpo {
+    grid-column: 1 / -1;
+  }
+}

@@ -2,15 +2,18 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { createServer, request } from 'node:http';
+import { mkdtempSync, mkdirSync, writeFileSync, rmSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { lerConfig } from '../../src/http/config.js';
 import { criarApp } from '../../src/app.js';
 
 const raiz = fileURLToPath(new URL('../../', import.meta.url));
 
-async function subir(env) {
+async function subir(env, opcoes = {}) {
   const cfg = lerConfig({ PORT: '5181', ...env });
-  const app = criarApp(cfg, { raiz });
+  const app = criarApp(cfg, { raiz, ...opcoes });
   const server = createServer(app.handler);
   await new Promise((r) => server.listen(0, '127.0.0.1', r));
   const porta = server.address().port;
@@ -47,17 +50,21 @@ test('modo local: só Host/Origin desta máquina', async () => {
   } finally { await s.fechar(); }
 });
 
-test('arquivos estáticos: CSP na página e sem escapar da pasta public', async () => {
-  const s = await subir({});
+test('arquivos estáticos: CSP na página e sem escapar da pasta da interface (web/dist)', async () => {
+  const dist = mkdtempSync(join(tmpdir(), 'interface-'));
+  mkdirSync(join(dist, 'assets'));
+  writeFileSync(join(dist, 'index.html'), '<!doctype html><title>t</title><script type="module" src="/assets/index-AbCd1234.js"></script>');
+  writeFileSync(join(dist, 'assets', 'index-AbCd1234.js'), 'export {};');
+  const s = await subir({}, { interfaceWeb: dist });
   try {
     const pagina = await s.chamar('/');
     assert.equal(pagina.status, 200);
     assert.match(pagina.headers['content-security-policy'], /script-src 'self'/);
     assert.equal(pagina.headers['x-content-type-options'], 'nosniff');
-    for (const p of ['/%2e%2e/server.js', '/..%2fserver.js', '/%2e%2e%2fdata%2fcalculadora-pro.db', '/public/../server.js']) {
+    for (const p of ['/%2e%2e/server.js', '/..%2fserver.js', '/%2e%2e%2fdata%2fcalculadora-pro.db', '/public/../server.js', '/..%2f..%2fpackage.json']) {
       assert.ok([403, 404].includes((await s.chamar(p)).status), p);
     }
-  } finally { await s.fechar(); }
+  } finally { await s.fechar(); rmSync(dist, { recursive: true, force: true }); }
 });
 
 test('modo servidor com token, CORS e limite por IP', async () => {

@@ -1,6 +1,8 @@
 // Review fixes in invoice reading (batch C-notas): DANFSe regex bound (DOS-2), PDF decompression and
-// time limits (DOS-4/SEC-4), cancellation events (F12/R2), Simples-only warnings (F11), uploader
-// pause on 429 (F8) and a malformed x-filename (F9).
+// time limits (DOS-4/SEC-4), cancellation events (F12/R2), Simples-only warnings (F11) and a
+// malformed x-filename (F9). The client halves moved with the interface to web/: the uploader pause
+// on 429 (F8) is in web/src/lib/envio.test.ts and the Simples panel marking a cancelled invoice
+// (F12, receberLeitura) in web/src/lib/regras/simples.test.ts.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, readdirSync, existsSync } from 'node:fs';
@@ -9,7 +11,6 @@ import { subir } from '../lib/servidor.js';
 import { parsePercent, gridFromItems, parseDanfse } from '../../src/notas/danfse-pdf.js';
 import { verificarPdf, lerDanfseIsolado, LIMITE_DESCOMPACTADO, MAX_FILA_PDF, MAX_FILA_PDF_CLIENTE, FilaPdfCheia } from '../../src/notas/pdf-items.js';
 import { lerEventoCancelamento, marcarEmitentesDiferentes } from '../../src/notas/notas.js';
-import { receberLeitura } from '../../public/js/simples.js';
 
 const fx = (f) => readFileSync(new URL(`../fixtures/notas/${f}`, import.meta.url));
 const nota = (s, bytes, nome = 'nota.xml') => s.chamar('/api/notas', { method: 'POST', headers: { 'x-filename': encodeURIComponent(nome) }, body: Buffer.from(bytes) });
@@ -154,19 +155,14 @@ test('F12/R2: POST /api/notas reads cancellation events of NF-e/NFC-e and NFS-e'
   assert.equal(lerEventoCancelamento(fx('oficiais/nfe_valido.xml').toString()), null);
 });
 
-test('F12: the Simples panel marks the cancelled note, also when the event comes first', async () => {
+test('F12: the Simples calculation leaves out the note its cancellation event points to, saying why', async () => {
   const s = await subir({});
   try {
     const n = (await nota(s, fx('oficiais/nfe_valido.xml'))).json.nota;
     const ev = (await nota(s, eventoNfe())).json.evento;
-    const estado = { notas: [], canceladas: new Set() };
-    assert.deepEqual(receberLeitura(estado, [], [ev]), { lidas: 0, repetidas: 0, canceladas: 0 });
-    assert.deepEqual(receberLeitura(estado, [structuredClone(n)], []), { lidas: 1, repetidas: 0, canceladas: 1 });
-    assert.equal(estado.notas[0].ignorar, 'cancelada (evento de cancelamento enviado)');
-    const outro = { notas: [structuredClone(n)], canceladas: new Set() };
-    assert.equal(receberLeitura(outro, [], [ev]).canceladas, 1);
-    // and the calculation leaves it out, saying why
-    const nf = { ...estado.notas[0], atividade: 'industria' };
+    assert.equal(ev.chave, n.chave, 'the event read by the server points to this note');
+    // the screen marks it (web/src/lib/regras/simples.test.ts); the server honours the mark
+    const nf = { ...n, ignorar: 'cancelada (evento de cancelamento enviado)', atividade: 'industria' };
     const calc = await s.chamar('/api/simples/calcular', { method: 'POST', body: { notas: [nf], empresa: { [nf.competencia]: { rbt12: '100000' } }, simularReforma: false } });
     assert.equal(calc.status, 200);
     assert.match(calc.json.meses[0].pendencias.join(' '), /cancelada \(evento de cancelamento enviado\)/);
@@ -196,66 +192,6 @@ test('F9: a malformed x-filename is kept as sent instead of a 500', async () => 
     assert.equal(r2.status, 422);
     assert.equal(r2.json.arquivo, '%E0%A4%A.pdf');
   } finally { await s.fechar(); }
-});
-
-// ── F8: uploader (public/js/comum.js) with a tiny DOM stand-in ──────────────
-function falsoElemento(tag) {
-  return {
-    tag, kids: [], attrs: {}, style: {}, className: '',
-    setAttribute(k, v) { this.attrs[k] = v; },
-    addEventListener() {},
-    append(...k) { this.kids.push(...k); },
-    get textContent() { return this.kids.map((k) => (typeof k === 'string' ? k : k.textContent)).join(''); },
-  };
-}
-
-test('F8: the uploader pauses on 429 (Retry-After capped at 30 s), one file at a time, and passes events on', async () => {
-  const s = await subir({});
-  const globais = { document: globalThis.document, sessionStorage: globalThis.sessionStorage, fetch: globalThis.fetch, setTimeout: globalThis.setTimeout };
-  const pausas = [];
-  let emVoo = 0, maxEmVoo = 0, chamadas = 0;
-  try {
-    globalThis.document = { createElement: falsoElemento };
-    globalThis.sessionStorage = { getItem: () => null, setItem() {} };
-    globalThis.fetch = async (path, { method, headers, body }) => {
-      emVoo++;
-      maxEmVoo = Math.max(maxEmVoo, emVoo);
-      try {
-        // the 2nd and 3rd requests hit the per-minute limit, as RATE_LIMIT does in server mode
-        if (++chamadas === 2 || chamadas === 3) return new Response('{"erro":"Muitas requisições."}', { status: 429, headers: { 'retry-after': chamadas === 2 ? '600' : '2' } });
-        const r = await s.chamar(path, { method, headers, body: Buffer.from(await body.arrayBuffer()) });
-        return new Response(r.texto, { status: r.status, headers: { 'content-type': 'application/json' } });
-      } finally { emVoo--; }
-    };
-    globalThis.setTimeout = (fn, ms, ...a) => { if (ms === 1000) { pausas.push(ms); return setImmediate(fn, ...a); } return globais.setTimeout(fn, ms, ...a); };
-    const { criarUploader } = await import('../../public/js/comum.js');
-
-    const zona = Object.assign(new EventTarget(), { classList: { add() {}, remove() {} } });
-    const input = Object.assign(new EventTarget(), { files: [], value: '', click() {} });
-    const historico = [];
-    const status = { set textContent(t) { historico.push(t); }, final: null, replaceChildren(...k) { this.final = k.map((x) => (typeof x === 'string' ? x : x.textContent)).join(' '); } };
-    let lido;
-    const pronto = new Promise((r) => { lido = r; });
-    criarUploader({ zona, input, status, aoLer: (notas, eventos) => { lido({ notas, eventos }); return { lidas: notas.length, repetidas: 0 }; } });
-    input.files = [
-      new File([fx('oficiais/nfe_valido.xml')], 'a.xml'),
-      new File([fx('oficiais/nfse_valido_com_IBSCBS.xml')], 'b.xml'),
-      new File([eventoNfe()], 'cancelamento.xml'),
-    ];
-    input.dispatchEvent(new Event('change'));
-    const { notas, eventos } = await pronto;
-    assert.equal(notas.length, 2);
-    assert.deepEqual(eventos.map((e) => [e.tipo, e.chave]), [['cancelamento', CHAVE_NFE]]);
-    assert.equal(pausas.length, 30 + 2); // Retry-After 600 → 30 s, then 2 s
-    assert.equal(maxEmVoo, 1);
-    assert.ok(historico.some((t) => /Lendo 2 de 3/.test(t)));
-    assert.ok(historico.some((t) => /pausa.*continuando em 30 s/.test(t)));
-    assert.match(status.final, /2 nota\(s\) lida\(s\)\. 1 evento\(s\) de cancelamento lido\(s\)\./);
-    assert.doesNotMatch(status.final, /Muitas/);
-  } finally {
-    Object.assign(globalThis, globais);
-    await s.fechar();
-  }
 });
 
 // ── Regression review of the fixes ──────────────────────────────────────────

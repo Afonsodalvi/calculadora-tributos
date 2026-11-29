@@ -1,6 +1,6 @@
 {
  "$comment": [
-  "Catalogo de erros da calculadora-rtc-regime-regular v1.7.2, gerado a partir de",
+  "Catalogo de erros da calculadora-rtc-regime-regular v1.7.2 (identico na v1.7.3), gerado a partir de",
   "api/exceptionhandler/enumeration/ProblemType.java e CodigoValidacao.java (strings copiadas verbatim).",
   "problemType: na ORDEM de declaracao do enum (ProblemType.from e fromCodigo devolvem o PRIMEIRO que casa).",
   "code=null: ProblemType sem codigo de observabilidade (no ItemCollector vira CAL-999 com o title do proprio ProblemType).",

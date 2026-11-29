@@ -1,0 +1,198 @@
+.tabela-envolta {
+  container-type: inline-size;
+  min-width: 0;
+}
+.tabela-rolagem {
+  /* containing block for the visually hidden texts (.sr-only is absolute) inside a scrolled
+     table: without it they are placed against the page and widen it */
+  position: relative;
+  overflow-x: auto;
+  background: var(--folha);
+  border: var(--borda);
+}
+.tabela-com-altura {
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+.tabela {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+  font-size: var(--fs-2);
+}
+.tabela-legenda {
+  caption-side: top;
+  text-align: left;
+  padding: var(--e3) var(--e3) var(--e2);
+  font-weight: var(--peso-forte);
+  font-size: var(--fs-3);
+}
+.tabela th,
+.tabela td {
+  padding: var(--e2) var(--e3);
+  text-align: left;
+  vertical-align: top;
+  border-bottom: var(--borda);
+}
+.tabela thead th {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  background: var(--folha-2);
+  color: var(--tinta-2);
+  font-size: var(--fs-1);
+  font-weight: var(--peso-medio);
+  border-bottom: 1px solid var(--linha-forte);
+  white-space: nowrap;
+}
+.tabela th.numero-col,
+.tabela td.numero-col {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+.tabela tbody tr:hover td {
+  background: color-mix(in srgb, var(--folha-2) 60%, transparent);
+}
+.tabela tfoot td,
+.tabela tfoot th {
+  font-weight: var(--peso-forte);
+  border-top: 2px solid var(--tinta);
+  border-bottom: 0;
+  background: var(--folha);
+  font-size: var(--fs-3);
+}
+.tabela-espaco td,
+.tabela tr.tabela-espaco {
+  padding: 0;
+  border: 0;
+}
+.tabela-ordenar {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--e1);
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+.numero-col .tabela-ordenar {
+  flex-direction: row-reverse;
+}
+.tabela-ordenar svg {
+  width: 0.55rem;
+  height: 0.8rem;
+  flex: none;
+}
+.tabela-ordenar .seta-cima,
+.tabela-ordenar .seta-baixo {
+  fill: currentColor;
+  opacity: 0.3;
+}
+.seta-asc .seta-cima,
+.seta-desc .seta-baixo {
+  opacity: 1;
+}
+.tabela-ordenar:hover {
+  color: var(--tinta);
+}
+.th-oculto {
+  width: 1%;
+}
+
+/* excluded rows: the reason stays readable, the amount is struck through */
+.tabela tr.linha-excluida td {
+  color: var(--tinta-2);
+}
+.tabela tr.linha-excluida td.numero-col .celula {
+  text-decoration: line-through;
+}
+
+.tabela-ordem-estreita {
+  display: none;
+}
+
+/* ── narrow: rows become stacked cards ───────────────────────────────────── */
+@container (max-width: 700px) {
+  .tabela-ordem-estreita {
+    display: flex;
+    gap: var(--e2);
+    align-items: center;
+    margin-bottom: var(--e3);
+    font-size: var(--fs-2);
+  }
+  .tabela-ordem-estreita select {
+    /* long options ("… (decrescente)") must not push the page wider than the phone */
+    flex: 1 1 0;
+    min-width: 0;
+    min-height: 2.25rem;
+    border: var(--borda-forte);
+    border-radius: var(--raio-controle);
+    background: var(--folha);
+    padding: 0 var(--e2);
+  }
+  .tabela-rolagem {
+    border: 0;
+    background: transparent;
+    overflow-x: visible;
+  }
+  /* not the hidden captions (.sr-only): at 100% width they would widen the page */
+  .tabela caption:not(.sr-only) {
+    display: block;
+    width: 100%;
+    padding-left: 0;
+    padding-right: 0;
+  }
+  .tabela,
+  .tabela tbody,
+  .tabela tfoot,
+  .tabela tr,
+  .tabela td {
+    display: block;
+    width: 100%;
+  }
+  .tabela thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+  .tabela tbody tr[data-linha],
+  .tabela tfoot tr {
+    background: var(--folha);
+    border: var(--borda);
+    margin-bottom: var(--e3);
+    padding: var(--e2) 0;
+  }
+  .tabela td {
+    border: 0;
+    padding: var(--e1) var(--e3);
+    text-align: left;
+  }
+  .tabela td.numero-col {
+    text-align: left;
+  }
+  .tabela td[data-rotulo] {
+    display: grid;
+    grid-template-columns: minmax(7rem, 38%) 1fr;
+    gap: var(--e3);
+  }
+  .tabela td[data-rotulo]::before {
+    content: attr(data-rotulo);
+    color: var(--tinta-2);
+    font-size: var(--fs-1);
+    padding-top: 0.15em;
+  }
+  .tabela td.td-principal {
+    font-weight: var(--peso-medio);
+    font-size: var(--fs-3);
+    padding-bottom: var(--e2);
+    border-bottom: var(--borda);
+    margin-bottom: var(--e1);
+  }
+  .tabela tfoot td {
+    border-top: 0;
+  }
+}

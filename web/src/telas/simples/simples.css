@@ -1,0 +1,427 @@
+/* Tela Simples Nacional. Tokens only (estilos/tokens.css): works in the light and dark schemes. */
+
+.tela-simples .dica {
+  max-width: var(--largura-texto);
+}
+
+/* ── links that are buttons (pending items, "ir para o campo") ──────────────── */
+.link-acao {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.18em;
+  cursor: pointer;
+}
+.link-acao:hover {
+  text-decoration-thickness: 2px;
+}
+/* A <button> is inline-block: its baseline is its LAST line, so a wrapped item put the list bullet
+   beside the last line. Top alignment keeps the bullet on the first line. */
+.lista-pendencias li > .link-acao {
+  vertical-align: top;
+}
+
+.resumo-pendencias {
+  display: flex;
+  flex-direction: column;
+  gap: var(--e3);
+}
+.lista-pendencias,
+.lista-fora {
+  display: flex;
+  flex-direction: column;
+  gap: var(--e1);
+}
+
+/* ── step 1: invoices ───────────────────────────────────────────────────────── */
+.digitar-valores {
+  border: var(--borda);
+  background: var(--folha);
+  padding: var(--e3) var(--e4);
+}
+.digitar-valores > summary {
+  cursor: pointer;
+  font-weight: var(--peso-medio);
+  color: var(--verde);
+}
+.digitar-valores[open] > summary {
+  margin-bottom: var(--e4);
+}
+.formulario-digitado {
+  display: flex;
+  flex-direction: column;
+  gap: var(--e4);
+}
+.formulario-digitado-campos {
+  display: grid;
+  grid-template-columns: minmax(10rem, 12rem) minmax(11rem, 14rem) minmax(0, 1fr);
+  gap: var(--e4);
+  align-items: start;
+}
+@media (max-width: 48rem) {
+  .formulario-digitado-campos {
+    grid-template-columns: 1fr;
+  }
+}
+
+.notas-simples {
+  display: flex;
+  flex-direction: column;
+  gap: var(--e4);
+}
+.filtros-notas {
+  display: grid;
+  grid-template-columns: minmax(12rem, 16rem) minmax(0, 1fr) minmax(12rem, 18rem);
+  gap: var(--e4);
+  align-items: start;
+  padding: var(--e3) var(--e4);
+  background: var(--folha-2);
+  border: var(--borda);
+}
+@media (max-width: 60rem) {
+  .filtros-notas {
+    grid-template-columns: 1fr;
+  }
+}
+.filtro-modo-opcoes {
+  display: flex;
+  flex-wrap: wrap;
+  column-gap: var(--e4);
+}
+.filtro-modo-opcoes .opcao {
+  padding: var(--e1) 0;
+  font-size: var(--fs-2);
+}
+.filtros-resumo {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--e3);
+  align-items: center;
+}
+
+.grupo-notas {
+  display: flex;
+  flex-direction: column;
+  gap: var(--e2);
+}
+.grupo-notas-cabeca {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: var(--e2) var(--e4);
+}
+
+.nota-titulo,
+.nota-servico,
+.nota-atividade {
+  display: flex;
+  flex-direction: column;
+  gap: 0.125rem;
+  min-width: 0;
+}
+.nota-nome {
+  font-weight: var(--peso-medio);
+}
+.nota-sub,
+.nota-motivo {
+  color: var(--tinta-2);
+  font-size: var(--fs-1);
+  overflow-wrap: anywhere;
+}
+.nota-aviso {
+  color: var(--alerta-tinta);
+  font-size: var(--fs-1);
+  font-weight: var(--peso-medio);
+}
+.nota-incluida {
+  margin-top: var(--e1);
+  color: var(--info-tinta);
+  font-size: var(--fs-1);
+  font-weight: var(--peso-medio);
+}
+.nota-acoes {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: var(--e1) var(--e2);
+}
+@container (max-width: 700px) {
+  .nota-acoes {
+    justify-content: flex-start;
+  }
+}
+.nota-porque {
+  font-size: var(--fs-1);
+}
+.nota-porque > summary {
+  cursor: pointer;
+  color: var(--verde);
+  width: fit-content;
+}
+.nota-fora-texto {
+  margin-top: var(--e1);
+  color: var(--carimbo);
+  font-size: var(--fs-1);
+  font-weight: var(--peso-medio);
+}
+.tabela tr.linha-excluida td .nota-fora-texto {
+  color: var(--carimbo);
+}
+.nota-atividade .selecao-caixa,
+.nota-atividade select {
+  max-width: 22rem;
+}
+.campo-na-linha .campo-caixa {
+  min-height: 2.25rem;
+  min-width: 8.5rem;
+}
+.campo-na-linha .campo-entrada {
+  padding: var(--e1) var(--e2);
+  font-size: var(--fs-2);
+}
+.tabela tr.linha-pendente td:first-child {
+  box-shadow: inset 3px 0 0 var(--alerta-borda);
+}
+
+/* ── step 2: company data ───────────────────────────────────────────────────── */
+.dados-empresa {
+  display: flex;
+  flex-direction: column;
+  gap: var(--e4);
+}
+.meses-empresa {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 22rem), 1fr));
+  gap: var(--e4);
+}
+.mes-empresa {
+  display: flex;
+  flex-direction: column;
+  gap: var(--e3);
+  padding: var(--e4);
+  background: var(--folha);
+  border: var(--borda);
+  min-width: 0;
+}
+.mes-empresa-cabeca {
+  display: flex;
+  flex-direction: column;
+  gap: 0.125rem;
+}
+.rbt12-sugerido {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--e2) var(--e3);
+  align-items: center;
+  padding: var(--e2) var(--e3);
+  background: var(--sucesso-fundo);
+  border-left: 3px solid var(--sucesso-borda);
+  color: var(--sucesso-tinta);
+  font-size: var(--fs-2);
+}
+.rbt12-confere {
+  color: var(--sucesso-tinta);
+}
+.folha-fator-r {
+  display: flex;
+  flex-direction: column;
+  gap: var(--e2);
+}
+.fator-r {
+  font-size: var(--fs-2);
+  color: var(--tinta-2);
+}
+.fator-r strong {
+  color: var(--tinta);
+}
+.sublimite {
+  display: flex;
+  flex-direction: column;
+  gap: var(--e1);
+}
+
+/* ── step 3: result ─────────────────────────────────────────────────────────── */
+.calcular {
+  display: flex;
+  flex-direction: column;
+  gap: var(--e3);
+}
+.resultado-simples {
+  display: flex;
+  flex-direction: column;
+  gap: var(--e5);
+}
+.resultado-topo {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--e2) var(--e4);
+  align-items: center;
+}
+.resultado-topo .linha-acoes {
+  margin-left: auto;
+}
+.mes-resultado {
+  display: flex;
+  flex-direction: column;
+  gap: var(--e4);
+  padding-top: var(--e5);
+  border-top: 2px solid var(--tinta);
+}
+.mes-resultado-cabeca {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--e2) var(--e4);
+  align-items: center;
+}
+
+.conta-mes,
+.reforma-divisao,
+.reforma-json {
+  border: var(--borda);
+  background: var(--folha);
+}
+.conta-mes > summary,
+.reforma-divisao > summary,
+.reforma-json > summary {
+  cursor: pointer;
+  padding: var(--e3) var(--e4);
+  font-weight: var(--peso-medio);
+  color: var(--verde);
+}
+.conta-corpo,
+.json-bloco {
+  display: flex;
+  flex-direction: column;
+  gap: var(--e4);
+  padding: 0 var(--e4) var(--e4);
+}
+.reforma-divisao > .tabela-envolta {
+  padding: 0 var(--e4) var(--e4);
+}
+.conta-linha {
+  display: flex;
+  flex-direction: column;
+  gap: var(--e2);
+  padding-top: var(--e3);
+  border-top: var(--borda);
+}
+.conta-linha h5 {
+  margin: 0;
+  font-size: var(--fs-3);
+}
+.passos {
+  margin: 0;
+  padding-left: var(--e5);
+  display: flex;
+  flex-direction: column;
+  gap: var(--e1);
+}
+.passo-conta {
+  font-variant-numeric: tabular-nums;
+  font-feature-settings: 'tnum' 1;
+  font-weight: var(--peso-medio);
+}
+.passo-aviso {
+  color: var(--alerta-tinta);
+}
+.conta-total {
+  padding-top: var(--e3);
+  border-top: 2px solid var(--tinta);
+}
+
+.reforma {
+  display: flex;
+  flex-direction: column;
+  gap: var(--e4);
+  padding: var(--e4);
+  background: var(--folha-2);
+  border: var(--borda);
+}
+.reforma-cabeca {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--e2) var(--e3);
+  align-items: center;
+}
+.selo-simulacao {
+  display: inline-block;
+  padding: 0.125rem var(--e2);
+  border: 1px solid var(--info-borda);
+  color: var(--info-tinta);
+  background: var(--info-fundo);
+  font-size: var(--fs-1);
+  font-weight: var(--peso-medio);
+}
+.comparacao-notas {
+  display: flex;
+  flex-direction: column;
+  gap: var(--e2);
+}
+pre.json {
+  max-height: 22rem;
+  padding: var(--e3);
+  background: var(--papel);
+  border: var(--borda);
+  font-size: var(--fs-1);
+  white-space: pre;
+}
+.resultado-rodape {
+  padding-top: var(--e3);
+  border-top: var(--borda);
+}
+
+/* ── print: what the accountant files ───────────────────────────────────────── */
+@media print {
+  .resultado-impressao h2 {
+    font-size: 14pt;
+    margin-bottom: 4pt;
+  }
+  .mes-resultado {
+    break-before: auto;
+    padding-top: 12pt;
+  }
+  .conta-mes > summary,
+  .reforma-divisao > summary {
+    list-style: none;
+    color: inherit;
+    padding-left: 0;
+  }
+  .conta-mes,
+  .reforma-divisao,
+  .reforma {
+    border: 0;
+    background: none;
+    padding: 0;
+  }
+  .conta-corpo {
+    padding: 0;
+  }
+  .desatualizado-botao {
+    display: none;
+  }
+}
+
+.nota-mes-digitado {
+  display: flex;
+  flex-direction: column;
+  gap: 0.125rem;
+  margin-top: var(--e1);
+}
+
+.lista-sem-das {
+  display: flex;
+  flex-direction: column;
+  gap: var(--e2);
+}
+.meses-da-pendencia {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--e1) var(--e3);
+  margin-top: var(--e1);
+}

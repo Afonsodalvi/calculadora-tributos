@@ -7,7 +7,9 @@ import { format } from 'node:util';
 import { randomBytes } from 'node:crypto';
 import { lerConfig } from '../../src/http/config.js';
 import * as seguranca from '../../src/http/seguranca.js';
-import { subir } from '../lib/servidor.js';
+import { existsSync } from 'node:fs';
+import { join } from 'node:path';
+import { subir, raiz } from '../lib/servidor.js';
 
 const TOKEN = 'segredo-de-teste-com-32-caracteres!';
 
@@ -137,9 +139,9 @@ test('SEC-1: TRUSTED_PROXIES validado na partida', () => {
 });
 
 test('SEC-6: token de exemplo da documentação ou fraco demais é recusado na partida', () => {
-  assert.throws(() => lerConfig({ HOST: '0.0.0.0', API_TOKEN: 'troque-por-um-token-longo' }), /exemplo da documentação/);
-  assert.throws(() => lerConfig({ HOST: '0.0.0.0', API_TOKEN: 'TROQUE-POR-UM-TOKEN-LONGO' }), /exemplo da documentação/);
-  assert.throws(() => lerConfig({ HOST: '0.0.0.0', API_TOKEN: '<token com 16+ caracteres>' }), /exemplo da documentação/);
+  assert.throws(() => lerConfig({ HOST: '0.0.0.0', API_TOKEN: 'troque-por-um-token-longo' }), /texto de exemplo/);
+  assert.throws(() => lerConfig({ HOST: '0.0.0.0', API_TOKEN: 'TROQUE-POR-UM-TOKEN-LONGO' }), /texto de exemplo/);
+  assert.throws(() => lerConfig({ HOST: '0.0.0.0', API_TOKEN: '<token com 16+ caracteres>' }), /texto de exemplo/);
   assert.throws(() => lerConfig({ HOST: '0.0.0.0', API_TOKEN: 'aaaaaaaaaaaaaaaaaaaaaaaa' }), /fraco demais/);
   assert.throws(() => lerConfig({ HOST: '0.0.0.0', API_TOKEN: '1212121212121212' }), /fraco demais/);
   assert.throws(() => lerConfig({ HOST: '0.0.0.0', API_TOKEN: 'curto' }), /16 caracteres/);
@@ -156,7 +158,9 @@ test('SEC-2/DOS-10/R11: caminhos malformados ou impossíveis → 400/404, sem 50
       ['/%E0%A4%A', 400], ['/%E0', 400], ['/%00', 404], ['/index.html/x', 404], [`/${'a'.repeat(300)}`, 404],
       [`/index.html/${'A'.repeat(8000)}`, 404],
       ['/index.html/%0a%0aCalculadora%20de%20tributos%20pronta%20em%20http://evil.example:5180%0a', 404],
-      ['/nao-existe', 404], ['/..%2f..%2fetc/passwd', 403], ['/', 200],
+      ['/nao-existe', 404], ['/..%2f..%2fetc/passwd', 403],
+      // no build → the Portuguese 503 page (contract of the static server)
+      ['/', existsSync(join(raiz, 'web', 'dist', 'index.html')) ? 200 : 503],
     ];
     const { resultado, log } = await comLog(async () => {
       const out = [];
@@ -206,4 +210,34 @@ test('SEC-2: erro interno genuíno → 500 com uma linha de log escapada, sem pi
     assert.equal(linha.tipo, 'Error');
     assert.match(linha.onde, /revisao-seguranca\.test\.js/, 'diz onde falhou (primeiro quadro depois da mensagem)');
   } finally { await s.fechar(); }
+});
+
+test('modo local sem token atrás de um proxy esquecido: cabeçalhos de proxy fecham os dados (uma linha de aviso no log)', async () => {
+  const { mkdtempSync, rmSync } = await import('node:fs');
+  const { tmpdir } = await import('node:os');
+  const pasta = mkdtempSync(join(tmpdir(), 'proxy-local-'));
+  const s = await subir({ DATA_DIR: pasta });
+  const avisos = [];
+  const original = console.warn;
+  console.warn = (...a) => { avisos.push(format(...a)); };
+  try {
+    const host = `127.0.0.1:${s.cfg.port}`;
+    assert.equal((await s.chamar('/api/dados/backup', { headers: { host } })).status, 200, 'sem cabeçalho de proxy: uso local');
+    for (const h of [{ 'x-forwarded-for': '203.0.113.7' }, { via: '1.1 nginx' }, { forwarded: 'for=203.0.113.7' }, { 'x-real-ip': '203.0.113.7' }]) {
+      const r = await s.chamar('/api/dados/backup', { headers: { host, ...h } });
+      assert.equal(r.status, 403, JSON.stringify(h));
+      assert.match(r.json.erro, /API_TOKEN/);
+    }
+    const info = await s.chamar('/api/info', { headers: { host, 'x-forwarded-for': '203.0.113.7' } });
+    assert.equal(info.json.dadosSalvos, false);
+    assert.equal(info.json.pastaDados, null);
+    const origem = await s.chamar('/api/dados/empresas', { method: 'POST', body: { nome: 'x', regime: 'simples' }, headers: { host, origin: 'https://calc.exemplo.com.br' } });
+    assert.equal(origem.status, 403);
+    assert.match(origem.json.erro, /proxy_set_header Host/);
+    assert.equal(avisos.filter((l) => /modo local e sem API_TOKEN/.test(l)).length, 1, 'avisa uma vez só');
+  } finally {
+    console.warn = original;
+    await s.fechar();
+    rmSync(pasta, { recursive: true, force: true });
+  }
 });

@@ -1,4 +1,4 @@
-// DadosAbertosController of calculadora-rtc-regime-regular 1.7.2: the 33 GET routes under
+// DadosAbertosController of calculadora-rtc-regime-regular 1.7.3: the 33 GET routes under
 // /api/calculadora/dados-abertos (produces application/json). Arguments are resolved in the order of each
 // Java handler signature (the first failing one answers), then the @Pattern validation, then the service.
 // Routes are registered literal-first: the official router tries them in order, which reproduces Spring's

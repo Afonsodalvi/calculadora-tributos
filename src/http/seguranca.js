@@ -60,22 +60,26 @@ export function criarSeguranca(cfg) {
     return !cfg.local && hostsExtras.size === 0;
   }
 
-  /** Browser calls: same origin as the page, or a site listed in CORS_ORIGINS. */
-  function origemPermitida(req) {
+  /**
+   * Browser calls: same origin as the page, or a site listed in CORS_ORIGINS. With soListadas
+   * (the saved data, /api/dados/**), CORS_ORIGINS=* does not count: only sites listed by name.
+   */
+  function origemPermitida(req, { soListadas = false } = {}) {
     const origin = req.headers.origin;
     if (origin == null) return true;
     const semEsquema = String(origin).replace(/^https?:\/\//, '').toLowerCase();
     if (semEsquema === String(req.headers.host ?? '').toLowerCase()) return true;
-    return corsTodos || cors.has(origin);
+    return (corsTodos && !soListadas) || cors.has(origin);
   }
 
-  function cabecalhosCors(req) {
+  /** CORS answer headers; `dados` = the /api/dados/** routes (PUT/DELETE, x-confirmar, sites listed by name). */
+  function cabecalhosCors(req, { dados = false } = {}) {
     const origin = req.headers.origin;
-    if (origin == null || !(corsTodos || cors.has(origin))) return {};
+    if (origin == null || !((corsTodos && !dados) || cors.has(origin))) return {};
     return {
-      'access-control-allow-origin': corsTodos && !cfg.token ? '*' : origin,
-      'access-control-allow-methods': 'GET, POST, OPTIONS',
-      'access-control-allow-headers': 'content-type, authorization, x-api-key, x-filename',
+      'access-control-allow-origin': corsTodos && !cfg.token && !dados ? '*' : origin,
+      'access-control-allow-methods': dados ? 'GET, POST, PUT, DELETE, OPTIONS' : 'GET, POST, OPTIONS',
+      'access-control-allow-headers': `content-type, authorization, x-api-key, ${dados ? 'x-confirmar' : 'x-filename'}`,
       'access-control-expose-headers': 'x-warning-dados-simulados, x-calc-app-version, x-calc-db-version, retry-after',
       'access-control-max-age': '600',
       vary: 'Origin',
@@ -155,4 +159,4 @@ export const CABECALHOS_SEGURANCA = {
   'cross-origin-opener-policy': 'same-origin',
 };
 
-export const CSP_PAGINA = "default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'none'; frame-ancestors 'none'; form-action 'self'";
+export const CSP_PAGINA = "default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'none'; frame-ancestors 'none'; form-action 'self'";

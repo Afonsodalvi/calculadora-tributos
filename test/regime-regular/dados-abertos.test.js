@@ -1,4 +1,4 @@
-// Dados abertos (GET /api/calculadora/dados-abertos/**, DadosAbertosController of calculadora-rtc-regime-regular 1.7.2):
+// Dados abertos (GET /api/calculadora/dados-abertos/**, DadosAbertosController of calculadora-rtc-regime-regular 1.7.3):
 // - every official HTTP vector of the endpoints 'dados-abertos' and 'nomenclatura' through the real server;
 // - the unit vectors DadosAbertosService.*, NcmService.*, NcmAplicavelService/NbsAplicavelService.validar* and
 //   AliquotaResultadoDTO.* against the ported functions (real database, or the vectors' Mockito stubs);

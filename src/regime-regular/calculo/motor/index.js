@@ -1,4 +1,4 @@
-// Calculation engine of calculadora-rtc-regime-regular 1.7.2: CalculoTributoService.calcular(OperacaoModel)
+// Calculation engine of calculadora-rtc-regime-regular 1.7.3: CalculoTributoService.calcular(OperacaoModel)
 // → TributosDomain, plus the Jackson serialization of the result (CONTRATO-PORTE.md, "Interface
 // motor ↔ orquestração").
 //

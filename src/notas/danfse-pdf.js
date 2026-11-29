@@ -4,6 +4,7 @@
 // layouts seen in the wild (emissor nacional and municipal emitters).
 //
 // items: [{ x, y, str }] with y growing downwards (page top = 0).
+import { ErroNota } from './erros.js';
 
 const norm = (s) => s.slice(0, 400).normalize('NFD').replace(/[̀-ͯ]/g, '').toUpperCase().replace(/\s+/g, ' ').trim();
 // a DANFSe cell holds a few words; capping it keeps every later regex linear on hostile PDF text
@@ -50,6 +51,14 @@ export function parsePercent(v) {
   // bounded prefix, as in parseMoney: the unanchored [\d.]+ is quadratic on a long run of digits
   const m = /([\d.]+(?:,\d+)?)\s*%/.exec(v.slice(0, 60));
   return m ? m[1].replace(/\./g, '').replace(',', '.') : null;
+}
+
+/** "5,00%" or "5,00" → "5.00": the official DANFSe generator prints "Alíquota Aplicada" without "%". */
+export function parseAliquota(v) {
+  const p = parsePercent(v);
+  if (p) return p;
+  const m = /^(\d{1,3})(?:,(\d{1,4}))?$/.exec((dash(v) ?? '').trim().slice(0, 20));
+  return m ? `${m[1]}.${(m[2] ?? '').padEnd(2, '0')}` : null;
 }
 
 /** "01/11/2026" or "09/11/2026 11:58:14" → "2026-11-01" */
@@ -105,9 +114,10 @@ function mapTpBM(v) {
   const n = norm(v ?? '');
   if (!n || n === 'NENHUM') return null;
   if (n.includes('ISENCAO')) return '1';
+  // "Alíquota Diferenciada de 'x' %" (type 4) carries a "%": test it before the percentage branch
+  if (n.includes('ALIQUOTA') || n.includes('DIFERENCIADA')) return '4';
   if (n.includes('PERCENTUAL') || n.includes('%')) return '2';
   if (n.includes('VALOR') || n.includes('R$')) return '3';
-  if (n.includes('ALIQUOTA')) return '4';
   return null;
 }
 
@@ -119,7 +129,10 @@ export function parseDanfse(items) {
   const g = gridFromItems(items);
   const isDanfse = g.cells.some((c) => /DANFSE|DANFESE|DOCUMENTO AUXILIAR DA NFS-E/.test(c.n));
   const marcaDagua = g.cells.find((c) => /^(CANCELADA|SUBSTITUIDA)$/.test(c.n))?.str ?? null;
-  if (!isDanfse) throw new Error('O PDF não parece ser um DANFSe (Documento Auxiliar da NFS-e).');
+  if (!isDanfse) {
+    throw new ErroNota('O PDF não parece ser um DANFSe (Documento Auxiliar da NFS-e). Esta calculadora lê o DANFSe e o XML da NFS-e, '
+      + 'da NF-e e da NFC-e: para uma NF-e ou NFC-e, envie o XML (o PDF do DANFE não é lido).');
+  }
 
   const prest = g.findLabel(/^PRESTADOR \/ FORNECEDOR|^EMITENTE DA NFS-E$/);
   const prestHeader = g.findLabel(/^PRESTADOR \/ FORNECEDOR/);
@@ -129,7 +142,8 @@ export function parseDanfse(items) {
   const yT = toma?.y ?? Infinity;
 
   // header labels can sit 1-2 units above/below the first label row of the section
-  const sectionValue = (re, from, to) => g.value(re, from - 3, to - 3);
+  // the first row label sits 2.89 pt above the section title: 5 pt of slack, not 3
+  const sectionValue = (re, from, to) => g.value(re, from - 5, to - 5);
 
   let chave = alfanum(g.value(/^CHAVE DE ACESSO DA NFS-E/));
   if (chave.length !== 50) {
@@ -196,7 +210,7 @@ export function parseDanfse(items) {
       tpRetISSQN: mapTpRetISSQN(g.value(/^RETENCAO DO ISSQN/)),
       tpBM: mapTpBM(g.value(/^BENEFICIO MUNICIPAL/)),
       baseCalculo: parseMoney(g.value(/^BC ISSQN/)),
-      aliquota: parsePercent(g.value(/^ALIQUOTA APLICADA/)),
+      aliquota: parseAliquota(g.value(/^ALIQUOTA APLICADA/)),
       valor: parseMoney(g.value(/^ISSQN APURADO/)),
     },
     valores: {

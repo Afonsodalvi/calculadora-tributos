@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { Dec } from '../../src/core/decimal.js';
-import { criarDas } from '../../src/simples/das.js';
+import { criarDas, proporcionalFederaisEIbs } from '../../src/simples/das.js';
 import { ATIVIDADES } from '../../src/simples/atividades.js';
 
 const tabelas = JSON.parse(readFileSync(new URL('../../data/anexos.json', import.meta.url)));
@@ -127,4 +127,70 @@ test('linha de alíquotas efetivas para a calculadora oficial (2027) e nula até
   const alto = das.linhaAliquotasEfetivas('2027-10', D('4000000'), null);
   assert.equal(alto.impedimentoSublimite, true);
   assert.equal(alto.anexoI.pIBSSN, null);
+});
+
+// ─── ISS do Anexo V acima do sublimite, a partir de 2027 ─────────────────────────────────────────
+// LC 123/2006 art. 18 §1º-B, I (redação da LC 227/2026) e Res. CGSN 140/2018 art. 21, III (redação da Res. CGSN
+// 190/2026, efeitos a partir de 01/01/2027): "o percentual efetivo máximo destinado ao ISS será de 5% (cinco por
+// cento), e que eventual diferença será transferida, de forma proporcional, aos tributos federais e IBS da mesma
+// faixa de receita bruta anual". Art. 21, IV: com RBT12 acima da 5ª faixa e sublimite não excedido, ICMS, ISS e
+// IBS pela fórmula da 5ª faixa. O Anexo XXII da LC 214/2025 (Anexo V) não traz nota de teto nem tabela de
+// redistribuição (ao contrário dos Anexos XX e XXI, III e IV), então vale a regra geral: teto de 5% em todos os
+// anos e excedente proporcional aos federais e ao IBS da 5ª faixa.
+
+test('regra proporcional = tabelas impressas na lei e na Res. CGSN 140 (III, IV e V, 2018–2032), ±0,01', () => {
+  let conferidas = 0;
+  for (const p of tabelas.periodos) for (const a of ['III', 'IV', 'V']) {
+    const f5 = p.anexos[a].faixas[4];
+    const tabela = f5.tetoIss?.excedente ?? p.anexos[a].faixas[5].redistribuicaoIss;
+    if (!tabela) continue;
+    const prop = proporcionalFederaisEIbs(f5.reparticao);
+    assert.deepEqual(Object.keys(prop).sort(), Object.keys(tabela).sort(), `${p.id} ${a}`);
+    for (const [t, v] of Object.entries(tabela)) assert.ok(D(prop[t]).sub(D(v)).abs().cmp('0.01') <= 0, `${p.id} ${a} ${t}: ${prop[t]} × ${v}`);
+    conferidas++;
+  }
+  assert.equal(conferidas, 13);
+});
+
+test('Anexo V 2027–2028, RBT12 > 3,6 mi e sublimite não excedido: ISS 5% e excedente aos federais e IBS (nada some)', () => {
+  const rbt = D('4500000');
+  for (const competencia of ['2027-06', '2028-12']) {
+    const r = das.calcularReceita({ competencia, rbt12: rbt, folha12: null, valor: D('100000'), das: { anexo: 'V' }, sublimiteExcedido: false });
+    assert.equal(r.tributos.ISS.percentual.cmp('5'), 0, competencia);
+    assert.equal(r.tetoIssAplicado, true);
+    // soma = AE da 6ª faixa (federais: 35,10 + 15,54 + 19,78 + 29,58 = 100%) + AE da 5ª × (ISS 23,5% + IBS 0,19%)
+    const ae5 = rbt.mul('23').sub(D('62100').mul('100')).div(rbt, 30); // 21,62%
+    const esperado = r.aliquotaEfetiva.add(ae5.mul('23.69').div('100', 30));
+    assert.ok(r.aliquotaAplicada.sub(esperado).abs().cmp('0.00000000000000000001') < 0, `${r.aliquotaAplicada} != ${esperado}`);
+    // excedente: 21,62% × 23,5% − 5% = 0,0807%; o IRPJ recebe 23/76,5 dele, o IBS 0,19/76,5
+    const excesso = ae5.mul('23.5').div('100', 30).sub(D('5'));
+    const irpj6 = r.aliquotaEfetiva.mul('35.1').div('100', 30);
+    assert.ok(r.tributos.IRPJ.percentual.sub(irpj6.add(excesso.mul('23').div('76.5', 30))).abs().cmp('0.00000000000000000001') < 0);
+    const ibs5 = ae5.mul('0.19').div('100', 30);
+    assert.ok(r.tributos.IBS.percentual.sub(ibs5.add(excesso.mul('0.19').div('76.5', 30))).abs().cmp('0.00000000000000000001') < 0);
+    assert.equal(r.total.toString(), '23521.78', competencia); // antes: 23.441,08 (R$ 80,70 do excedente sumiam)
+  }
+  // 2026 continua pela tabela da Res. CGSN 140 (sem IBS)
+  assert.equal(das.calcularReceita({ competencia: '2026-06', rbt12: rbt, folha12: null, valor: D('100000'), das: { anexo: 'V' }, sublimiteExcedido: false }).total.toString(), '23580.70');
+});
+
+test('Anexo V 2029–2032: o ISS da 5ª faixa (21,15% a 14,10% da AE) nunca passa de 5%, mesmo com RBT12 de R$ 4,8 mi', () => {
+  const rbt = D('4800000');
+  const ae5 = rbt.mul('23').sub(D('62100').mul('100')).div(rbt, 30); // 21,70625%, a maior AE possível da fórmula
+  for (const competencia of ['2029-01', '2030-01', '2031-01', '2032-01']) {
+    const p = das.partilha(das.periodo(competencia), 'V', rbt, { comRedistribuicao: true, sublimiteExcedido: false });
+    assert.ok(p.percentuais.ISS.cmp('5') < 0, `${competencia}: ${p.percentuais.ISS}`);
+    assert.equal(p.tetoIssAplicado, false, competencia);
+    const issIbs = Object.values(das.periodo(competencia).anexos.V.faixas[5].subnacionaisPela5aFaixa.percentuais).reduce((s, v) => s.add(D(v)), Dec.ZERO);
+    assert.equal(issIbs.cmp('23.5'), 0, `${competencia}: ISS + IBS da 5ª faixa = 23,5%`);
+    const soma = Object.values(p.percentuais).reduce((s, v) => s.add(v), Dec.ZERO);
+    assert.ok(soma.sub(p.ae.add(ae5.mul('23.5').div('100', 30))).abs().cmp('0.00000000000000000001') < 0, competencia);
+  }
+});
+
+test('linha de alíquotas (calculadora oficial) do Anexo V em 2027 acima do sublimite inclui o IBS redistribuído', () => {
+  const linha = das.linhaAliquotasEfetivas('2027-06', D('4500000'), null, { sublimiteExcedido: false });
+  const p = das.partilha(das.periodo('2027-06'), 'V', D('4500000'), { comRedistribuicao: true, sublimiteExcedido: false });
+  assert.equal(linha.anexoV.pIBSSN, p.percentuais.IBS.toString());
+  assert.ok(D(linha.anexoV.pIBSSN).cmp(D('21.62').mul('0.19').div('100', 30)) > 0, 'IBS maior que só a fórmula da 5ª faixa');
 });

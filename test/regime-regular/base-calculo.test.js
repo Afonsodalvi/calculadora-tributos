@@ -1,5 +1,5 @@
 // Base de cálculo (CIBS / IS / unificada NF-e e NFS-e), NFS-e auxiliar e pedágio — porte de
-// calculadora-rtc-regime-regular 1.7.2:
+// calculadora-rtc-regime-regular 1.7.3 (código igual ao da 1.7.2; a 1.7.3 só traz a migração V0074, seção 5):
 //  1. every official HTTP vector of these endpoints through the real server (test/lib/servidor.js);
 //  2. every official unit vector of BaseCalculoService, BaseCalculoUnificadaService, NfseService,
 //     PedagioService, TributoTotalPedagioOutput and ComponentesBaseCalculoInput (direct calls, as
@@ -282,7 +282,11 @@ const CAPTURADOS = [
   ["POST","/api/calculadora/nfse/indicador-operacao/validate","{\"cIndOp\":\"100301\",\"cClassTrib\":\"000001\",\"nbs\":\"115021000\",\"dataOcorrenciaFatoGerador\":\"2026-02-30\"}",{},400,"{\"detail\":\"JSON parse error: Campo 'dataOcorrenciaFatoGerador' [2026-02-30] inválido. Formato esperado: 'yyyy-MM-dd'. Exemplo de valor: '2026-01-05'\",\"instance\":\"/api/calculadora/nfse/indicador-operacao/validate\",\"status\":400,\"title\":\"Erro de sistema não previsto\",\"type\":\"http://localhost/errors/erro-de-sistema-nao-previsto\"}"],
   ["POST","/api/calculadora/nfse/indicador-operacao/validate","{\"cIndOp\":\"\",\"cClassTrib\":\"000001\",\"nbs\":\"115021000\",\"dataOcorrenciaFatoGerador\":\"2026-01-01\"}",{},400,"{\"detail\":\"Um ou mais campos são inválidos - [cIndOp: O campo cIndOp deve conter exatamente 6 dígitos numéricos] [cIndOp: O campo cIndOp é obrigatório] \",\"instance\":\"/api/calculadora/nfse/indicador-operacao/validate\",\"status\":400,\"title\":\"Campos inválidos.\",\"type\":\"http://localhost/errors/erro-de-sistema-nao-previsto\"}"],
   ["GET","/api/calculadora/nfse/local-operacao?cIndOp=100301&dataOcorrenciaFatoGerador=2026-01-01",null,{},200,"{\"cIndOp\":\"100301\",\"codigoLocalFornecimento\":11,\"codigoLocalIncidencia\":2,\"dataOcorrenciaFatoGerador\":\"2026-01-01\",\"localFornecimento\":\"Local do domicílio principal do adquirente residente ou domiciliado no País. Nas aquisições indicadas no art. 11, §4º, II, considera-se domicílio principal do adquirente o estabelecimento matriz\",\"localIncidencia\":\"Endereço do Tomador/Adquirente\"}"],
-  ["GET","/api/calculadora/nfse/local-operacao?cIndOp=010104&dataOcorrenciaFatoGerador=2026-12-01",null,{},200,"{\"cIndOp\":\"010104\",\"codigoLocalFornecimento\":18,\"dataOcorrenciaFatoGerador\":\"2026-12-01\",\"localFornecimento\":\"Local onde se encontra o bem móvel material\"}"],
+  // 010104 em 01/12/2026: o oráculo 1.7.2 com a base V0073 respondia 200 (a tabela nova começava em 01/12). A V0074
+  // (1.7.3) adiou o início para 07/12, então em 01/12 a resposta passa a ser o 404 de indicador inexistente, com o
+  // mesmo texto do caso '999999' capturado abaixo; a resposta 200 capturada vale agora a partir de 07/12.
+  ["GET","/api/calculadora/nfse/local-operacao?cIndOp=010104&dataOcorrenciaFatoGerador=2026-12-01",null,{},404,"{\"detail\":\"Indicador de operação '010104' não encontrado para a data 2026-12-01\",\"instance\":\"/api/calculadora/nfse/local-operacao\",\"status\":404,\"title\":\"Erro de sistema não previsto\",\"type\":\"http://localhost/errors/erro-de-sistema-nao-previsto\"}"],
+  ["GET","/api/calculadora/nfse/local-operacao?cIndOp=010104&dataOcorrenciaFatoGerador=2026-12-07",null,{},200,"{\"cIndOp\":\"010104\",\"codigoLocalFornecimento\":18,\"dataOcorrenciaFatoGerador\":\"2026-12-07\",\"localFornecimento\":\"Local onde se encontra o bem móvel material\"}"],
   ["GET","/api/calculadora/nfse/local-operacao?cIndOp=100301&dataOcorrenciaFatoGerador=20/01/26",null,{},404,"{\"detail\":\"Indicador de operação '100301' não encontrado para a data 0026-01-20\",\"instance\":\"/api/calculadora/nfse/local-operacao\",\"status\":404,\"title\":\"Erro de sistema não previsto\",\"type\":\"http://localhost/errors/erro-de-sistema-nao-previsto\"}"],
   ["GET","/api/calculadora/nfse/local-operacao?cIndOp=100301&dataOcorrenciaFatoGerador=30/02/2026",null,{},200,"{\"cIndOp\":\"100301\",\"codigoLocalFornecimento\":11,\"codigoLocalIncidencia\":2,\"dataOcorrenciaFatoGerador\":\"2026-02-28\",\"localFornecimento\":\"Local do domicílio principal do adquirente residente ou domiciliado no País. Nas aquisições indicadas no art. 11, §4º, II, considera-se domicílio principal do adquirente o estabelecimento matriz\",\"localIncidencia\":\"Endereço do Tomador/Adquirente\"}"],
   ["GET","/api/calculadora/nfse/local-operacao?cIndOp=100301&dataOcorrenciaFatoGerador=1/20/26",null,{"accept-language":"en-US"},200,"{\"cIndOp\":\"100301\",\"codigoLocalFornecimento\":11,\"codigoLocalIncidencia\":2,\"dataOcorrenciaFatoGerador\":\"2026-01-20\",\"localFornecimento\":\"Local do domicílio principal do adquirente residente ou domiciliado no País. Nas aquisições indicadas no art. 11, §4º, II, considera-se domicílio principal do adquirente o estabelecimento matriz\",\"localIncidencia\":\"Endereço do Tomador/Adquirente\"}"],
@@ -332,6 +336,84 @@ describe('respostas do oráculo (byte a byte, servidor real)', () => {
     const r = await s.chamar('/api/calculadora/pedagio', { method: 'POST', headers: { 'content-type': 'application/json' }, body: CAPTURADOS.find((c) => c[0] === 'POST' && c[1] === '/api/calculadora/pedagio')[2] });
     assert.equal(r.status, 200);
     assert.equal(r.headers['x-warning-dados-simulados'], undefined);
+  });
+});
+
+// ─── 5. V0074 (1.7.3): new vigência boundary of the NFS-e operation indicators ─────
+//
+// Derivation (flyway/sql/manutencao/V0074__ajustes_vigencia_cindop.sql, tag 1.7.3, 26/11/2026):
+//   UPDATE CLASSIF_NBS_INDOP_LC        SET CNIL_FIM_VIGENCIA    = '2026-12-06' WHERE CNIL_FIM_VIGENCIA    = '2026-11-30';
+//   UPDATE CLASSIF_NBS_INDOP_LC        SET CNIL_INICIO_VIGENCIA = '2026-12-07' WHERE CNIL_INICIO_VIGENCIA = '2026-12-01';
+//   (the same two UPDATEs on INDICADOR_OPERACAO_IBS_CBS, columns IOIC_FIM_VIGENCIA / IOIC_INICIO_VIGENCIA)
+// In the V0073 base, 1.677 + 26 rows ended on 30/11 (the "old" table: 26 indicators) and 1.603 + 40 rows began on
+// 01/12 (the "new" table: 40 indicators); no row ended on 06/12 nor began on 07/12. So, with the V0074:
+//   - 06/12/2026 is the LAST day of the old table and 07/12/2026 the FIRST day of the new one;
+//   - every answer for 01/12–06/12 equals the answer for 30/11 (date field aside), and 07/12 equals what 01/12
+//     answered before (the 200 of 010104 captured from the 1.7.2 oracle, section 3);
+//   - only in the old table: 030103 030104 050103 050104; only in the new: the 18 codes in SO_NOVA below.
+// The NfseService query is "inicio <= data AND (fim IS NULL OR fim >= data)" (both ends inclusive).
+describe('V0074: vigências 06/12/2026 (última da tabela antiga) e 07/12/2026 (primeira da nova)', () => {
+  const ANTIGA = ['020101', '020201', '020301', '030101', '030102', '030103', '030104', '040101', '050101', '050102', '050103', '050104', '050201',
+    '060101', '070101', '070102', '080101', '100101', '100102', '100201', '100301', '100302', '100401', '100501', '100502', '100601'];
+  const SO_ANTIGA = ['030103', '030104', '050103', '050104'];
+  const SO_NOVA = ['010101', '010102', '010103', '010104', '010105', '010106', '010201', '010202', '020102', '020202', '020401', '090101', '090102',
+    '110101', '110201', '120101', '130101', '130201'];
+  const NOVA = [...ANTIGA.filter((c) => !SO_ANTIGA.includes(c)), ...SO_NOVA].sort();
+  const naoEncontrado = (c, d) => `{"detail":"Indicador de operação '${c}' não encontrado para a data ${d}","instance":"/api/calculadora/nfse/local-operacao","status":404,"title":"Erro de sistema não previsto","type":"http://localhost/errors/erro-de-sistema-nao-previsto"}`;
+  let s;
+  let base;
+  before(async () => {
+    const { subir } = await import('../lib/servidor.js');
+    s = await subir();
+    base = abrirBanco(`${RAIZ}data/calculadora-pro.db`);
+  });
+  after(async () => { base?.close(); await s?.fechar(); });
+  const listar = async (d) => {
+    const r = await s.chamar(`/api/calculadora/nfse/indicador-operacao?dataOcorrenciaFatoGerador=${d}`);
+    assert.equal(r.status, 200, r.texto);
+    return r.json.map((x) => x.cIndOp);
+  };
+  const local = async (c, d) => s.chamar(`/api/calculadora/nfse/local-operacao?cIndOp=${c}&dataOcorrenciaFatoGerador=${d}`);
+
+  test('a base é a V0074 e as vigências seguem o UPDATE da migração', () => {
+    assert.deepEqual({ ...base.get('SELECT VRBD_VERSAO_BASE_DADO v, VRBD_DATA d FROM VERSAO_BASE_DADO ORDER BY VRBD_ID DESC LIMIT 1') }, { v: 'V0074', d: '2026-11-26 00:00:00' });
+    const n = (sql) => base.get(sql).n;
+    assert.equal(n("SELECT count(*) n FROM CLASSIF_NBS_INDOP_LC WHERE CNIL_FIM_VIGENCIA = '2026-12-06'"), 1677);
+    assert.equal(n("SELECT count(*) n FROM CLASSIF_NBS_INDOP_LC WHERE CNIL_INICIO_VIGENCIA = '2026-12-07'"), 1603);
+    assert.equal(n("SELECT count(*) n FROM INDICADOR_OPERACAO_IBS_CBS WHERE IOIC_FIM_VIGENCIA = '2026-12-06'"), 26);
+    assert.equal(n("SELECT count(*) n FROM INDICADOR_OPERACAO_IBS_CBS WHERE IOIC_INICIO_VIGENCIA = '2026-12-07'"), 40);
+    assert.equal(n("SELECT count(*) n FROM CLASSIF_NBS_INDOP_LC WHERE CNIL_FIM_VIGENCIA = '2026-11-30' OR CNIL_INICIO_VIGENCIA = '2026-12-01'"), 0);
+    assert.equal(n("SELECT count(*) n FROM INDICADOR_OPERACAO_IBS_CBS WHERE IOIC_FIM_VIGENCIA = '2026-11-30' OR IOIC_INICIO_VIGENCIA = '2026-12-01'"), 0);
+  });
+
+  test('indicador-operacao: 26 da tabela antiga de 30/11 a 06/12; 40 da nova em 07/12', async () => {
+    for (const d of ['2026-11-30', '2026-12-01', '2026-12-03', '2026-12-06']) assert.deepEqual(await listar(d), ANTIGA, d);
+    assert.deepEqual(await listar('2026-12-07'), NOVA);
+    assert.deepEqual(await listar('2027-01-01'), NOVA);
+  });
+
+  test('local-operacao 030103 (só na antiga): 200 em 06/12, 404 em 07/12', async () => {
+    const a = await local('030103', '2026-11-30');
+    const b = await local('030103', '2026-12-06');
+    assert.equal(b.status, 200, b.texto);
+    assert.equal(b.texto, a.texto.replace('"2026-11-30"', '"2026-12-06"'), 'mesma linha, só a data muda');
+    assert.equal(b.texto, '{"cIndOp":"030103","codigoLocalFornecimento":3,"codigoLocalIncidencia":1,"dataOcorrenciaFatoGerador":"2026-12-06","localFornecimento":"Endereço do destinatário","localIncidencia":"Endereço do Destinatário"}');
+    const c = await local('030103', '2026-12-07');
+    assert.equal(c.status, 404);
+    assert.equal(normalizar(c.texto), naoEncontrado('030103', '2026-12-07'));
+  });
+
+  test('local-operacao 010104 (só na nova): 404 em 06/12, 200 em 07/12', async () => {
+    const a = await local('010104', '2026-12-06');
+    assert.equal(a.status, 404);
+    assert.equal(normalizar(a.texto), naoEncontrado('010104', '2026-12-06'));
+    const b = await local('010104', '2026-12-07');
+    assert.equal(b.status, 200, b.texto);
+    assert.equal(b.texto, '{"cIndOp":"010104","codigoLocalFornecimento":18,"dataOcorrenciaFatoGerador":"2026-12-07","localFornecimento":"Local onde se encontra o bem móvel material"}');
+  });
+
+  test('indicadores comuns às duas tabelas (100301) respondem nos dois lados da fronteira', async () => {
+    for (const d of ['2026-12-06', '2026-12-07']) assert.equal((await local('100301', d)).status, 200, d);
   });
 });
 

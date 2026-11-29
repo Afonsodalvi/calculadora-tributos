@@ -4,7 +4,10 @@
 // ponytail: indexOf-based tag reader (linear time), not a full XML parser — fine for SEFAZ/ADN
 // generated XML; swap for a real parser if someone feeds hand-edited XML with CDATA around tags.
 
+import { ErroNota } from './erros.js';
+
 export const LIMITE_XML = 1024 * 1024; // fiscal XMLs are a few KB
+export const MSG_XML_GRANDE = 'XML grande demais para uma nota fiscal (o limite é 1 MB). Envie o XML de uma nota por vez.';
 
 function semComentarios(xml) {
   let out = '', i = 0;
@@ -18,7 +21,7 @@ function semComentarios(xml) {
   }
 }
 const stripNs = (xml) => {
-  if (xml.length > LIMITE_XML) throw new Error('XML grande demais para uma nota fiscal.');
+  if (xml.length > LIMITE_XML) throw new ErroNota(MSG_XML_GRANDE);
   return semComentarios(xml).replace(/<(\/?)[A-Za-z_][\w.-]*:/g, '<$1');
 };
 
@@ -77,7 +80,7 @@ export function parseNfseXml(text) {
   const x = stripNs(text);
   const infNFSe = tags(x, 'infNFSe')[0] ?? '';
   const dps = tags(x, 'infDPS')[0];
-  if (!dps) throw new Error('XML não é uma NFS-e do padrão nacional (infDPS ausente).');
+  if (!dps) throw new ErroNota('Este XML não é de uma NFS-e do padrão nacional (falta o grupo infDPS). Envie o XML da NFS-e baixado do Emissor Nacional ou do portal da prefeitura, ou o DANFSe em PDF.');
   const prest = tags(dps, 'prest')[0] ?? '';
   const regTrib = tags(prest, 'regTrib')[0] ?? '';
   const toma = tags(dps, 'toma')[0] ?? '';
@@ -172,7 +175,7 @@ function rtcNfse(foraDps, dps, { toma, serv, valores, ibscbs, emit, valNfse }) {
 export function parseNfeXml(text) {
   const x = stripNs(text);
   const inf = tags(x, 'infNFe')[0];
-  if (!inf) throw new Error('XML não é uma NF-e/NFC-e (infNFe ausente).');
+  if (!inf) throw new ErroNota('Este XML não é de uma NF-e/NFC-e (falta o grupo infNFe). Envie o XML autorizado da nota (o arquivo que a SEFAZ devolve, em geral terminado em -nfe.xml ou -procNFe.xml).');
   const ide = tags(inf, 'ide')[0] ?? '';
   const emit = tags(inf, 'emit')[0] ?? '';
   const dest = tags(inf, 'dest')[0] ?? '';

@@ -1,5 +1,6 @@
-// Minimal router + request helpers. Each module registers its routes; a handler receives a
-// context and returns { status, body, headers?, tipo? } (body object → JSON, string → text).
+// Minimal router + request helpers. Each module registers its routes (get/post/put/delete, path as
+// a string or a RegExp whose groups are the params); a handler receives a context and returns
+// { status, body, headers?, tipo? } (body object → JSON, string → text).
 // Route options for the official APIs (src/regime-regular/comum/spring.js, hooked in src/app.js):
 //   oficial: 'regime-regular' | 'simples'  — Spring/Tomcat behaviour for the path (404/405/415/406…);
 //   consome: ['application/json']           — consumes (default for POST); produz: ['application/json'].
@@ -45,7 +46,7 @@ export function criarRoteador() {
     return { outroMetodo };
   }
 
-  return { get: add('GET'), post: add('POST'), achar, rotas };
+  return { get: add('GET'), post: add('POST'), put: add('PUT'), delete: add('DELETE'), achar, rotas };
 }
 
 /** Context passed to handlers. */

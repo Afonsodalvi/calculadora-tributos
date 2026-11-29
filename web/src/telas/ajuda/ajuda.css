@@ -1,0 +1,214 @@
+/* Ajuda screen (#/ajuda). */
+.ajuda-sumario ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--e2) var(--e4);
+  margin: 0;
+  padding: var(--e3) var(--e4);
+  list-style: none;
+  background: var(--folha);
+  border: var(--borda);
+}
+.ajuda-sumario a[aria-current] {
+  font-weight: var(--peso-forte);
+}
+
+.ajuda-secao {
+  scroll-margin-top: var(--e4);
+}
+.ajuda-secao section {
+  scroll-margin-top: var(--e4);
+}
+.ajuda-secao h4 {
+  margin-top: var(--e2);
+}
+/* the section or term opened by its link (#/ajuda/fator-r) */
+.ajuda-alvo {
+  outline: 2px solid var(--info-borda);
+  outline-offset: var(--e2);
+}
+.glossario-item.ajuda-alvo {
+  outline-offset: -2px;
+  background: var(--info-fundo);
+}
+
+/* three first steps */
+.ajuda-passos {
+  counter-reset: passo;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr));
+  gap: var(--e4);
+}
+.ajuda-passos > li {
+  counter-increment: passo;
+  display: flex;
+  flex-direction: column;
+  gap: var(--e2);
+  padding: var(--e4);
+  background: var(--folha);
+  border: var(--borda);
+}
+.ajuda-passos > li::before {
+  content: counter(passo);
+  display: inline-grid;
+  place-items: center;
+  width: 2rem;
+  height: 2rem;
+  border: 2px solid var(--verde);
+  color: var(--verde);
+  font-weight: var(--peso-total);
+  font-variant-numeric: tabular-nums;
+}
+.ajuda-passos h3 {
+  font-size: var(--fs-4);
+}
+
+.ajuda-formula {
+  max-width: none;
+  padding: var(--e3) var(--e4);
+  background: var(--folha);
+  border: var(--borda);
+  border-left: 4px solid var(--verde);
+  font-weight: var(--peso-medio);
+}
+
+.ajuda-lista {
+  margin: 0;
+  padding-left: var(--e5);
+  display: flex;
+  flex-direction: column;
+  gap: var(--e2);
+  max-width: var(--largura-texto);
+}
+
+.ajuda-tabela-rolagem {
+  max-width: 100%;
+  overflow-x: auto;
+  background: var(--folha);
+  border: var(--borda);
+}
+.ajuda-tabela {
+  width: 100%;
+  font-size: var(--fs-2);
+}
+.ajuda-tabela th,
+.ajuda-tabela td {
+  padding: var(--e2) var(--e3);
+  text-align: left;
+  border-bottom: var(--borda);
+  white-space: nowrap;
+}
+.ajuda-tabela thead th {
+  background: var(--folha-2);
+  color: var(--tinta-2);
+  font-size: var(--fs-1);
+  font-weight: var(--peso-medio);
+}
+.ajuda-tabela tbody th {
+  font-weight: var(--peso-medio);
+}
+.ajuda-tabela .numero-col,
+.ajuda-tabela td.numero {
+  text-align: right;
+}
+.ajuda-tabela tfoot th,
+.ajuda-tabela tfoot td {
+  font-weight: var(--peso-forte);
+  border-top: 2px solid var(--tinta);
+  border-bottom: 0;
+}
+
+.ajuda-caminho {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--e3);
+  max-width: none;
+}
+.ajuda-caminho code {
+  padding: var(--e2) var(--e3);
+  background: var(--folha);
+  border: var(--borda);
+  overflow-wrap: anywhere;
+}
+.ajuda-pastas {
+  margin: 0;
+  display: grid;
+  gap: var(--e2);
+}
+.ajuda-pastas > div {
+  display: grid;
+  grid-template-columns: 6rem 1fr;
+  gap: var(--e3);
+}
+.ajuda-pastas dt {
+  color: var(--tinta-2);
+}
+.ajuda-pastas dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+/* common problems */
+.ajuda-perguntas {
+  border: var(--borda);
+  background: var(--folha);
+}
+.ajuda-pergunta + .ajuda-pergunta {
+  border-top: var(--borda);
+}
+.ajuda-pergunta summary {
+  padding: var(--e3) var(--e4);
+  cursor: pointer;
+  font-weight: var(--peso-medio);
+}
+.ajuda-pergunta summary:hover {
+  background: var(--folha-2);
+}
+.ajuda-pergunta > p {
+  padding: 0 var(--e4) var(--e4);
+}
+
+.glossario {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 22rem), 1fr));
+  margin: 0;
+  border-top: var(--borda);
+  border-left: var(--borda);
+}
+.glossario-item {
+  display: flex;
+  flex-direction: column;
+  gap: var(--e1);
+  padding: var(--e3) var(--e4) var(--e4);
+  background: var(--folha);
+  border-right: var(--borda);
+  border-bottom: var(--borda);
+  scroll-margin-top: var(--e4);
+}
+.glossario-item dt {
+  font-weight: var(--peso-forte);
+  font-size: var(--fs-4);
+}
+.glossario-item dd {
+  margin: 0;
+}
+.glossario-onde {
+  color: var(--tinta-2);
+  font-size: var(--fs-2);
+}
+
+@media print {
+  .ajuda-alvo {
+    outline: none;
+  }
+  .ajuda-pergunta > p {
+    padding-top: var(--e2);
+  }
+  .ajuda-tabela-rolagem {
+    overflow: visible;
+  }
+}

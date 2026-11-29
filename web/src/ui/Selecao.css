@@ -1,0 +1,36 @@
+.selecao-caixa {
+  position: relative;
+  display: flex;
+  max-width: 100%;
+}
+.selecao {
+  appearance: none;
+  width: 100%;
+  min-height: 2.75rem;
+  padding: var(--e2) 2.5rem var(--e2) var(--e3);
+  background: var(--folha);
+  border: var(--borda-forte);
+  border-radius: var(--raio-controle);
+  font-size: var(--fs-3);
+  cursor: pointer;
+  text-overflow: ellipsis;
+}
+.selecao:focus-visible {
+  outline: 3px solid var(--foco);
+  outline-offset: 1px;
+  border-color: var(--tinta);
+}
+.campo-com-erro .selecao {
+  border-color: var(--erro-tinta);
+  box-shadow: inset 3px 0 0 var(--erro-tinta);
+}
+.selecao-seta {
+  position: absolute;
+  right: var(--e3);
+  top: 50%;
+  width: 0.75rem;
+  height: 0.5rem;
+  transform: translateY(-50%);
+  pointer-events: none;
+  color: var(--tinta-2);
+}

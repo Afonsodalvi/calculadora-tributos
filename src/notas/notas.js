@@ -3,7 +3,8 @@
 import { createHash } from 'node:crypto';
 import { Dec } from '../core/decimal.js';
 import { ATIVIDADES, sugerirAtividade, sugerirPorCfop, icmsSubstituido, cfopExportacao } from '../simples/atividades.js';
-import { LIMITE_XML, tags, tag } from './xml-nf.js';
+import { LIMITE_XML, MSG_XML_GRANDE, tags, tag } from './xml-nf.js';
+import { ErroNota } from './erros.js';
 
 const VALOR = /^\d{1,13}\.\d{2}$/;
 const somar = (...vs) => vs.reduce((s, v) => s.add(Dec.of(v ?? '0')), Dec.ZERO);
@@ -103,7 +104,7 @@ const REGISTRADO = ['135', '155']; // retEvento: registrado e vinculado à NF-e 
 
 /** Comments out, namespace prefixes out (same as stripNs in xml-nf.js). */
 function limparXml(xml) {
-  if (xml.length > LIMITE_XML) throw new Error('XML grande demais para uma nota fiscal.');
+  if (xml.length > LIMITE_XML) throw new ErroNota(MSG_XML_GRANDE);
   let out = '', i = 0;
   for (;;) {
     const a = xml.indexOf('<!--', i);
@@ -127,21 +128,21 @@ export function lerEventoCancelamento(xml) {
   const ped = tags(x, 'infPedReg')[0];
   if (ped != null) {
     const codigo = Object.keys(CANCELA_NFSE).find((c) => tags(ped, c).length > 0);
-    if (!codigo) throw new Error('Evento da NFS-e que não é de cancelamento: não muda o cálculo.');
+    if (!codigo) throw new ErroNota('Evento da NFS-e que não é de cancelamento: não muda o cálculo.');
     const chave = tag(ped, 'chNFSe');
-    if (!/^[0-9A-Z]{50}$/.test(chave ?? '')) throw new Error('Evento de cancelamento de NFS-e sem chave de acesso válida (chNFSe).');
+    if (!/^[0-9A-Z]{50}$/.test(chave ?? '')) throw new ErroNota('Evento de cancelamento de NFS-e sem chave de acesso válida (chNFSe): confira se o arquivo é o XML do evento baixado do portal da NFS-e.');
     return { tipo: 'cancelamento', chave, descricao: CANCELA_NFSE[codigo] };
   }
   const infos = tags(x, 'infEvento').map((b) => ({ tp: tag(b, 'tpEvento'), chave: tag(b, 'chNFe'), cStat: tag(b, 'cStat') }));
   const pedido = infos.find((i) => i.tp && i.chave);
   if (!pedido) return null;
   const canc = infos.find((i) => CANCELA_NFE[i.tp] && i.chave);
-  if (!canc) throw new Error(`Evento da NF-e (tipo ${pedido.tp}) que não é de cancelamento: não muda o cálculo.`);
-  if (!/^[0-9A-Z]{44}$/.test(canc.chave)) throw new Error('Evento de cancelamento de NF-e sem chave de acesso válida (chNFe).');
+  if (!canc) throw new ErroNota(`Evento da NF-e (tipo ${pedido.tp}) que não é de cancelamento: não muda o cálculo.`);
+  if (!/^[0-9A-Z]{44}$/.test(canc.chave)) throw new ErroNota('Evento de cancelamento de NF-e sem chave de acesso válida (chNFe): confira se o arquivo é o XML do evento autorizado pela SEFAZ.');
   // SEFAZ answer (retEvento), when the file has one: only a registered event cancels the note
   const respostas = infos.filter((i) => i.cStat != null && (i.tp == null || i.tp === canc.tp) && (i.chave == null || i.chave === canc.chave));
   if (respostas.length && !respostas.some((i) => REGISTRADO.includes(i.cStat))) {
-    throw new Error(`Evento de cancelamento não registrado pela SEFAZ (cStat ${respostas[0].cStat}): a nota continua valendo.`);
+    throw new ErroNota(`Evento de cancelamento não registrado pela SEFAZ (cStat ${respostas[0].cStat}): a nota continua valendo.`);
   }
   return { tipo: 'cancelamento', chave: canc.chave, descricao: CANCELA_NFE[canc.tp] };
 }

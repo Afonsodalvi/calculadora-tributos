@@ -1,4 +1,4 @@
-// XML area (/api/calculadora/xml/**, XMLController of calculadora-rtc-regime-regular 1.7.2):
+// XML area (/api/calculadora/xml/**, XMLController of calculadora-rtc-regime-regular 1.7.3):
 // - every official vector of the area through the real HTTP server: 'xml-generate', 'xml-validate',
 //   unit:XmlService.gerarXml / validarXml and unit:XmlUtil.getSchema(+validate);
 // - byte-exact generation for the 7 document types (SHA-256 of the oracle's bodies) and the edge
@@ -149,8 +149,8 @@ describe('geração byte a byte (oráculo)', () => {
       const r = await gerar(tipo, entrada);
       assert.equal(r.status, 200, r.texto);
       assert.equal(r.headers['content-type'], 'application/xml;charset=UTF-8');
-      assert.equal(r.headers['x-calc-app-version'], '1.7.2');
-      assert.equal(r.headers['x-calc-db-version'], 'V0073');
+      assert.equal(r.headers['x-calc-app-version'], '1.7.3');
+      assert.equal(r.headers['x-calc-db-version'], 'V0074');
       assert.equal(Buffer.byteLength(r.texto), tamanho);
       assert.equal(sha256(r.texto), hash);
     });
