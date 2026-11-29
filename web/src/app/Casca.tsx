@@ -10,7 +10,6 @@ import { useInfo, useRecarregarInfo, versaoDaBase } from '../lib/info';
 import { hrefDe, navegar, useRota } from '../lib/rota';
 import { Aviso, Botao, BotaoLink, CabecalhoTela, CaixaFiscal, Carregando, GradeFiscal } from '../ui';
 import { FaixaServidor } from './FaixaServidor';
-import { PrimeiraEmpresa } from './PrimeiraEmpresa';
 import { MENU, TELAS_APP } from './rotas';
 import { SeletorEmpresa } from './SeletorEmpresa';
 import { StatusSalvamento } from './StatusSalvamento';
@@ -112,39 +111,19 @@ function CabecalhoImpressao() {
 
 function Rodape() {
   const info = useInfo();
-  const { pasta } = useEmpresas();
   const versao = versaoDaBase(info);
   return (
     <footer className="rodape">
       <div className="moldura rodape-grade">
         <p className="rodape-aviso">Valores estimados para conferência. A apuração oficial é feita no PGDAS-D e nos sistemas da Receita Federal.</p>
-        <dl className="rodape-dados">
-          {versao ? (
+        {versao ? (
+          <dl className="rodape-dados">
             <div>
               <dt>Base oficial da Receita</dt>
               <dd className="numero">{versao}</dd>
             </div>
-          ) : null}
-          {pasta ? (
-            <div>
-              <dt>Seus dados ficam em</dt>
-              <dd>
-                <code>{pasta}</code>
-              </dd>
-            </div>
-          ) : null}
-        </dl>
-        <ul className="rodape-links nao-imprimir">
-          <li>
-            <a href={hrefDe('empresas')}>Empresas</a>
-          </li>
-          <li>
-            <a href={hrefDe('api')}>API para desenvolvedores</a>
-          </li>
-          <li>
-            <a href={hrefDe('ajuda')}>Ajuda</a>
-          </li>
-        </ul>
+          </dl>
+        ) : null}
       </div>
     </footer>
   );
@@ -168,9 +147,7 @@ function NaoEncontrada() {
   return (
     <div className="tela">
       <CabecalhoTela titulo="Esta página não existe">O endereço pode ter sido digitado errado.</CabecalhoTela>
-      <p>
-        <a href={hrefDe('simples')}>Ir para o Simples Nacional</a> ou <a href={hrefDe('regular')}>para o regime regular</a>.
-      </p>
+      <p><a href={hrefDe('inicio')}>Voltar ao início</a></p>
     </div>
   );
 }
@@ -181,12 +158,22 @@ export function Casca() {
   const info = useInfo();
   const recarregarInfo = useRecarregarInfo();
   const primeiraCarga = useRef(true);
-  const def = rota.tela ? TELAS_APP[rota.tela] : null;
+  const tela = rota.tela ?? (rota.partes.length === 0 ? 'inicio' : null);
+  const def = tela ? TELAS_APP[tela] : null;
+  const dadosDesligados = info?.dadosSalvos === false;
+  const regime = empresas.atual?.regime;
+  const home = dadosDesligados ? 'consultas' : regime ?? 'inicio';
+  const semEmpresa = !empresas.carregando && !empresas.erro && !empresas.atual;
+  const destino = tela === 'inicio' && home !== 'inicio' ? home
+    : !dadosDesligados && semEmpresa && def?.precisaEmpresa ? 'inicio' : null;
+  const redirecionando = destino !== null && rota.tela !== destino;
+  const menu = dadosDesligados ? MENU : regime
+    ? [{ tela: regime, rotulo: 'Cálculos' }, { tela: 'meses' as const, rotulo: 'Meses' }, ...MENU]
+    : [{ tela: 'inicio' as const, rotulo: 'Cadastrar empresa' }, ...MENU];
 
-  // "#/" or empty: the current company's regime
   useEffect(() => {
-    if (!rota.tela && rota.partes.length === 0 && !empresas.carregando) navegar(hrefDe(empresas.atual?.regime ?? 'simples'), { substituir: true });
-  }, [rota.tela, rota.partes.length, empresas.carregando, empresas.atual?.regime]);
+    if (redirecionando) navegar(hrefDe(destino), { substituir: true });
+  }, [destino, redirecionando]);
 
   useEffect(() => {
     document.title = def ? `${def.titulo} | ${NOME_APP}` : NOME_APP;
@@ -210,9 +197,11 @@ export function Casca() {
   }, [empresas.recarregar, recarregarInfo]);
 
   let conteudo: ReactNode;
-  if (!def) {
-    conteudo = rota.partes.length || rota.tela ? <NaoEncontrada /> : <Carregando>Abrindo a calculadora…</Carregando>;
-  } else if (def.precisaEmpresa && info?.dadosSalvos === false) {
+  if (redirecionando) {
+    conteudo = <Carregando>Abrindo a calculadora…</Carregando>;
+  } else if (!def) {
+    conteudo = <NaoEncontrada />;
+  } else if (def.precisaEmpresa && dadosDesligados) {
     conteudo = <SemDadosSalvos titulo={def.titulo} />;
   } else if (def.precisaEmpresa && empresas.carregando) {
     conteudo = <Carregando>Abrindo os dados salvos…</Carregando>;
@@ -232,15 +221,6 @@ export function Casca() {
           {empresas.erro}
         </Aviso>
       </div>
-    );
-  } else if (def.precisaEmpresa && !empresas.atual) {
-    // the screen that opens after the first company is created takes the focus (title), as a route change does
-    conteudo = (
-      <PrimeiraEmpresa
-        aoCriar={() => {
-          primeiraCarga.current = false;
-        }}
-      />
     );
   } else {
     const Tela = def.componente;
@@ -263,7 +243,7 @@ export function Casca() {
       </a>
       <header className="cabecalho" role="banner">
         <div className="moldura cabecalho-linha">
-          <a className="nome-app" href={hrefDe(empresas.atual?.regime ?? 'simples')}>
+          <a className="nome-app" href={hrefDe(home)}>
             <Marca />
             <span>{NOME_APP}</span>
           </a>
@@ -274,7 +254,7 @@ export function Casca() {
         </div>
         <nav className="moldura navegacao" aria-label="Principal">
           <ul>
-            {MENU.map((m) => (
+            {menu.map((m) => (
               <li key={m.tela}>
                 <a href={hrefDe(m.tela)} aria-current={rota.tela === m.tela ? 'page' : undefined}>
                   {m.rotulo}

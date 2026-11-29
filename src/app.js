@@ -1,12 +1,13 @@
 // Composition: shared official database + modules + HTTP guards + local data store + the web
 // interface (web/dist, built by Vite). Each module registers its routes in the router (see
 // src/*/modulo.js).
-import { readFile } from 'node:fs/promises';
+import { readFile, realpath } from 'node:fs/promises';
 import { existsSync, readFileSync, rmSync } from 'node:fs';
 import { randomUUID } from 'node:crypto';
 import { tmpdir } from 'node:os';
 import { extname, join, normalize, sep } from 'node:path';
 import { abrirBanco } from './core/db.js';
+import { ehModoLocal } from './http/config.js';
 import { criarRoteador, criarContexto, ErroHttp } from './http/roteador.js';
 import { criarSeguranca, registrarErro, chaveLimite, CABECALHOS_SEGURANCA, CSP_PAGINA } from './http/seguranca.js';
 import { moduloNotas } from './notas/modulo.js';
@@ -52,7 +53,7 @@ const PAGINA_SEM_INTERFACE = `<!doctype html>
 <head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Calculadora de tributos</title></head>
 <body>
 <h1>Calculadora de tributos</h1>
-<p>A interface ainda não foi gerada. No terminal, na pasta do projeto, rode: npm install e depois npm run build</p>
+<p>A interface ainda não foi gerada. No terminal, na pasta do projeto, rode: npm ci e depois npm run build</p>
 <p>Depois, recarregue esta página. A API continua funcionando em <a href="/api/info">/api</a>.</p>
 </body>
 </html>
@@ -68,9 +69,10 @@ const MSG_ORIGEM = 'Origem não permitida. Configure CORS_ORIGINS.';
 const MSG_ORIGEM_PROXY = 'Origem não permitida. Atrás de um proxy, repasse o nome do site (nginx: proxy_set_header Host $host) e configure ALLOWED_HOSTS e API_TOKEN; CORS_ORIGINS é só para outros sites.';
 const HOST_LOOPBACK = /^(localhost|127\.0\.0\.1|\[::1\])(:\d+)?$/i;
 
-/** Same-origin call: no Origin (a fetch GET from the page itself), or an Origin equal to the Host. */
+/** Same-origin browser requests and local CLI calls without browser metadata. */
 const mesmaOrigem = (req) => req.headers.origin == null
-  || String(req.headers.origin).replace(/^https?:\/\//, '').toLowerCase() === String(req.headers.host ?? '').toLowerCase();
+  ? [undefined, 'same-origin', 'none'].includes(req.headers['sec-fetch-site'])
+  : String(req.headers.origin).replace(/^https?:\/\//, '').toLowerCase() === String(req.headers.host ?? '').toLowerCase();
 
 /**
  * @param cfg    lerConfig()
@@ -93,13 +95,15 @@ export function criarApp(cfg, { raiz, interfaceWeb = join(raiz, 'web', 'dist') }
   const armazem = criarArmazem(pasta);
   // published without a token (HOST on the network with PUBLIC_API=1, or behind a proxy: ALLOWED_HOSTS
   // or TRUST_PROXY): the calculations stay open, the saved business data does not
-  const dadosLigados = Boolean(cfg.token) || (cfg.local && !cfg.hostsPermitidos?.length && !cfg.confiarProxy);
+  const modoLocal = ehModoLocal(cfg);
+  const dadosLigados = Boolean(cfg.token) || modoLocal;
   // only the plain local use shows the data folder (it carries the OS user name): no token, not
   // published behind a proxy (ALLOWED_HOSTS / TRUST_PROXY), no CORS_ORIGINS=*
-  const pastaVisivel = cfg.local && !cfg.token && !cfg.hostsPermitidos?.length && !cfg.confiarProxy && !cfg.corsOrigens?.includes('*');
+  const pastaVisivel = modoLocal && !cfg.token && !cfg.corsOrigens?.includes('*');
   // local mode without a token behind a proxy someone forgot to configure (nginx proxy_pass sends
   // Host 127.0.0.1:PORT): a request with proxy headers is treated as published, the data stays shut
   const viaProxy = (req) => cfg.local && !cfg.token && CABECALHOS_PROXY.some((h) => req.headers[h] != null);
+  const mostrarPasta = (req) => pastaVisivel && !viaProxy(req) && mesmaOrigem(req);
   let avisouProxy = false;
   const avisarProxyUmaVez = () => {
     if (avisouProxy) return;
@@ -110,12 +114,13 @@ export function criarApp(cfg, { raiz, interfaceWeb = join(raiz, 'web', 'dist') }
   const modulos = [
     moduloNotas(), moduloSimples({ base, raiz }), moduloRegimeRegular({ base, raiz }), moduloAplicacaoRegimeRegular({ base }),
     moduloDanfse(),
-    moduloDados({ armazem, bloqueio: dadosLigados ? null : MSG_DADOS_PUBLICO }),
+    moduloDados({ armazem, mostrarPasta, bloqueio: dadosLigados ? null : MSG_DADOS_PUBLICO }),
   ];
   const r = criarRoteador();
   for (const m of modulos) m.registrar(r);
 
-  const paginaIndice = join(interfaceWeb, 'index.html');
+  const pastaWeb = normalize(interfaceWeb);
+  const paginaIndice = join(pastaWeb, 'index.html');
   const interfaceGerada = () => existsSync(paginaIndice);
 
   r.get('/api/saude', () => ({ status: 200, body: { status: 'ok' } }), { publica: true });
@@ -129,11 +134,11 @@ export function criarApp(cfg, { raiz, interfaceWeb = join(raiz, 'web', 'dist') }
       versaoNode: process.versions.node,
       calculadorasOficiais: { regimeRegular: VERSAO_REGIME_REGULAR, simplesNacional: VERSAO_SIMPLES, geradorDanfse: VERSAO_GERADOR_DANFSE },
       regimes: REGIMES.map((id) => ({ id, nome: NOMES_REGIMES[id] })),
-      modo: cfg.local ? 'local' : 'servidor',
+      modo: modoLocal && !viaProxy(req) ? 'local' : 'servidor',
       dadosSalvos: dadosLigados && !viaProxy(req),
       // this route is public: the folder (it carries the user name) only for the plain local use,
       // and only to the page itself (same origin)
-      pastaDados: pastaVisivel && !viaProxy(req) && mesmaOrigem(req) ? armazem.pasta : null,
+      pastaDados: mostrarPasta(req) ? armazem.pasta : null,
       interfaceGerada: interfaceGerada(),
     },
   }), { publica: true });
@@ -142,7 +147,6 @@ export function criarApp(cfg, { raiz, interfaceWeb = join(raiz, 'web', 'dist') }
   r.get('/api/api-docs', openapi, { publica: true }); // springdoc path of the official Java APIs
 
   let seg = criarSeguranca(cfg);
-  const pastaWeb = normalize(interfaceWeb);
 
   /** A loopback Host with a named site in Origin is a proxy that did not pass the site name on: say how to fix it (not "use CORS_ORIGINS", which opens the data). */
   function mensagemOrigem(req) {
@@ -225,7 +229,11 @@ export function criarApp(cfg, { raiz, interfaceWeb = join(raiz, 'web', 'dist') }
       return enviar(res, 503, PAGINA_SEM_INTERFACE, { 'content-security-policy': CSP_PAGINA }, MIME['.html']);
     }
     let conteudo;
-    try { conteudo = await readFile(arquivo); } catch (e) {
+    try {
+      const [raizReal, arquivoReal] = await Promise.all([realpath(pastaWeb), realpath(arquivo)]);
+      if (!arquivoReal.startsWith(raizReal + sep)) return enviar(res, 403, { erro: 'Proibido.' });
+      conteudo = await readFile(arquivoReal);
+    } catch (e) {
       if (ARQUIVO_INEXISTENTE.has(e.code)) return enviar(res, 404, { erro: 'Não encontrado.' });
       throw e;
     }

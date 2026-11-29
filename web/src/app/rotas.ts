@@ -12,6 +12,7 @@ export interface DefinicaoTela {
 }
 
 export const TELAS_APP: Record<Tela, DefinicaoTela> = {
+  inicio: { titulo: 'Cadastrar empresa', precisaEmpresa: true, componente: lazy(() => import('./PrimeiraEmpresa')) },
   simples: { titulo: 'Simples Nacional', precisaEmpresa: true, componente: lazy(() => import('../telas/simples')) },
   regular: { titulo: 'Regime regular', precisaEmpresa: true, componente: lazy(() => import('../telas/regular')) },
   meses: { titulo: 'Meses', precisaEmpresa: true, componente: lazy(() => import('../telas/meses')) },
@@ -26,10 +27,9 @@ export const TELAS_APP: Record<Tela, DefinicaoTela> = {
 
 /** Main navigation, in this order. */
 export const MENU: { tela: Tela; rotulo: string }[] = [
-  { tela: 'simples', rotulo: 'Simples Nacional' },
-  { tela: 'regular', rotulo: 'Regime regular' },
-  { tela: 'meses', rotulo: 'Meses' },
+  { tela: 'empresas', rotulo: 'Empresas' },
   { tela: 'consultas', rotulo: 'Consultas' },
   { tela: 'danfse', rotulo: 'Gerar DANFSe' },
+  { tela: 'api', rotulo: 'API' },
   { tela: 'ajuda', rotulo: 'Ajuda' },
 ];

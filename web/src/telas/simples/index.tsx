@@ -377,7 +377,11 @@ export default function TelaSimples() {
         <Aviso tipo="info" compacto titulo="Esta empresa está cadastrada no regime regular" acoes={<BotaoLink href={hrefDe('regular')} tamanho="pequeno">Ir para o regime regular</BotaoLink>}>
           Lucro Presumido e Lucro Real pagam CBS, IBS e Imposto Seletivo nota a nota, sem DAS. Use esta tela só se a empresa for do Simples Nacional.
         </Aviso>
-      ) : null}
+      ) : (
+        <p className="dica nao-imprimir">
+          Se a empresa optar pelo regime regular de IBS e CBS a partir de 2027, <a href={hrefDe('regular')}>calcule esses tributos fora do DAS</a>.
+        </p>
+      )}
 
       <AvisoTamanhoSalvo bytes={salvo.tamanho} />
       <ResumoPendencias acoes={acoes} avisos={avisos} aoIr={irPara} aoVerTodas={() => setFiltro({ ...FILTRO_INICIAL, modo: 'pendencias' })} />

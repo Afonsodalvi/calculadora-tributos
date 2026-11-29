@@ -6,6 +6,7 @@ import { mkdtempSync, existsSync, statSync, writeFileSync, readFileSync, rmSync 
 import { tmpdir, homedir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { DatabaseSync } from 'node:sqlite';
+import { Worker } from 'node:worker_threads';
 import { criarArmazem, VERSAO_ESQUEMA } from '../../src/dados/armazem.js';
 import { pastaDados } from '../../src/dados/pasta.js';
 import { validarBackup, validarCnpj, validarNome } from '../../src/dados/validacao.js';
@@ -102,6 +103,42 @@ test('versão otimista vale entre duas conexões (duas janelas da calculadora no
     assert.equal(b.gravarEstado(e.id, 'simples', { notas: ['b'] }, null).versao, 3, 'sem versão: grava por cima');
     assert.deepEqual(a.gravarEstado(e.id, 'meses', 1, 4).conflito, { versao: 0, atualizadoEm: null }, 'estado nunca salvo = versão 0');
   } finally { a.fechar(); b.fechar(); rmSync(pasta, { recursive: true, force: true }); }
+});
+
+test('conexões concorrentes conseguem gravar no primeiro uso da mesma pasta', async (t) => {
+  const pasta = temporaria();
+  const armazem = criarArmazem(pasta);
+  const sinal = new Int32Array(new SharedArrayBuffer(4));
+  const total = 4;
+  const modulo = new URL('../../src/dados/armazem.js', import.meta.url).href;
+  const fonte = `
+    import { parentPort, workerData } from 'node:worker_threads';
+    import { criarArmazem } from ${JSON.stringify(modulo)};
+    const { pasta, sinal, total, nome } = workerData;
+    Atomics.add(sinal, 0, 1);
+    Atomics.notify(sinal, 0);
+    while (Atomics.load(sinal, 0) < total) {
+      const prontos = Atomics.load(sinal, 0);
+      if (prontos < total) Atomics.wait(sinal, 0, prontos, 1000);
+    }
+    const a = criarArmazem(pasta);
+    try { a.criarEmpresa({ nome, regime: 'simples' }); }
+    finally { a.fechar(); }
+    parentPort.close();
+  `;
+  const script = new URL(`data:text/javascript,${encodeURIComponent(fonte)}`);
+  const nomes = Array.from({ length: total }, (_, i) => `Empresa ${i + 1}`);
+  const workers = nomes.map((nome) => new Worker(script, { workerData: { pasta, sinal, total, nome } }));
+  t.after(async () => {
+    await Promise.all(workers.map((worker) => worker.terminate()));
+    armazem.fechar();
+    rmSync(pasta, { recursive: true, force: true });
+  });
+  await Promise.all(workers.map((worker) => new Promise((resolve, reject) => {
+    worker.on('error', reject);
+    worker.on('exit', (codigo) => codigo === 0 ? resolve() : reject(new Error(`Worker saiu com código ${codigo}`)));
+  })));
+  assert.deepEqual(armazem.listarEmpresas().map((empresa) => empresa.nome), nomes);
 });
 
 test('importar é atômico e continua as versões; apagar tudo some com o conteúdo do disco', () => {

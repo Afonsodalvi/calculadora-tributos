@@ -208,7 +208,10 @@ test('SEC-2: erro interno genuíno → 500 com uma linha de log escapada, sem pi
     assert.ok(log.length < 700, `log limitado (${log.length} caracteres)`);
     const linha = JSON.parse(log.slice('Erro interno: '.length));
     assert.equal(linha.tipo, 'Error');
+    assert.equal(linha.mensagem, undefined, 'a mensagem do erro pode conter dados de uma nota fiscal');
+    assert.ok(!log.includes('evil.example'));
     assert.match(linha.onde, /revisao-seguranca\.test\.js/, 'diz onde falhou (primeiro quadro depois da mensagem)');
+    assert.doesNotMatch(linha.onde, /[/\\]/, 'o log não expõe o caminho do sistema');
   } finally { await s.fechar(); }
 });
 

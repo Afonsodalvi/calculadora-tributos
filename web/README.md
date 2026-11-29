@@ -12,9 +12,8 @@ sozinho quando ela falta ou está desatualizada (`scripts/preparar-interface.mjs
 | `npm run typecheck` | TypeScript estrito (`noUncheckedIndexedAccess`) em `web/`. |
 | `npm run test:web` | Vitest (jsdom) em `web/src/**/*.test.ts(x)`. `npm test` roda os testes do servidor e estes. |
 
-Para acrescentar uma dependência de desenvolvimento, use `npm install --save-dev --save-exact --legacy-peer-deps <pacote>@<versão>`:
-o npm 10 quebra (`Cannot read properties of null (reading 'edgesOut')`) ao resolver os peers opcionais do
-Vitest/Vite. O `package-lock.json` resultante instala normalmente com `npm install` e `npm ci`.
+Para acrescentar uma dependência de desenvolvimento, use `npm install --save-dev --save-exact <pacote>@<versão>`.
+Em um clone novo, use `npm ci` para instalar as versões do `package-lock.json`.
 
 ## Regras da página (CSP do servidor)
 

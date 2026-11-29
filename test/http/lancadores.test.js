@@ -4,7 +4,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { execFile, spawnSync } from 'node:child_process';
-import { mkdtempSync, writeFileSync, readFileSync, copyFileSync, chmodSync, statSync, existsSync, rmSync } from 'node:fs';
+import { mkdtempSync, mkdirSync, writeFileSync, readFileSync, copyFileSync, chmodSync, statSync, existsSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, dirname, delimiter } from 'node:path';
 import { raiz } from '../lib/servidor.js';
@@ -20,12 +20,14 @@ function projeto({ instalacaoFalha = false, startFalha = false, nodeAntigo = fal
   const dir = mkdtempSync(join(tmpdir(), 'lancador-'));
   const bin = mkdtempSync(join(tmpdir(), 'lancador-bin-'));
   for (const f of [SH, MAC]) { copyFileSync(join(raiz, f), join(dir, f)); chmodSync(join(dir, f), 0o755); }
+  mkdirSync(join(dir, 'src/http'), { recursive: true });
+  copyFileSync(join(raiz, 'src/http/versao-node.js'), join(dir, 'src/http/versao-node.js'));
   writeFileSync(join(dir, 'package.json'), '{"name":"x","type":"module"}');
   writeFileSync(join(dir, 'package-lock.json'), '{"lockfileVersion":3}');
   const log = join(bin, 'npm.log');
   writeFileSync(join(bin, 'npm'), `#!/bin/sh
 echo "$PWD|$*|ABRIR_NAVEGADOR=\${ABRIR_NAVEGADOR:-}" >> "${log}"
-if [ "$1" = install ]; then mkdir -p node_modules; exit ${instalacaoFalha ? 1 : 0}; fi
+if [ "$1" = ci ]; then mkdir -p node_modules; exit ${instalacaoFalha ? 1 : 0}; fi
 exit ${startFalha ? 1 : 0}
 `);
   chmodSync(join(bin, 'npm'), 0o755);
@@ -56,8 +58,8 @@ test('arquivos dos lançadores: executáveis, finais de linha certos, sintaxe do
   assert.equal(texto.split('\r\n').length, texto.split('\n').length, '.bat com CRLF em todas as linhas');
   const ateChcp = texto.slice(0, texto.indexOf('chcp 65001'));
   assert.ok(/^[\x20-\x7e\r\n]*$/.test(ateChcp), 'nada fora do ASCII antes do chcp 65001');
-  for (const trecho of ['pushd "%~dp0"', 'call npm install', 'set "ABRIR_NAVEGADOR=1"', 'call npm start', 'Para fechar a calculadora, feche esta janela',
-    'https://nodejs.org', '22.13', 'package-lock.json', 'pause']) {
+  for (const trecho of ['pushd "%~dp0"', 'call npm ci', 'set "ABRIR_NAVEGADOR=1"', 'call npm start', 'Para fechar a calculadora, feche esta janela',
+    'https://nodejs.org', '22.22.2', 'package-lock.json', 'pause']) {
     assert.ok(texto.includes(trecho), `.bat sem ${trecho}`);
   }
   // inside ( ... ) blocks cmd would end the block at the first ")" of a message: the .bat uses goto only
@@ -69,7 +71,7 @@ test('iniciar.sh: primeira vez instala, depois só inicia; reinstala quando o pa
   try {
     let r = await p.rodar();
     assert.equal(r.codigo, 0, r.saida);
-    assert.deepEqual(p.chamadas().map((l) => l.split('|').slice(1).join('|')), ['install --no-audit --no-fund --loglevel=error|ABRIR_NAVEGADOR=', 'start|ABRIR_NAVEGADOR=1']);
+    assert.deepEqual(p.chamadas().map((l) => l.split('|').slice(1).join('|')), ['ci --no-audit --no-fund --loglevel=error|ABRIR_NAVEGADOR=', 'start|ABRIR_NAVEGADOR=1']);
     assert.ok(p.chamadas().every((l) => l.startsWith(`${p.dir}|`)), 'roda na pasta do projeto');
     assert.match(r.saida, /Instalando o que a calculadora precisa/);
     assert.match(r.saida, /Para fechar a calculadora, feche esta janela/);
@@ -83,7 +85,7 @@ test('iniciar.sh: primeira vez instala, depois só inicia; reinstala quando o pa
 
     writeFileSync(join(p.dir, 'package-lock.json'), '{"lockfileVersion":3,"packages":{}}');
     r = await p.rodar();
-    assert.deepEqual(p.chamadas().slice(3).map((l) => l.split('|')[1]), ['install --no-audit --no-fund --loglevel=error', 'start']);
+    assert.deepEqual(p.chamadas().slice(3).map((l) => l.split('|')[1]), ['ci --no-audit --no-fund --loglevel=error', 'start']);
   } finally { p.limpar(); }
 });
 
@@ -92,7 +94,7 @@ test('"Iniciar (macOS).command" roda o iniciar.sh na própria pasta, de onde que
   try {
     const r = await p.rodar(MAC, { cwd: tmpdir() });
     assert.equal(r.codigo, 0, r.saida);
-    assert.deepEqual(p.chamadas().map((l) => l.split('|').slice(0, 2).join('|')), [`${p.dir}|install --no-audit --no-fund --loglevel=error`, `${p.dir}|start`]);
+    assert.deepEqual(p.chamadas().map((l) => l.split('|').slice(0, 2).join('|')), [`${p.dir}|ci --no-audit --no-fund --loglevel=error`, `${p.dir}|start`]);
   } finally { p.limpar(); }
 });
 
@@ -101,7 +103,7 @@ test('iniciar.sh: falhas explicadas em português (Node antigo ou ausente, insta
   try {
     const r = await p.rodar();
     assert.equal(r.codigo, 1);
-    assert.match(r.saida, /Node\.js v20\.11\.0, mas a calculadora precisa do 22\.13 ou mais novo/);
+    assert.match(r.saida, /Node\.js v20\.11\.0, mas a calculadora precisa do Node\.js LTS atualizado/);
     assert.match(r.saida, /https:\/\/nodejs\.org/);
     assert.deepEqual(p.chamadas(), []);
   } finally { p.limpar(); }
@@ -117,7 +119,7 @@ test('iniciar.sh: falhas explicadas em português (Node antigo ou ausente, insta
       (e, stdout) => resolve({ codigo: e ? e.code : 0, saida: stdout })));
     if (spawnSync('/bin/sh', ['-c', 'command -v node'], { env: { PATH: '/usr/bin:/bin' } }).status !== 0) {
       assert.equal(r.codigo, 1, r.saida);
-      assert.match(r.saida, /precisa do Node\.js 22\.13 ou mais novo, e ele não foi encontrado/);
+      assert.match(r.saida, /precisa do Node\.js LTS atualizado .* e ele não foi encontrado/);
     }
   } finally { p.limpar(); }
 
@@ -126,7 +128,7 @@ test('iniciar.sh: falhas explicadas em português (Node antigo ou ausente, insta
     const r = await p.rodar();
     assert.equal(r.codigo, 1);
     assert.match(r.saida, /Não foi possível instalar/);
-    assert.deepEqual(p.chamadas().map((l) => l.split('|')[1]), ['install --no-audit --no-fund --loglevel=error'], 'não tenta iniciar');
+    assert.deepEqual(p.chamadas().map((l) => l.split('|')[1]), ['ci --no-audit --no-fund --loglevel=error'], 'não tenta iniciar');
     assert.equal(existsSync(join(p.dir, 'node_modules', '.calculadora-tributos-instalacao')), false, 'tenta instalar de novo na próxima vez');
   } finally { p.limpar(); }
 

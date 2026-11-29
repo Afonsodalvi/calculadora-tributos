@@ -5,7 +5,7 @@ web/dist/
 *.tsbuildinfo
 web/.vitest/
 
-# Trabalho local e dados do usuário: nunca versionar (igual ao .dockerignore)
+# Trabalho local e dados do usuário: nunca versionar
 .work/
 .dados-dev/
 dados.db*

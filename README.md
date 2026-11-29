@@ -39,12 +39,8 @@ Você só precisa instalar um programa (o Node.js) e baixar a calculadora. Leva 
 ### 1. Instale o Node.js
 
 Baixe a versão **LTS** em [nodejs.org/pt-br/download](https://nodejs.org/pt-br/download). No Windows e no macOS,
-instale como qualquer programa. Recomendamos o **Node.js 24.15 ou mais novo** (ou o 26). A calculadora abre com o
-**Node.js 22.13 ou mais novo** (na linha 23, do 23.4 em diante): versões mais antigas não têm o banco de dados
-embutido de que ela precisa, e ela avisa isso ao abrir. Com versões anteriores à recomendada, uma instalação feita
-pelo terminal (`npm install`) mostra mensagens `npm warn EBADENGINE`: elas são das ferramentas de teste, não são erro
-e não impedem a calculadora de abrir (os arquivos "Iniciar" do passo 3 nem as mostram). **No Linux**, use o método
-que o nodejs.org indica (nvm ou fnm): o `apt install nodejs` de muitas distribuições traz uma versão antiga demais.
+instale como qualquer programa. Use o último patch de uma linha LTS suportada: **22.22.2 em diante na linha 22**,
+**24.15 em diante na linha 24** ou **26**. **No Linux**, use o método que o nodejs.org indica (nvm ou fnm).
 
 Para conferir, abra o terminal (no Windows, o "Prompt de Comando") e digite `node --version`.
 
@@ -93,7 +89,7 @@ S, ou simplesmente feche a janela.
 Quem prefere o terminal faz o mesmo assim, na pasta da calculadora:
 
 ```bash
-npm install
+npm ci
 npm start
 ```
 
@@ -113,9 +109,8 @@ Se aparecer o erro de que "a execução de scripts foi desabilitada neste sistem
 
 ### Onde ficam os seus dados
 
-As empresas cadastradas e o trabalho de cada tela (notas lidas, faturamento, resultados) são salvos sozinhos num
-arquivo, `dados.db`, numa pasta do seu usuário. Ao abrir, a calculadora mostra no terminal onde ele está
-("Seus dados ficam em: …").
+No uso local, as empresas cadastradas e o trabalho de cada tela são salvos em `dados.db`. Veja a pasta em
+**Empresas → Seus dados** ou no terminal ao iniciar a calculadora.
 
 | Sistema | Pasta |
 |---|---|
@@ -130,23 +125,23 @@ calculadora está aberta, parte do que foi salvo fica no arquivo `dados.db-wal`,
 estragar o arquivo. No pendrive, feche a calculadora antes de retirá-lo. Para levar os dados a outro computador, use a
 cópia de segurança da tela **Empresas**.
 Os dados não ficam na pasta da calculadora: baixar uma versão nova não apaga nada. Mesmo assim, faça de vez em
-quando uma cópia de segurança: na tela **Empresas** (link no rodapé), clique em **Exportar backup**.
+quando uma cópia de segurança: na tela **Empresas**, no cabeçalho, clique em **Exportar backup**.
 
 ---
 
 ## Como usar
 
-O menu tem as telas Simples Nacional, Regime regular, Meses, Consultas, Gerar DANFSe e Ajuda. A tela **Empresas**
-(cadastro e cópia de segurança) fica no rodapé da página, ou clicando no nome da empresa, no cabeçalho, e depois em
-**Gerenciar empresas**. O trabalho é salvo sozinho (o cabeçalho mostra "Salvo às…"): pode fechar o navegador e
-voltar depois (veja [como abrir de novo](#3-abra-a-calculadora)).
+No primeiro acesso, **Cadastrar empresa** abre o formulário de nome, documento e regime. Depois do cadastro,
+**Cálculos** abre o regime da empresa em uso e **Meses** mostra o histórico. No cabeçalho também ficam
+**Empresas** (cadastro e backup), **Consultas**, **Gerar DANFSe**, **API** e **Ajuda**. O cabeçalho informa quando o
+trabalho foi salvo, para você poder [abrir a calculadora novamente](#3-abra-a-calculadora) e continuar.
 
 ### Primeiro uso: a empresa
 
 Na primeira vez a calculadora pede o **nome**, o **CNPJ** ou CPF (opcional) e o **regime** da empresa: Simples
 Nacional ou Lucro Presumido/Lucro Real. Se não souber o regime, abra "Não sei qual é" no próprio formulário. Com mais
 de uma empresa (um escritório de contabilidade, por exemplo), cadastre as outras clicando no nome da empresa, no
-cabeçalho, em **Nova empresa** (ou na tela **Empresas**, no rodapé) e troque de empresa ali mesmo.
+cabeçalho, em **Nova empresa** (ou na tela **Empresas**) e troque de empresa ali mesmo.
 
 ### Simples Nacional
 
@@ -200,7 +195,7 @@ de cálculo. Também tem planilha (CSV) e impressão.
 
 ### Empresas e backup
 
-Fica no rodapé da página (link **Empresas**) ou no cabeçalho, em **Gerenciar empresas**. Cadastre, renomeie ou apague
+Abra **Empresas** no cabeçalho ou escolha **Gerenciar empresas** no seletor de empresa. Cadastre, renomeie ou apague
 empresas, veja em que pasta os dados estão e faça a **cópia de segurança**: um arquivo JSON com todas as empresas e o
 trabalho delas. Para levar tudo para outro computador, clique aqui em **Exportar backup** e, no outro computador, use
 **Importar backup** nesta mesma tela (no primeiro uso, o link **Importe um backup** leva até ela). Daqui também se apagam todos os dados de uma vez (pede confirmação e não tem volta).
@@ -480,7 +475,7 @@ de ambiente:
 | `PUBLIC_API` | — | `1` para publicar **sem** token (de propósito). Sem `API_TOKEN` nem `PUBLIC_API=1`, o servidor se recusa a abrir na rede. Sem token, as rotas de dados salvos ficam desligadas (403). |
 | `ALLOWED_HOSTS` | — | Nomes públicos do servidor (ex.: `calc.suaempresa.com.br`). Outros cabeçalhos Host são recusados. |
 | `CORS_ORIGINS` | — | Sites que podem chamar a API pelo navegador (ex.: `https://app.suaempresa.com.br`; `*` libera todos, menos `/api/dados`, que só aceita sites listados pelo nome). |
-| `RATE_LIMIT` | `120` com `HOST` de rede, `0` (desligado) com `HOST=127.0.0.1` | Requisições por minuto por IP. IPv6 conta por bloco /64 e também por /48 (8 vezes o limite), já que um cliente costuma ter um bloco inteiro. Atrás de proxy, com `HOST=127.0.0.1`, defina `RATE_LIMIT=120`. A tabela guarda até 50.000 endereços por minuto; numa inundação acima disso, os novos passam a ser contados por faixa (IPv4 /16, IPv6 /32, 16 vezes o limite) e depois todos juntos (64 vezes o limite): ninguém fica sem limite e um ataque não bloqueia todos os clientes novos. |
+| `RATE_LIMIT` | `120` no modo servidor, `0` no uso local | Requisições por minuto por IP. IPv6 conta por bloco /64 e também por /48 (8 vezes o limite), já que um cliente costuma ter um bloco inteiro. A tabela guarda até 50.000 endereços por minuto; numa inundação acima disso, os novos passam a ser contados por faixa (IPv4 /16, IPv6 /32, 16 vezes o limite) e depois todos juntos (64 vezes o limite): ninguém fica sem limite e um ataque não bloqueia todos os clientes novos. |
 | `TRUST_PROXY` | — | `1` só quando **toda** requisição chega pelo seu proxy reverso: o IP do cliente (usado no limite por IP) passa a ser a última entrada do `X-Forwarded-For`, a que o proxy acrescenta (só se for um IP válido; senão vale o IP da conexão). Confia num proxy só: com proxies em cadeia ou CDN, o último deve gravar o IP real do cliente. Sem proxy, deixe desligado. |
 | `TRUSTED_PROXIES` | rede local e privada | Com `TRUST_PROXY=1`: IPs ou faixas CIDR do proxy (ex.: `10.0.0.5,::1`). O `X-Forwarded-For` só é lido de conexões vindas daí; o padrão aceita `127.0.0.0/8`, `::1`, link-local (`169.254/16`, `fe80::/10`) e as faixas privadas (`10/8`, `172.16/12`, `192.168/16`, `fc00::/7`), o que inclui a ponte do Docker. Com `HOST=0.0.0.0` numa rede local, informe o IP exato do proxy. Sem `TRUST_PROXY=1` ou com uma entrada inválida, o servidor não abre. |
 | `RTC_API_URL` | — | Opcional: faz as rotas `/api/regime-regular/*` usarem outra instância da API oficial (por exemplo, a Java da Receita) em vez do porte embutido. |
@@ -571,16 +566,9 @@ Proteções que já vêm ligadas:
 ## Validação
 
 `npm test` roda os testes do servidor (`npm run test:node`) e os da interface (`npm run test:web`). Os do servidor
-são 3.288. Num clone novo, no macOS ou no Linux com Node 22.18 ou mais novo (ou 23.6+), `curl`, `openssl`, `bash` e
-IPv6, 3.273 passam, 0 falham e 15 são pulados; na máquina do autor, com os DANFSe reais, são 14 pulados. Os pulados
-são 10 casos que a própria Receita deixou desativados nos testes dela, 4 comparações ao vivo com o Java, que só rodam
-quando você pede (veja abaixo), e 1 teste com DANFSe reais, que ficam fora do repositório. Em outros computadores
-alguns testes se pulam sozinhos, e o motivo aparece ao lado do nome (por exemplo `# sem curl`): os que conferem os
-exemplos deste README quando falta `curl`, `openssl` ou `npm` (o da página da API também num Node anterior ao
-22.18/23.6), os de início no Windows ou sem IPv6 e os dos lançadores quando não há `bash`. Teste pulado não é teste
-com falha: o que importa é terminar com 0 falham. Os testes da interface (Vitest) cobrem as regras da tela, os
-componentes e cada tela, e também precisam terminar sem falhas. Para rodá-los (`npm run test:web` / `npm test`), use
-o Node 22.22.2+, 24.15+ ou 26+ (exigência do Vitest e do jsdom); a calculadora em si funciona a partir do 22.13.
+cobrem os fluxos HTTP, os vetores da Receita e o armazenamento local. O relatório indica os casos que a Receita
+desativou, os que dependem de ferramentas do sistema e os que exigem oráculos Java ou amostras privadas.
+Os testes Vitest cobrem regras, componentes e telas. Rode a suíte com uma das versões Node.js LTS listadas na instalação.
 
 Eles incluem:
 
@@ -715,13 +703,13 @@ resultado não dependa do que estiver escutando na porta 8080.
 
 ## Como atualizar
 
-**Antes, faça uma cópia de segurança**: na tela Empresas (link no rodapé), clique em **Exportar backup**. Seus dados não ficam na pasta da calculadora, então trocar
+**Antes, faça uma cópia de segurança**: em **Empresas**, no cabeçalho, clique em **Exportar backup**. Seus dados não ficam na pasta da calculadora, então trocar
 a pasta não os apaga, mas a cópia é a garantia.
 
 - **Baixou o ZIP?** Baixe o ZIP novo, descompacte numa pasta nova e abra pelo arquivo "Iniciar" dessa pasta. Na
   primeira vez ele instala de novo o que a calculadora precisa. Depois, a pasta antiga pode ser apagada.
 - **Usou git?** Na pasta da calculadora, `git pull` e abra de novo pelo arquivo "Iniciar" (ele reinstala sozinho
-  quando as dependências mudam) ou rode `npm install` e `npm start`.
+  quando as dependências mudam) ou rode `npm ci` e `npm start`.
 
 A interface é preparada de novo sozinha quando os arquivos dela mudam. A base de dados oficial da Receita vem junto
 com cada versão, em `data/calculadora-pro.db` (hoje V0074). Quem mantém o projeto gera a base nova quando a Receita
@@ -781,9 +769,9 @@ lista de `src/app.js`.
 | `npm run dev` | Servidor da calculadora (porta `PORT`, padrão 5180) + Vite com recarga automática (porta `VITE_PORT`, padrão 5173), que repassa `/api` ao servidor. Abra o endereço que o Vite mostra. Os dados salvos ficam numa pasta de desenvolvimento (`.dados-dev`, fora do git), nunca no `dados.db` de uso; `DATA_DIR=... npm run dev` escolhe outra. |
 | `npm run build` | Gera a interface em `web/dist` (o `npm start` faz isso sozinho quando falta ou está desatualizada). |
 | `npm run typecheck` | TypeScript estrito em `web/`. |
-| `npm test` | Todos os testes: `npm run test:node` (servidor, `node --test`) e `npm run test:web` (interface, Vitest). As ferramentas de teste (jsdom e Vitest) declaram suporte ao Node 22.22.2+, 24.15+ ou 26+; em outras versões o `npm install` mostra avisos `EBADENGINE`. |
+| `npm test` | Todos os testes: `npm run test:node` (servidor, `node --test`) e `npm run test:web` (interface, Vitest). Usa as mesmas versões Node.js LTS da aplicação. |
 | `npm run build-db` | Gera a base oficial a partir das migrações da Receita (veja [Como atualizar](#como-atualizar)). |
-| `node scripts/gerar-openapi.mjs` | Gera `docs/openapi.json`. Lê os exemplos da página da API em TypeScript: use um Node que remove tipos sozinho (22.18+ ou 23.6+). |
+| `node scripts/gerar-openapi.mjs` | Gera `docs/openapi.json`. Lê os exemplos da página da API em TypeScript e gera o contrato usado pelo servidor. |
 
 O guia da interface (como fazer uma tela, regras da página, componentes) está em [web/README.md](web/README.md);
 `#/vitrine` mostra todos os componentes com dados inventados. Para os testes, use só as notas de exemplo públicas

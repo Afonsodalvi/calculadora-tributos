@@ -41,8 +41,8 @@ if (motivo) {
   }
   if (!vite) {
     console.log(motivo === 'ausente'
-      ? 'A interface ainda não foi gerada e as ferramentas para gerá-la não estão instaladas. Na pasta do projeto, rode "npm install" e depois "npm start" de novo. A API funciona mesmo assim.'
-      : 'Os arquivos da interface mudaram, mas as ferramentas para gerá-la de novo não estão instaladas ("npm install"). Usando a interface gerada antes.');
+      ? 'A interface ainda não foi gerada e as ferramentas para gerá-la não estão instaladas. Na pasta do projeto, rode "npm ci" e depois "npm start" de novo. A API funciona mesmo assim.'
+      : 'Os arquivos da interface mudaram, mas as ferramentas para gerá-la de novo não estão instaladas ("npm ci"). Usando a interface gerada antes.');
   } else {
     console.log(motivo === 'ausente'
       ? 'Preparando a interface pela primeira vez (leva alguns segundos)…'

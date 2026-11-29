@@ -7,6 +7,8 @@ import { pastaDados } from '../dados/pasta.js';
 const lista = (v) => String(v ?? '').split(',').map((s) => s.trim()).filter(Boolean);
 const LOOPBACK = new Set(['127.0.0.1', 'localhost', '::1']);
 
+export const ehModoLocal = (cfg) => cfg.local && !cfg.publico && !cfg.hostsPermitidos.length && !cfg.confiarProxy;
+
 /** Default TRUSTED_PROXIES: loopback, link-local and private networks (Docker bridge, LAN). */
 export const PROXIES_PADRAO = ['127.0.0.0/8', '::1/128', '169.254.0.0/16', 'fe80::/10', '10.0.0.0/8', '172.16.0.0/12', '192.168.0.0/16', 'fc00::/7'];
 
@@ -54,8 +56,6 @@ export function lerConfig(env = process.env) {
     hostsPermitidos: lista(env.ALLOWED_HOSTS).map((h) => h.toLowerCase()),
     /** CORS_ORIGINS: other sites allowed to call the API from a browser ("*" = any). */
     corsOrigens: lista(env.CORS_ORIGINS),
-    /** RATE_LIMIT: requests per minute per client IP (0 = off). Default 120 when exposed. */
-    limitePorMinuto: Number(env.RATE_LIMIT ?? (local ? 0 : 120)),
     /**
      * TRUST_PROXY=1: take the client IP from the rightmost X-Forwarded-For entry (the one your proxy
      * appended), only when the connection comes from TRUSTED_PROXIES (default: PROXIES_PADRAO).
@@ -64,6 +64,8 @@ export function lerConfig(env = process.env) {
     proxiesConfiaveis: (lista(env.TRUSTED_PROXIES).length ? lista(env.TRUSTED_PROXIES) : PROXIES_PADRAO).map(faixaIp),
     publico: env.PUBLIC_API === '1',
   };
+  // Rate limit public and proxy deployments by default. A value of 0 opts out.
+  cfg.limitePorMinuto = Number(env.RATE_LIMIT ?? (ehModoLocal(cfg) ? 0 : 120));
   if (!Number.isInteger(cfg.port) || cfg.port < 1 || cfg.port > 65535) throw new Error(`PORT inválida: ${env.PORT}`);
   if (!Number.isFinite(cfg.limitePorMinuto) || cfg.limitePorMinuto < 0) throw new Error(`RATE_LIMIT inválido: ${env.RATE_LIMIT}`);
   if (lista(env.TRUSTED_PROXIES).length && !cfg.confiarProxy) throw new Error('TRUSTED_PROXIES só vale com TRUST_PROXY=1.');

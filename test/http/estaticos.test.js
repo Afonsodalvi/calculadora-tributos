@@ -4,7 +4,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { createServer, request } from 'node:http';
-import { mkdtempSync, mkdirSync, writeFileSync, rmSync } from 'node:fs';
+import { mkdtempSync, mkdirSync, writeFileSync, rmSync, symlinkSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { lerConfig } from '../../src/http/config.js';
@@ -63,7 +63,7 @@ test('sem web/dist: GET / responde 503 em português com o comando, e a API segu
       assert.equal(r.headers['content-type'], 'text/html; charset=utf-8');
       assert.match(r.headers['content-security-policy'], /script-src 'self'/);
       assert.equal(r.headers['cache-control'], 'no-store');
-      assert.ok(r.texto.includes('A interface ainda não foi gerada. No terminal, na pasta do projeto, rode: npm install e depois npm run build'), r.texto);
+      assert.ok(r.texto.includes('A interface ainda não foi gerada. No terminal, na pasta do projeto, rode: npm ci e depois npm run build'), r.texto);
       assert.doesNotMatch(r.texto, /<style|<script|style=/, 'a CSP bloquearia estilo e script inline');
     }
     assert.equal((await s.chamar('/', { method: 'HEAD' })).status, 503);
@@ -136,4 +136,21 @@ test('não sai da pasta da interface (nem para public/, src/ ou a base oficial)'
       '/%2e%2e/%2e%2e/data/calculadora-pro.db', '/public/index.html', '/src/app.js', '/index.html/x', '/%00', '/assets%2f..%2f..%2f..%2fetc%2fpasswd'];
     for (const p of casos) assert.ok([400, 403, 404].includes((await s.chamar(p)).status), p);
   } finally { await s.fechar(); rmSync(dist, { recursive: true, force: true }); }
+});
+
+test('um link simbólico na pasta da interface só pode apontar para outro asset', { skip: process.platform === 'win32' && 'links simbólicos podem exigir privilégio' }, async () => {
+  const dist = construir();
+  const fora = mkdtempSync(join(tmpdir(), 'fora-do-dist-'));
+  const s = await subir(dist);
+  try {
+    writeFileSync(join(fora, 'fixture.txt'), 'conteúdo de teste fora da interface');
+    symlinkSync(join(fora, 'fixture.txt'), join(dist, 'assets', 'externo.txt'));
+    symlinkSync('logo.svg', join(dist, 'assets', 'alias.svg'));
+    assert.equal((await s.chamar('/assets/externo.txt')).status, 403);
+    assert.equal((await s.chamar('/assets/alias.svg')).status, 200);
+  } finally {
+    await s.fechar();
+    rmSync(fora, { recursive: true, force: true });
+    rmSync(dist, { recursive: true, force: true });
+  }
 });

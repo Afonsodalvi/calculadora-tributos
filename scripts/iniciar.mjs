@@ -4,6 +4,8 @@
 // server too, and it never stays behind holding the port. Works the same on Windows (no `exec`).
 import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
+import { exigirNodeSuportado } from '../src/http/versao-node.js';
 
+exigirNodeSuportado();
 spawnSync(process.execPath, [fileURLToPath(new URL('./preparar-interface.mjs', import.meta.url))], { stdio: 'inherit' });
 await import('../server.js');

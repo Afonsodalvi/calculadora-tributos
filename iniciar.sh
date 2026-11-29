@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
 # Calculadora de tributos: inicia a calculadora neste computador (Linux; no macOS use o
 # "Iniciar (macOS).command", que chama este arquivo).
-#   1. confere o Node.js (22.13 ou mais novo);
-#   2. na primeira vez (ou quando as dependências mudam) roda "npm install";
+#   1. confere o Node.js LTS;
+#   2. na primeira vez (ou quando as dependências mudam) roda "npm ci";
 #   3. roda "npm start" e abre o navegador.
 # No terminal: ./iniciar.sh   (ou: bash iniciar.sh)
 set -u
@@ -43,13 +43,13 @@ if ! command -v node >/dev/null 2>&1; then
 fi
 
 if ! command -v node >/dev/null 2>&1; then
-  echo "A calculadora precisa do Node.js 22.13 ou mais novo, e ele não foi encontrado neste computador."
+  echo "A calculadora precisa do Node.js LTS atualizado (22.22.2+, 24.15+ ou 26), e ele não foi encontrado neste computador."
   echo "Instale a versão LTS em $LINK_NODE e depois abra este arquivo de novo."
   pausar
   exit 1
 fi
-if ! node -e 'const [a,b]=process.versions.node.split(".").map(Number);process.exit(a>23||(a===23&&b>=4)||(a===22&&b>=13)?0:1)' >/dev/null 2>&1; then
-  echo "Este computador tem o Node.js $(node --version 2>/dev/null), mas a calculadora precisa do 22.13 ou mais novo (na linha 23, do 23.4 em diante)."
+if ! node --input-type=module -e "import { nodeSuportado } from './src/http/versao-node.js';process.exitCode=nodeSuportado()?0:1" >/dev/null 2>&1; then
+  echo "Este computador tem o Node.js $(node --version 2>/dev/null), mas a calculadora precisa do Node.js LTS atualizado (22.22.2+, 24.15+ ou 26)."
   echo "Instale a versão LTS em $LINK_NODE e depois abra este arquivo de novo."
   pausar
   exit 1
@@ -63,9 +63,7 @@ fi
 # First run, or package-lock.json changed since the last install (git pull, new ZIP).
 if ! node -e "const f=require('fs'),c=require('crypto');let s='';try{s=f.readFileSync('$MARCA','utf8')}catch(e){}process.exit(s===c.createHash('sha256').update(f.readFileSync('package-lock.json')).update(process.platform+process.arch).digest('hex')?0:1)" >/dev/null 2>&1; then
   echo "Instalando o que a calculadora precisa (só na primeira vez; leva alguns minutos e precisa de internet)..."
-  # --loglevel=error: the "npm warn EBADENGINE" of the test tools look like errors to whoever is not a
-  # developer; real errors (npm error …) still show and the message below still says what to do
-  if ! npm install --no-audit --no-fund --loglevel=error; then
+  if ! npm ci --no-audit --no-fund --loglevel=error; then
     echo
     echo "Não foi possível instalar. Confira a conexão com a internet e abra este arquivo de novo."
     pausar

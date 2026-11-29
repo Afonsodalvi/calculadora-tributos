@@ -24,7 +24,7 @@ function hojeLocal(d) {
  * @param armazem  criarArmazem(...)
  * @param bloqueio null, or the message answered (403) by every data route (public mode without token)
  */
-export function moduloDados({ armazem, bloqueio = null, agora = () => new Date() }) {
+export function moduloDados({ armazem, mostrarPasta, bloqueio = null, agora = () => new Date() }) {
   const rota = (fn) => async (ctx) => {
     if (bloqueio) return { status: 403, body: { erro: bloqueio } };
     return fn(ctx);
@@ -34,10 +34,13 @@ export function moduloDados({ armazem, bloqueio = null, agora = () => new Date()
   return {
     id: 'dados',
     registrar(r) {
-      r.get('/api/dados', rota(() => ({
-        status: 200,
-        body: { pasta: armazem.pasta, arquivo: armazem.arquivo, empresas: armazem.listarEmpresas() },
-      })));
+      r.get('/api/dados', rota(({ req }) => {
+        const local = mostrarPasta(req);
+        return {
+          status: 200,
+          body: { pasta: local ? armazem.pasta : null, arquivo: local ? armazem.arquivo : null, empresas: armazem.listarEmpresas() },
+        };
+      }));
 
       r.delete('/api/dados', rota((ctx) => {
         if (ctx.req.headers['x-confirmar'] !== CONFIRMACAO_APAGAR) {
