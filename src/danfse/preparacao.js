@@ -107,14 +107,19 @@ function enriquecerMunicipios(nota, catalogo) {
 
 /**
  * calcularExclusoesReducoesBC. 'fiel' adds vCalcDR as the generator does; 'corrigido' follows
- * NT-008 v1.02 §2.4.5 (vDescIncond + vCalcReeRepRes + vISSQN + vPIS + vCOFINS).
+ * NT-008 v1.02 §2.4.5. NT-009 v1.01 §2.3 replaces the IBS/CBS adjustment field.
  */
 function calcularExclusoes(nota, corrigido) {
   const vd = nota.InfNFSe.DPS.InfDPS.Valores;
   let total = corrigido
     ? vd.VDescCondIncond.VDescIncond + nota.InfNFSe.Valores.VISSQN
     : vd.VDescCondIncond.VDescIncond + nota.InfNFSe.Valores.VISSQN + nota.InfNFSe.Valores.VCalcDR;
-  if (nota.InfNFSe.IBSCBS) total += nota.InfNFSe.IBSCBS.Valores.VCalcReeRepRes;
+  const ibs = nota.InfNFSe.IBSCBS?.Valores;
+  if (ibs) {
+    total += corrigido
+      ? (ibs.VCalcAjusteBCIBSCBS ?? ibs.VCalcAjusteBCLocImoveis ?? ibs.VCalcReeRepRes)
+      : ibs.VCalcReeRepRes;
+  }
   if (vd.Trib.TribFed?.PisCofins) total += vd.Trib.TribFed.PisCofins.VPis + vd.Trib.TribFed.PisCofins.VCofins;
   nota.VExclusoesReducoesBC = total;
 }
@@ -139,7 +144,7 @@ export function preparar(xml, { stc = 0, catalogo, corrigido = false, maxInput =
   bytes = sanitizarAmpersand(bytes);
   if (bytes.length > maxInput) throw new ErroGo(`sanitized input exceeds maximum size of ${maxInput} bytes`);
   rejeitarDTD(bytes);
-  const nota = unmarshalNFSe(bytes, MARCA_DAGUA[stc] ?? '');
+  const nota = unmarshalNFSe(bytes, MARCA_DAGUA[stc] ?? '', { corrigido });
   if (nota.XMLName.local !== 'NFSe') throw new ErroGo(`XML root element is ${JSON.stringify(nota.XMLName.local)}, expected NFSe`);
   if (trimSpace(nota.InfNFSe.Id) === '') throw new ErroGo('infNFSe Id is empty');
   nota.InfNFSe.Qrcode = `${CONSULTA_PUBLICA}/ConsultaPublica/?tpc=1&chave=${queryEscape(nota.InfNFSe.Id.replaceAll('NFS', ''))}`;

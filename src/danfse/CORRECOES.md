@@ -8,7 +8,7 @@ O gerador tem dois modos.
   e o arredondamento de `%.2f` do Go (empate exato vai para o par: 0,125 → "0,12").
 - **`corrigido`**: mantém o mesmo leiaute, as mesmas fontes, o mesmo QR Code e o mesmo
   arredondamento, mas corrige os desvios em relação à NT-008 v1.02 (CGNFS-e, 14/07/2026) e ao
-  leiaute XSD da NFS-e (v1.01). Cada desvio está descrito abaixo, com a fonte.
+  leiaute XSD da NFS-e, com leitura de campos da NT 009 v1.01. Cada desvio está descrito abaixo, com a fonte.
 
 Nenhuma correção altera o PDF do modo `fiel`. Os testes estão em `test/danfse/corrigido.test.js`.
 
@@ -24,6 +24,21 @@ Nenhuma correção altera o PDF do modo `fiel`. Os testes estão em `test/danfse
 | 8 | "Exclusões e Reduções da Base de Cálculo" (IBS/CBS) | `vDescIncond + vISSQN + vCalcDR + vCalcReeRepRes + vPis + vCofins` (inclui `vCalcDR`). | `vDescIncond + vCalcReeRepRes + vISSQN + vPIS + vCOFINS`. | NT-008 §2.4.5, campo EXCLUSÕES E REDUÇÕES DA BASE DE CÁLCULO ("Somatório de todos estes campos", sem `vCalcDR`). |
 | 9 | "Regime de Apuração Tributária pelo SN" (`regApTribSN`) | O valor 3 não tem descrição e sai "-". | 3 → "3 - Regime de apuração dos tributos federais e municipal por fora do SN conforme respectivas legislações federal e municipal de cada tributo" (cortado com "..." pela largura da célula, como os demais). | XSD `TSRegimeApuracaoSimpNac` (tiposSimples_v1.01.xsd), opção 3. |
 
+## Campos do leiaute da NT 009
+
+O modo `corrigido` também lê os caminhos abaixo. Se o campo novo estiver ausente, aplica a leitura anterior.
+Os valores da base de cálculo continuam vindo do XML da nota.
+
+| Campo no DANFSe | Leitura no leiaute da NT 009 v1.01 |
+|---|---|
+| Finalidade | `infDPS/finNFSe`: 0 regular, 1 crédito, 2 débito. O campo antigo dentro de `infDPS/IBSCBS` mantém os rótulos antigos. |
+| CST / cClassTrib | Campos diretamente em `infDPS/IBSCBS/valores/trib`. A classificação e o indicador de operação vêm da DPS mesmo se o grupo de tributos da NFS-e estiver ausente. |
+| Total Deduções/Reduções do ISSQN | `infDPS/valores/vAjusteBC/vAjusteBCISSQN` mais `infNFSe/valores/vCalcAjusteBCISSQN`. |
+| Exclusões e Reduções da Base de Cálculo do IBS/CBS | O ajuste novo `vCalcAjusteBCIBSCBS` ou `vCalcAjusteBCLocImoveis`, em `infNFSe/IBSCBS/valores`, substitui `vCalcReeRepRes` na composição das exclusões. |
+
+[Nota Técnica 009 v1.01, seções 2.2, 2.3 e 2.16](https://www.gov.br/nfse/pt-br/biblioteca/documentacao-tecnica/rtc/nota-tecnica-009-se-cgnfs-e-v-1-01.pdf/@@download/file) ·
+[Reprodução do erro com XML fictício](https://github.com/ReceitaFederal/calculadora-rtc-gerador-danfse/issues/11).
+
 ## O que **não** muda no modo `corrigido`
 
 - Arredondamento: continua o `%.2f` do Go (valor exato do `double`, empate para o par). O XML
@@ -35,4 +50,4 @@ Nenhuma correção altera o PDF do modo `fiel`. Os testes estão em `test/danfse
   1,52 cm), fontes Helvetica (métricas iguais às da Arial) e marca d'água em Helvetica 60 pt,
   RGB 0,35 com opacidade 0,35: dentro do que a NT permite.
 - Linhas opcionais (notas 1 e 5 da NT) continuam impressas com "-".
-- Mensagens de erro do HTTP e do XML: as mesmas do gerador oficial.
+- Mensagens de erro do HTTP e do XML: seguem o formato do gerador oficial. O modo `corrigido` também interpreta os campos novos listados acima.

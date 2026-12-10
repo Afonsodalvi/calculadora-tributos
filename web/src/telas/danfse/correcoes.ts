@@ -1,4 +1,4 @@
-// The 9 corrections of the "corrigido" mode, in plain words (technical table with sources:
+// The corrections of the "corrigido" mode, in plain words (technical table with sources:
 // src/danfse/CORRECOES.md). The order follows that table.
 
 export interface Correcao {
@@ -42,5 +42,9 @@ export const CORRECOES: Correcao[] = [
   {
     titulo: 'Regime de apuração no Simples Nacional',
     texto: 'A opção 3 (tributos federais e municipal pagos por fora do Simples) aparece com a descrição. No gerador oficial sai "-".',
+  },
+  {
+    titulo: 'Campos atualizados da NFS-e (NT 009)',
+    texto: 'Lê a finalidade, os códigos CST e cClassTrib, as deduções do ISS e as exclusões da base do IBS e da CBS nos XMLs do leiaute atualizado. Continua lendo os XMLs anteriores.',
   },
 ];

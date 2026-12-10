@@ -527,7 +527,9 @@ export function rejeitarDTD(bytes) {
 const st = (s) => ({ t: 'st', s });
 const ptr = (s) => ({ t: 'ptr', s });
 const slice = (s) => ({ t: 'slice', s });
-const S = (campos, attrs = {}) => ({ campos, attrs });
+const S = (campos, attrs = {}, extensoes) => ({
+  campos, attrs, camposCorrigidos: extensoes ? { ...campos, ...extensoes } : campos,
+});
 
 // xEstProvReg is not in the Go model; it is read only for mode 'corrigido' (strings never fail).
 const EndExt = S({ xCidade: ['XCidade', 's'], cPais: ['CPais', 's'], cEndPost: ['CEndPost', 's'], xEstProvReg: ['XEstProvReg', 's'] });
@@ -549,7 +551,9 @@ const InfoCompl = S({ xInfComp: ['XInfComp', 's'], idDocTec: ['IdDocTec', 's'], 
 const AtvEvento = S({ idAtvEvt: ['IdAtvEvt', 's'] });
 const Servico = S({ cServ: ['CServ', st(CServ)], obra: ['Obra', st(Obra)], infoCompl: ['InfoCompl', st(InfoCompl)], locPrest: ['LocPrest', st(LocPrest)], atvEvento: ['AtvEvento', st(AtvEvento)] });
 const Subst = S({ chSubstda: ['ChSubstda', 's'] });
-const Valores = S({ vLiq: ['VLiq', 'f'], vBC: ['VBC', 'f'], vISSQN: ['VISSQN', 'f'], pAliqAplic: ['PAliqAplic', 'pf'], vCalcBM: ['VCalcBM', 'f'], tpBM: ['TpBM', 'i'], vCalcDR: ['VCalcDR', 'f'], vTotalRet: ['VTotalRet', 'f'] });
+const Valores = S({ vLiq: ['VLiq', 'f'], vBC: ['VBC', 'f'], vISSQN: ['VISSQN', 'f'], pAliqAplic: ['PAliqAplic', 'pf'], vCalcBM: ['VCalcBM', 'f'], tpBM: ['TpBM', 'i'], vCalcDR: ['VCalcDR', 'f'], vTotalRet: ['VTotalRet', 'f'] }, {}, {
+  vCalcAjusteBCISSQN: ['VCalcAjusteBCISSQN', 'pf'],
+});
 const ExigSusp = S({ tpSusp: ['TpSusp', 'i'], nProcesso: ['NProcesso', 's'] });
 // pRedBCBM is not in the Go model (read for mode 'corrigido'); kept as text so that 'fiel' can never fail on it.
 const BM = S({ nBM: ['NBM', 's'], vRedBCBM: ['VRedBCBM', 'f'], pRedBCBM: ['PRedBCBMTexto', 's'] });
@@ -565,15 +569,21 @@ const ValoresDPS = S({
   vDescCondIncond: ['VDescCondIncond', st(S({ vDescCond: ['VDescCond', 'f'], vDescIncond: ['VDescIncond', 'f'] }))],
   vDedRed: ['VDedRed', st(S({ pDR: ['PDR', 'f'], vDR: ['VDR', 'f'] }))],
   trib: ['Trib', st(Trib)],
+}, {}, {
+  vAjusteBC: ['VAjusteBC', ptr(S({ vAjusteBCISSQN: ['VAjusteBCISSQN', 'pf'] }))],
 });
 const GIBSCBS = S({ CST: ['CST', 's'], cClassTrib: ['CClassTrib', 's'] });
-const ValoresIBSCBS = S({ trib: ['Trib', st(S({ gIBSCBS: ['GIBSCBS', st(GIBSCBS)] }))] });
+const TribIBSCBS = S({ gIBSCBS: ['GIBSCBS', st(GIBSCBS)] }, {}, GIBSCBS.campos);
+const ValoresIBSCBS = S({ trib: ['Trib', st(TribIBSCBS)] });
 const Imovel = S({ inscImobFisc: ['InscImobFisc', 's'] });
 const IBSCBSDPS = S({ finNFSe: ['FinNFSe', 'pi'], cIndOp: ['CIndOp', 's'], imovel: ['Imovel', ptr(Imovel)], dest: ['Dest', ptr(Destinatario)], valores: ['Valores', st(ValoresIBSCBS)] });
 const AliqIBSUF = S({ pIBSUF: ['PIBSUF', 'pf'], pAliqEfetUF: ['PAliqEfetUF', 'pf'], pRedAliqUF: ['PRedAliqUF', 'pf'] });
 const AliqIBSMun = S({ pIBSMun: ['PIBSMun', 'pf'], pAliqEfetMun: ['PAliqEfetMun', 'pf'], pRedAliqMun: ['PRedAliqMun', 'pf'] });
 const AliqCBS = S({ pCBS: ['PCBS', 'pf'], pAliqEfetCBS: ['PAliqEfetCBS', 'pf'], pRedAliqCBS: ['PRedAliqCBS', 'pf'] });
-const ValoresIBSCBSResp = S({ vBC: ['VBC', 'f'], vCalcReeRepRes: ['VCalcReeRepRes', 'f'], uf: ['UF', st(AliqIBSUF)], mun: ['Mun', st(AliqIBSMun)], fed: ['Fed', st(AliqCBS)] });
+const ValoresIBSCBSResp = S({ vBC: ['VBC', 'f'], vCalcReeRepRes: ['VCalcReeRepRes', 'f'], uf: ['UF', st(AliqIBSUF)], mun: ['Mun', st(AliqIBSMun)], fed: ['Fed', st(AliqCBS)] }, {}, {
+  vCalcAjusteBCIBSCBS: ['VCalcAjusteBCIBSCBS', 'pf'],
+  vCalcAjusteBCLocImoveis: ['VCalcAjusteBCLocImoveis', 'pf'],
+});
 const GIBSTot = S({ vIBSTot: ['VIBSTot', 'f'], gIBSMunTot: ['GIBSMunTot', st(S({ vIBSMun: ['VIBSMun', 'pf'] }))], gIBSUFTot: ['GIBSUFTot', st(S({ vIBSUF: ['VIBSUF', 'pf'] }))] });
 const TotCIBS = S({ gIBS: ['GIBS', st(GIBSTot)], gCBS: ['GCBS', st(S({ vCBS: ['VCBS', 'f'] }))], vTotNF: ['VTotNF', 'f'] });
 const IBSCBS = S({ xLocalidadeIncid: ['XLocalidadeIncid', 's'], uf: ['UF', 's'], cLocalidadeIncid: ['CLocalidadeIncid', 's'], valores: ['Valores', st(ValoresIBSCBSResp)], totCIBS: ['TotCIBS', st(TotCIBS)] });
@@ -581,7 +591,7 @@ const InfDPS = S({
   nDPS: ['NDPS', 's'], serie: ['Serie', 's'], dhEmi: ['DhEmi', 's'], dCompet: ['DCompet', 's'], cLocEmi: ['CLocEmi', 's'], xUFEmi: ['XUFEmi', 's'],
   tpEmit: ['TpEmit', 'i'], tpAmb: ['TpAmb', 'i'], prest: ['Prest', ptr(Prestador)], toma: ['Toma', ptr(Tomador)], interm: ['Interm', ptr(Interm)],
   serv: ['Serv', st(Servico)], valores: ['Valores', st(ValoresDPS)], subst: ['Subst', st(Subst)], IBSCBS: ['IBSCBS', ptr(IBSCBSDPS)],
-}, { Id: 'Id' });
+}, { Id: 'Id' }, { finNFSe: ['FinNFSe', 'pi'] });
 const DPS = S({ infDPS: ['InfDPS', st(InfDPS)] });
 const InfNFSe = S({
   dhProc: ['DhProc', 's'], nNFSe: ['NNFSe', 's'], ambGer: ['AmbGer', 's'], cStat: ['CStat', 's'], xLocEmi: ['XLocEmi', 's'], cLocIncid: ['CLocIncid', 's'],
@@ -597,13 +607,13 @@ const NFSe = S({
 }, { versao: 'Versao' });
 
 /** Zero value of a struct schema. */
-function zero(schema) {
+function zero(schema, corrigido = false) {
   const o = {};
-  for (const [campo, tipo] of Object.values(schema.campos)) {
+  for (const [campo, tipo] of Object.values(corrigido ? schema.camposCorrigidos : schema.campos)) {
     if (tipo === 's') o[campo] = '';
     else if (tipo === 'i' || tipo === 'f') o[campo] = 0;
     else if (tipo === 'pf' || tipo === 'pi') o[campo] = null;
-    else if (tipo.t === 'st') o[campo] = zero(tipo.s);
+    else if (tipo.t === 'st') o[campo] = zero(tipo.s, corrigido);
     else if (tipo.t === 'ptr') o[campo] = null;
     else o[campo] = [];
   }
@@ -632,7 +642,8 @@ function converter(tipo, dados) {
   return tipo === 'i' || tipo === 'pi' ? parseInt64(limpo) : parseFloat64(limpo);
 }
 
-function unmarshalStruct(d, obj, schema, start) {
+function unmarshalStruct(d, obj, schema, start, corrigido) {
+  const campos = corrigido ? schema.camposCorrigidos : schema.campos;
   for (const a of start.attr) {
     const campo = schema.attrs[a.name.local];
     if (campo) obj[campo] = a.value;
@@ -642,26 +653,26 @@ function unmarshalStruct(d, obj, schema, start) {
     if (t === null) throw new Erro('EOF');
     if (t.tipo === 'end') return;
     if (t.tipo !== 'start') continue;
-    const def = schema.campos[t.name.local];
+    const def = campos[t.name.local];
     if (!def) { d.skip(); continue; }
     const [campo, tipo] = def;
     if (typeof tipo === 'string') {
       obj[campo] = converter(tipo, lerEscalar(d));
     } else if (tipo.t === 'st') {
-      unmarshalStruct(d, obj[campo], tipo.s, t);
+      unmarshalStruct(d, obj[campo], tipo.s, t, corrigido);
     } else if (tipo.t === 'ptr') {
-      if (obj[campo] === null) obj[campo] = zero(tipo.s);
-      unmarshalStruct(d, obj[campo], tipo.s, t);
+      if (obj[campo] === null) obj[campo] = zero(tipo.s, corrigido);
+      unmarshalStruct(d, obj[campo], tipo.s, t, corrigido);
     } else {
-      const novo = zero(tipo.s);
-      unmarshalStruct(d, novo, tipo.s, t);
+      const novo = zero(tipo.s, corrigido);
+      unmarshalStruct(d, novo, tipo.s, t, corrigido);
       obj[campo].push(novo);
     }
   }
 }
 
 /** xml.Unmarshal(data, &models.NFSe{MarcaDagua: marcaDagua}) */
-export function unmarshalNFSe(bytes, marcaDagua) {
+export function unmarshalNFSe(bytes, marcaDagua, { corrigido = false } = {}) {
   const d = new Decodificador(bytes);
   let start;
   for (;;) {
@@ -670,10 +681,10 @@ export function unmarshalNFSe(bytes, marcaDagua) {
     if (t.tipo === 'start') { start = t; break; }
   }
   if (start.name.local !== 'NFSe') throw new Erro(`expected element type <NFSe> but have <${start.name.local}>`);
-  const nota = zero(NFSe);
+  const nota = zero(NFSe, corrigido);
   nota.MarcaDagua = marcaDagua;
   nota.XMLName = { space: start.name.space, local: start.name.local };
-  unmarshalStruct(d, nota, NFSe, start);
+  unmarshalStruct(d, nota, NFSe, start, corrigido);
   return nota;
 }
 

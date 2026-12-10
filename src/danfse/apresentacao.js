@@ -5,6 +5,7 @@ import { toUpper, trimSpace } from './gostr.js';
 import * as F from './formatos.js';
 
 const AMBIENTE_GERADOR_XSD = { 1: 'Prefeitura', 2: 'Sistema Nacional da NFS-e' }; // TSAmbGeradorNFSe
+const FINALIDADE_NT009 = ['NFS-e regular', 'NFS-e de crédito', 'NFS-e de débito'];
 const REGIME_APURACAO_SN_XSD = {
   ...F.MAPA_REGIME_APURACAO_SN,
   3: '3 - Regime de apuração dos tributos federais e municipal por fora do SN conforme respectivas legislações federal e municipal de cada tributo',
@@ -113,6 +114,13 @@ function temDadosTributacaoMunicipal(nota, trib, regEsp, calculoBM) {
 
 const TRIB_MUN_VAZIA = { TribISSQN: 0, TpRetISSQN: 0, CPaisResult: '', TpImunidade: 0, ExigSusp: { TpSusp: 0, NProcesso: '' }, BM: { NBM: '', VRedBCBM: 0, PRedBCBMTexto: '' } };
 
+function ajusteMunicipalNT009(inf, valoresDps) {
+  const direto = valoresDps.VAjusteBC?.VAjusteBCISSQN;
+  const calculado = inf.Valores.VCalcAjusteBCISSQN;
+  // NT-009 §2.3: the two ISSQN components are additive and independent of the IBS/CBS adjustment.
+  return direto == null && calculado == null ? null : (direto ?? 0) + (calculado ?? 0);
+}
+
 function tributacaoMunicipal(nota, corrigido) {
   const inf = nota.InfNFSe;
   const dps = inf.DPS.InfDPS;
@@ -120,10 +128,12 @@ function tributacaoMunicipal(nota, corrigido) {
   let calculoBM = inf.Valores.VCalcBM;
   if (calculoBM === 0) calculoBM = trib.BM.VRedBCBM;
   const regEsp = dps.Prest ? dps.Prest.RegTrib.RegEspTrib : 0;
-  // NT-008: "Total Deduções/Reduções" = vDR ou vCalcDR + vCalcReeRepRes
-  const deducoes = corrigido && dps.Valores.VDedRed.VDR === 0
-    ? inf.Valores.VCalcDR + (inf.IBSCBS ? inf.IBSCBS.Valores.VCalcReeRepRes : 0)
-    : dps.Valores.VDedRed.VDR;
+  const ajusteNT009 = corrigido ? ajusteMunicipalNT009(inf, dps.Valores) : null;
+  // NT-008: "Total Deduções/Reduções" = vDR ou vCalcDR + vCalcReeRepRes.
+  let deducoes = ajusteNT009 ?? dps.Valores.VDedRed.VDR;
+  if (corrigido && ajusteNT009 === null && deducoes === 0) {
+    deducoes = inf.Valores.VCalcDR + (inf.IBSCBS?.Valores.VCalcReeRepRes ?? 0);
+  }
   const exibirOpcionais = inf.Valores.TpBM > 0 || inf.Valores.VCalcBM > 0 || dps.Valores.VDedRed.VDR > 0
     || dps.Valores.VDescCondIncond.VDescIncond > 0 || (corrigido && (deducoes > 0 || trib.BM.VRedBCBM > 0));
   const r = {
@@ -149,7 +159,7 @@ function tributacaoMunicipal(nota, corrigido) {
     r.TotalDeducoes = '-';
     r.DescontoIncond = '-';
   }
-  if (!temDadosTributacaoMunicipal(nota, trib, regEsp, calculoBM)) {
+  if (!ajusteNT009 && !temDadosTributacaoMunicipal(nota, trib, regEsp, calculoBM)) {
     r.Visivel = false;
     r.MensagemSupressao = 'TRIBUTAÇÃO MUNICIPAL (ISSQN) - OPERAÇÃO NÃO SUJEITA AO ISSQN';
   }
@@ -195,7 +205,7 @@ function tributacaoFederal(nota) {
   return r;
 }
 
-function tributacaoIBSCBS(nota) {
+function tributacaoIBSCBS(nota, corrigido) {
   const dps = nota.InfNFSe.DPS.InfDPS;
   const t = nota.InfNFSe.IBSCBS ?? {
     XLocalidadeIncid: '', UF: '', CLocalidadeIncid: '',
@@ -203,9 +213,10 @@ function tributacaoIBSCBS(nota) {
     TotCIBS: { GIBS: { VIBSTot: 0, GIBSMunTot: {}, GIBSUFTot: {} }, GCBS: { VCBS: 0 }, VTotNF: 0 },
   };
   let cst = '-'; let cClassTrib = '-'; let cIndOp = '-';
-  if (nota.InfNFSe.IBSCBS && dps.IBSCBS) {
-    cst = F.tracoSeVazio(dps.IBSCBS.Valores.Trib.GIBSCBS.CST);
-    cClassTrib = F.tracoSeVazio(dps.IBSCBS.Valores.Trib.GIBSCBS.CClassTrib);
+  if (dps.IBSCBS && (nota.InfNFSe.IBSCBS || corrigido)) {
+    const trib = dps.IBSCBS.Valores.Trib;
+    cst = F.tracoSeVazio(F.primeiroNaoVazio(trib.CST ?? '', trib.GIBSCBS.CST));
+    cClassTrib = F.tracoSeVazio(F.primeiroNaoVazio(trib.CClassTrib ?? '', trib.GIBSCBS.CClassTrib));
     cIndOp = F.tracoSeVazio(dps.IBSCBS.CIndOp);
   }
   const v = t.Valores;
@@ -227,6 +238,12 @@ function tributacaoIBSCBS(nota) {
     ValorTotalCBS: F.formatarValorMonetarioOuTraco(t.TotCIBS.GCBS.VCBS),
     Visivel: true,
   };
+}
+
+function finalidadeNFSe(dps, corrigido) {
+  if (corrigido && dps.FinNFSe != null) return FINALIDADE_NT009[dps.FinNFSe] ?? '-';
+  const legado = dps.IBSCBS?.FinNFSe;
+  return legado == null ? '-' : F.mapearFinalidadeNFSe(legado);
 }
 
 function totais(nota) {
@@ -274,7 +291,7 @@ export function apresentar(nota, { corrigido = false } = {}) {
     DataHoraEmissaoDPS: F.formatarDataHora(dps.DhEmi),
     TipoEmitente: F.mapearTipoEmitente(dps.TpEmit),
     Situacao: F.mapearCStat(inf.CStat),
-    Finalidade: dps.IBSCBS && dps.IBSCBS.FinNFSe !== null ? F.mapearFinalidadeNFSe(dps.IBSCBS.FinNFSe) : '-',
+    Finalidade: finalidadeNFSe(dps, corrigido),
   };
 
   let simples = '-';
@@ -328,7 +345,7 @@ export function apresentar(nota, { corrigido = false } = {}) {
     Acesso: acesso,
     Partes: { Emitente: emitente, Tomador: tomador, Destinatario: destinatario, Intermediario: intermediario },
     Servico: servico,
-    Tributacoes: { Municipal: tributacaoMunicipal(nota, corrigido), Federal: tributacaoFederal(nota), IBSCBS: tributacaoIBSCBS(nota) },
+    Tributacoes: { Municipal: tributacaoMunicipal(nota, corrigido), Federal: tributacaoFederal(nota), IBSCBS: tributacaoIBSCBS(nota, corrigido) },
     Totais: totais(nota),
     InformacoesComplementares: {
       Conteudo: nota.ExibicaoCompl,

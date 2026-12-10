@@ -493,14 +493,14 @@ export default function TelaDanfse() {
               <input type="radio" name={`${idModo}-modo`} value="corrigido" checked={modo === 'corrigido'} onChange={() => mudarModo('corrigido')} />
               <span className="opcao-texto">
                 <span>Corrigido (recomendado)</span>
-                <small>O leiaute do gerador oficial da Receita, com 9 correções para seguir a norma técnica do DANFSe (NT-008).</small>
+                <small>Gera o PDF com correções e lê os campos atualizados da NFS-e na Nota Técnica 009.</small>
               </span>
             </label>
             <label className="opcao">
               <input type="radio" name={`${idModo}-modo`} value="fiel" checked={modo === 'fiel'} onChange={() => mudarModo('fiel')} />
               <span className="opcao-texto">
                 <span>Igual ao gerador oficial (byte a byte)</span>
-                <small>O mesmo PDF que o gerador da Receita produz, inclusive os erros. Use para conferir com um PDF oficial.</small>
+                <small>Reproduz o PDF do gerador da Receita na versão 1.0.0. Use para comparar com essa versão.</small>
               </span>
             </label>
             <details className="danfse-correcoes">

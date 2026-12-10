@@ -1,0 +1,59 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- NFS-e fictícia, sem assinatura, para testar os campos deslocados pela NT 009. -->
+<NFSe xmlns="http://www.sped.fazenda.gov.br/nfse" versao="1.01">
+  <infNFSe Id="NFS35503082299999999000199000000000000001261100000001">
+    <xLocEmi>São Paulo</xLocEmi>
+    <xLocPrestacao>São Paulo</xLocPrestacao>
+    <nNFSe>1</nNFSe>
+    <cLocIncid>3550308</cLocIncid>
+    <xLocIncid>São Paulo</xLocIncid>
+    <ambGer>2</ambGer>
+    <cStat>100</cStat>
+    <dhProc>2026-12-09T12:00:00-03:00</dhProc>
+    <emit>
+      <CNPJ>99999999000199</CNPJ>
+      <xNome>PRESTADORA FICTÍCIA</xNome>
+      <enderNac><cMun>3550308</cMun><UF>SP</UF></enderNac>
+    </emit>
+    <valores>
+      <vCalcAjusteBCISSQN>1900.00</vCalcAjusteBCISSQN>
+      <vBC>8000.00</vBC>
+      <pAliqAplic>2.00</pAliqAplic>
+      <vISSQN>160.00</vISSQN>
+      <vLiq>9750.00</vLiq>
+    </valores>
+    <IBSCBS>
+      <cLocalidadeIncid>3550308</cLocalidadeIncid>
+      <valores>
+        <vBC>8975.00</vBC>
+        <vCalcAjusteBCIBSCBS>400.00</vCalcAjusteBCIBSCBS>
+      </valores>
+    </IBSCBS>
+    <DPS versao="1.01">
+      <infDPS>
+        <tpAmb>2</tpAmb>
+        <dhEmi>2026-12-09T11:59:00-03:00</dhEmi>
+        <serie>1</serie>
+        <nDPS>1</nDPS>
+        <dCompet>2026-11-25</dCompet>
+        <finNFSe>0</finNFSe>
+        <tpEmit>1</tpEmit>
+        <cLocEmi>3550308</cLocEmi>
+        <serv><cServ><cTribNac>170101</cTribNac><xDescServ>Serviço de teste</xDescServ></cServ></serv>
+        <valores>
+          <vServPrest><vServ>10000.00</vServ></vServPrest>
+          <vDescCondIncond><vDescIncond>100.00</vDescIncond></vDescCondIncond>
+          <vAjusteBC><pAjusteBCISSQN>19.19</pAjusteBCISSQN></vAjusteBC>
+          <trib>
+            <tribMun><tribISSQN>1</tribISSQN><tpRetISSQN>1</tpRetISSQN></tribMun>
+            <tribFed><piscofins><vPis>65.00</vPis><vCofins>300.00</vCofins></piscofins></tribFed>
+          </trib>
+        </valores>
+        <IBSCBS>
+          <cIndOp>100301</cIndOp>
+          <valores><trib><CST>000</CST><cClassTrib>000001</cClassTrib></trib></valores>
+        </IBSCBS>
+      </infDPS>
+    </DPS>
+  </infNFSe>
+</NFSe>

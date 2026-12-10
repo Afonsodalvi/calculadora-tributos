@@ -208,9 +208,10 @@ vigentes numa data, as alíquotas de referência da União, do estado e do munic
 ### Gerar DANFSe
 
 Envie os XML de NFS-e (padrão nacional), um por um, em ZIP ou numa pasta, e a calculadora gera o PDF do DANFSe de
-cada nota para baixar. Em **Modelo**, escolha **Corrigido (recomendado)**, que já vem marcado e conserta 9 detalhes em
-que o gerador oficial foge das regras do leiaute, ou **Igual ao gerador oficial (byte a byte)**, que gera o mesmo PDF
-do gerador da Receita (na API, `modo=fiel`, que é o padrão de lá). Marque ou desmarque **Com canhoto de recebimento** e,
+cada nota para baixar. Em **Modelo**, escolha **Corrigido (recomendado)**, que já vem marcado e lê os campos da NT 009
+de finalidade, classificação tributária, deduções e exclusões, além dos campos do leiaute anterior. **Igual ao
+gerador oficial (byte a byte)** reproduz o PDF da versão 1.0.0 do gerador da Receita (na API, `modo=fiel`, que é o
+padrão de lá). Marque ou desmarque **Com canhoto de recebimento** e,
 em cada nota, escolha a situação **Normal**, **Substituída** ou **Cancelada** (marca-d'água). Veja
 [Gerador de DANFSe](#gerador-de-danfse). Os XML e os PDFs não são salvos.
 
@@ -363,8 +364,8 @@ O DANFSe é a versão em PDF da NFS-e nacional. A calculadora traz o gerador ofi
 
 - **Modo fiel (na tela: "Igual ao gerador oficial"; o padrão da API):** o PDF sai **idêntico, byte a byte**, ao do gerador oficial. Foram comparados 216 casos
   com o programa oficial: 197 PDFs idênticos e 19 mensagens de erro iguais.
-- **Modo corrigido (na tela: "Corrigido (recomendado)", que já vem marcado):** o mesmo leiaute, as mesmas fontes e o mesmo QR Code, com 9 correções em relação à NT-008
-  v1.02 e ao leiaute da NFS-e. Por exemplo: municípios com apóstrofo no nome (Santa Bárbara d'Oeste) que saíam em
+- **Modo corrigido (na tela: "Corrigido (recomendado)", que já vem marcado):** o mesmo leiaute, as mesmas fontes e o mesmo QR Code, com correções em relação à NT-008
+  v1.02 e leitura dos campos atualizados na NT 009. Por exemplo: municípios com apóstrofo no nome (Santa Bárbara d'Oeste) que saíam em
   branco, o texto do benefício municipal que saía com marcadores no lugar dos valores, quebras de linha da descrição
   do serviço que não quebravam e o nome do município que passava da borda. A lista completa, com a fonte de cada
   correção, está em [src/danfse/CORRECOES.md](src/danfse/CORRECOES.md).

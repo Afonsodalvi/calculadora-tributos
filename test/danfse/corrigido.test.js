@@ -7,6 +7,7 @@ import { HELVETICA } from '../../src/danfse/fonte.js';
 import { conteudo, fixture, itensTexto, textos, tj } from './util.js';
 
 const rich = fixture('sinteticos/rich.xml').toString();
+const nt009 = fixture('sinteticos/nt009-2026.xml').toString();
 const ambos = (xml, opts = {}) => ({
   fiel: gerarDanfse(Buffer.from(xml), opts),
   corr: gerarDanfse(Buffer.from(xml), { ...opts, modo: 'corrigido' }),
@@ -106,6 +107,58 @@ test('9. regApTribSN = 3 descrito (XSD TSRegimeApuracaoSimpNac)', () => {
   const p = ambos(fixture('extras/regaptribsn-3.xml'));
   assert.equal(valorAbaixo(p.fiel, 'Regime de Apuração Tributária pelo SN'), '-');
   assert.match(valorAbaixo(p.corr, 'Regime de Apuração Tributária pelo SN'), /^3 - Regime de apuração dos tributos federais e municipal por fora do SN conforme/);
+});
+
+test('NT 009: o PDF corrigido exibe finalidade, classificação, deduções e exclusões conciliadas com a base', () => {
+  const { corr, fiel } = ambos(nt009);
+  const verificar = (pdf, esperado) => {
+    assert.deepEqual([
+      valorAbaixo(pdf, 'FINALIDADE'),
+      valorAbaixo(pdf, 'CST / cClassTrib'),
+      valorAbaixo(pdf, 'Total Deduções/Reduções'),
+      valorAbaixo(pdf, 'Exclusões e Reduções da Base de Cálculo'),
+      valorAbaixo(pdf, 'Base de Cálculo Após Exclusões e Reduções'),
+    ], esperado);
+  };
+  verificar(corr, ['NFS-e regular', '000 / 000001', 'R$ 1.900,00', 'R$ 1.025,00', 'R$ 8.975,00']);
+  verificar(fiel, ['-', '-', '-', 'R$ 625,00', 'R$ 8.975,00']);
+});
+
+test('NT 009: finalidade de crédito ou débito e classificação vêm da DPS, mesmo sem grupo de totais IBS/CBS', () => {
+  const semTotais = nt009.replace(/<IBSCBS>[\s\S]*?<\/IBSCBS>/, '');
+  for (const [codigo, texto] of [[1, 'NFS-e de crédito'], [2, 'NFS-e de débito']]) {
+    const { corr, fiel } = ambos(semTotais.replace('<finNFSe>0</finNFSe>', `<finNFSe>${codigo}</finNFSe>`));
+    assert.equal(valorAbaixo(corr, 'FINALIDADE'), texto);
+    assert.equal(valorAbaixo(corr, 'CST / cClassTrib'), '000 / 000001');
+    assert.match(valorAbaixo(corr, 'Indicador de Operação / Código IBGE Incidência / Município Incidência / Sigla UF'), /^100301 /);
+    assert.equal(valorAbaixo(fiel, 'FINALIDADE'), '-');
+    assert.equal(valorAbaixo(fiel, 'CST / cClassTrib'), '-');
+  }
+});
+
+test('NT 009: soma os ajustes de ISSQN e aceita a exclusão alternativa de locação, sem acumular as tags antigas', () => {
+  const xml = nt009
+    .replace('<pAjusteBCISSQN>19.19</pAjusteBCISSQN>', '<vAjusteBCISSQN>200.00</vAjusteBCISSQN>')
+    .replace('<vCalcAjusteBCIBSCBS>400.00</vCalcAjusteBCIBSCBS>', '<vCalcAjusteBCLocImoveis>400.00</vCalcAjusteBCLocImoveis><vCalcReeRepRes>70.00</vCalcReeRepRes>');
+  const { corr } = ambos(xml);
+  assert.equal(valorAbaixo(corr, 'Total Deduções/Reduções'), 'R$ 2.100,00');
+  assert.equal(valorAbaixo(corr, 'Exclusões e Reduções da Base de Cálculo'), 'R$ 1.025,00');
+});
+
+test('leiaute anterior: o corrigido mantém as tags, a finalidade e as deduções anteriores', () => {
+  const xml = nt009
+    .replace('<finNFSe>0</finNFSe>', '')
+    .replace('<cIndOp>100301</cIndOp>', '<finNFSe>1</finNFSe><cIndOp>100301</cIndOp>')
+    .replace('<trib><CST>000</CST><cClassTrib>000001</cClassTrib></trib>', '<trib><gIBSCBS><CST>000</CST><cClassTrib>000001</cClassTrib></gIBSCBS></trib>')
+    .replace('<vCalcAjusteBCISSQN>1900.00</vCalcAjusteBCISSQN>', '<vCalcDR>1500.00</vCalcDR>')
+    .replace('<vCalcAjusteBCIBSCBS>400.00</vCalcAjusteBCIBSCBS>', '<vCalcReeRepRes>400.00</vCalcReeRepRes>')
+    .replace(/<vAjusteBC>.*?<\/vAjusteBC>/, '');
+  const { corr, fiel } = ambos(xml);
+  assert.equal(valorAbaixo(corr, 'FINALIDADE'), 'NFS-e de substituição');
+  assert.equal(valorAbaixo(corr, 'CST / cClassTrib'), '000 / 000001');
+  assert.equal(valorAbaixo(corr, 'Total Deduções/Reduções'), 'R$ 1.900,00');
+  assert.equal(valorAbaixo(corr, 'Exclusões e Reduções da Base de Cálculo'), 'R$ 1.025,00');
+  assert.equal(valorAbaixo(fiel, 'Exclusões e Reduções da Base de Cálculo'), 'R$ 2.525,00');
 });
 
 test('fora das correções, os dois modos desenham o mesmo conteúdo', () => {
